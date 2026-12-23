@@ -50,7 +50,10 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
   dispatch,
   onInspect,
 }) => {
-  const [selectedCable, setSelectedCable] = useState<CableColor>('red');
+  const [selectedCable, setSelectedCable] = useState<CableColor>(() => {
+    const order: CableColor[] = ['red', 'blue', 'yellow', 'green'];
+    return order.find((c) => state.cables[c] === null) ?? 'red';
+  });
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
   const [isPowerError, setIsPowerError] = useState(false);
   const [isLockError, setIsLockError] = useState(false);
@@ -237,7 +240,9 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
           </button>
           <div className={`status-strip ${isPowerError ? 'is-error' : ''}`}>
             {state.powerRestored
-              ? '240V STABIL · FUNK & PATCHFELD FREI'
+              ? allChannelsLocked
+                ? '240V STABIL · FUNK & PATCHFELD FREI'
+                : '240V STABIL · FUNK-PEILUNG FREI'
               : isPowerError
                 ? 'FEHLSPANNUNG! KOMBINATION PRÜFEN'
                 : 'NOTSTROM-MODUS · RELAIS EINSTELLEN'}

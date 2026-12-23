@@ -210,8 +210,19 @@ body,
   align-items: center;
   justify-content: space-between;
   padding: 6px 14px;
-  gap: 8px 12px;
+  gap: 6px 10px;
   z-index: 60;
+}
+
+@media (min-width: 1024px) {
+  .top-hud {
+    flex-wrap: nowrap;
+  }
+  .hud-left,
+  .hud-center,
+  .hud-right {
+    flex-wrap: nowrap;
+  }
 }
 
 .hud-left,
@@ -219,7 +230,7 @@ body,
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
@@ -400,16 +411,17 @@ body,
 .hud-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: #1e262c;
   border: 1px solid #3c4a54;
   color: #e2e8f0;
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .hud-btn:hover {
