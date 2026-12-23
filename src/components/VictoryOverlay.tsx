@@ -27,7 +27,28 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   onBackToLobby,
 }) => {
   const elapsed = (escapedAt ?? Date.now()) - startedAt;
-  const isChronos = scenario === 'chronos';
+
+  const copy =
+    scenario === 'lab13'
+      ? {
+          tag: 'DEKONTAMINATION ABGESCHLOSSEN · SCHLEUSE OFFEN',
+          title: 'LABOR 13 ÜBERLEBT!',
+          sub: 'Mit Material-Schleuse, UV-Lampe, 3D-Inspektion und kühlem Kopf habt ihr das Antidot synthetisiert und die Quarantäne beendet.',
+          code: 'SERUM',
+        }
+      : scenario === 'chronos'
+        ? {
+            tag: 'UHRWERK ENTSICHERT · TRESOR GEÖFFNET',
+            title: 'ATELIER CHRONOS GEKNACKT!',
+            sub: 'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.',
+            code: 'GLOCKE',
+          }
+        : {
+            tag: 'LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET',
+            title: 'AUSBRUCH AUS SEKTOR 07 GELUNGEN!',
+            sub: 'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.',
+            code: 'ANKER',
+          };
 
   return (
     <div className="modal-backdrop victory-backdrop">
@@ -40,21 +61,9 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
         <div className="victory-icon">
           <CheckCircle2 size={54} color="#4ade80" />
         </div>
-        <div className="victory-tag">
-          {isChronos
-            ? 'UHRWERK ENTSICHERT · TRESOR GEÖFFNET'
-            : 'LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET'}
-        </div>
-        <h2>
-          {isChronos
-            ? 'ATELIER CHRONOS GEKNACKT!'
-            : 'AUSBRUCH AUS SEKTOR 07 GELUNGEN!'}
-        </h2>
-        <p className="victory-sub">
-          {isChronos
-            ? 'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.'
-            : 'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.'}
-        </p>
+        <div className="victory-tag">{copy.tag}</div>
+        <h2>{copy.title}</h2>
+        <p className="victory-sub">{copy.sub}</p>
 
         <div className="victory-stats">
           <div className="stat-box">
@@ -67,7 +76,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           </div>
           <div className="stat-box">
             <span>CODEWORT</span>
-            <strong>{isChronos ? 'GLOCKE' : 'ANKER'}</strong>
+            <strong>{copy.code}</strong>
           </div>
         </div>
 

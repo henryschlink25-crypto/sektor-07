@@ -3,7 +3,7 @@ import { Radio, ShieldAlert, Users, MonitorSmartphone } from 'lucide-react';
 import { PlayerRole, SessionMode } from '../game/types';
 import { generateRoomCode } from '../game/sync';
 
-export type ScenarioId = 'sektor07' | 'chronos';
+export type ScenarioId = 'sektor07' | 'chronos' | 'lab13';
 
 interface LobbyProps {
   initialScenario?: ScenarioId;
@@ -35,7 +35,27 @@ export const Lobby: React.FC<LobbyProps> = ({
     onStart(scenario, 'online', 'p2', cleaned);
   };
 
-  const isChronos = scenario === 'chronos';
+  const meta =
+    scenario === 'lab13'
+      ? {
+          title: 'LABOR 13',
+          sub: 'QUARANTÄNE-SCHLEUSE',
+          p1: 'Kammer A',
+          p2: 'Kammer B',
+        }
+      : scenario === 'chronos'
+        ? {
+            title: 'ATELIER CHRONOS',
+            sub: 'DER UHRWERK-TRESOR',
+            p1: 'Werkbank A',
+            p2: 'Werkbank B',
+          }
+        : {
+            title: 'SEKTOR 07',
+            sub: 'GETRENNTE LEITUNGEN',
+            p1: 'Leitstand A',
+            p2: 'Leitstand B',
+          };
 
   return (
     <div className="lobby-screen">
@@ -48,16 +68,14 @@ export const Lobby: React.FC<LobbyProps> = ({
 
         <div className="lobby-badge">
           <ShieldAlert size={16} />
-          <span>2-SPIELER KOOP ESCAPE ROOM · ASYMMETRISCHE BILDSCHIRME</span>
+          <span>2-SPIELER KOOP ESCAPE ROOMS · ASYMMETRISCHE BILDSCHIRME</span>
         </div>
 
-        <h1 className="lobby-title">{isChronos ? 'ATELIER CHRONOS' : 'SEKTOR 07'}</h1>
-        <p className="lobby-subtitle">
-          {isChronos ? 'DER UHRWERK-TRESOR' : 'GETRENNTE LEITUNGEN'}
-        </p>
+        <h1 className="lobby-title">{meta.title}</h1>
+        <p className="lobby-subtitle">{meta.sub}</p>
 
-        {/* Room / Chapter Selector */}
-        <div className="scenario-picker" role="radiogroup" aria-label="Escape Room wählen">
+        {/* 3-Room / Chapter Selector */}
+        <div className="scenario-picker three-rooms" role="radiogroup" aria-label="Escape Room wählen">
           <button
             type="button"
             className={`scenario-card ${scenario === 'sektor07' ? 'is-selected' : ''}`}
@@ -65,11 +83,11 @@ export const Lobby: React.FC<LobbyProps> = ({
           >
             <div className="scenario-top">
               <span className="scenario-tag">RAUM 1 · BUNKER</span>
-              <span className="scenario-diff">Mittel · ~20–28 Min.</span>
+              <span className="scenario-diff">~20–28 Min.</span>
             </div>
             <strong>SEKTOR 07</strong>
             <span className="scenario-desc">
-              Kaltkrieg-Schaltzentrale: Kippschalter, Kontrolllampen, Kurzwellen-Funk, Kabel-Patchfeld &amp; Panzerschott.
+              Kippschalter, Kontrolllampen, Kurzwellen-Funk, Kabel-Patchfeld &amp; Panzerschott.
             </span>
           </button>
 
@@ -79,41 +97,54 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('chronos')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 2 · NEU · WERKSTATT</span>
-              <span className="scenario-diff">Kniffliger · ~25–35 Min.</span>
+              <span className="scenario-tag">RAUM 2 · WERKSTATT</span>
+              <span className="scenario-diff">~25–35 Min.</span>
             </div>
             <strong>ATELIER CHRONOS</strong>
             <span className="scenario-desc">
-              Uhrwerk-Tresor aus Holz &amp; Messing: Zerrissene Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth &amp; römische Chiffre.
+              Zerrissene Postkarte, Spielkarten, Astro-Uhr, blindes 4×4-Labyrinth &amp; römische Chiffre.
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`scenario-card ${scenario === 'lab13' ? 'is-selected' : ''}`}
+            onClick={() => setScenario('lab13')}
+          >
+            <div className="scenario-top">
+              <span className="scenario-tag">RAUM 3 · NEU · FORENSIK</span>
+              <span className="scenario-diff">~30–40 Min.</span>
+            </div>
+            <strong>LABOR 13</strong>
+            <span className="scenario-desc">
+              Material-Schleuse (Objekte live senden!), 3D-Umdrehen &amp; bewegliche UV-Lampe!
             </span>
           </button>
         </div>
 
         <div className="lobby-modes-grid">
-          {/* Card 1: Create Online Room (Spieler 1) */}
           <div className="mode-card">
             <div className="mode-icon">
               <Radio size={26} />
             </div>
             <h3>Neuen Raum erstellen</h3>
             <p>
-              Du übernimmst <strong>{isChronos ? 'Werkbank A' : 'Leitstand A'} (Spieler 1)</strong> und bekommst einen
-              Raum-Code + Einladungslink für deinen Partner.
+              Du übernimmst <strong>{meta.p1} (Spieler 1)</strong> und bekommst einen Raum-Code + Einladungslink für
+              deinen Partner.
             </p>
             <button type="button" className="industrial-btn green-btn full-w" onClick={handleCreateRoom}>
               RAUM ERSTELLEN (SPIELER 1)
             </button>
           </div>
 
-          {/* Card 2: Join Room by Code (Spieler 2) */}
           <div className="mode-card">
             <div className="mode-icon">
               <Users size={26} />
             </div>
             <h3>Per Code beitreten</h3>
             <p>
-              Du übernimmst <strong>{isChronos ? 'Werkbank B' : 'Leitstand B'} (Spieler 2)</strong>. Der Raum des Hosts
-              wird beim Verbinden automatisch geladen!
+              Du übernimmst <strong>{meta.p2} (Spieler 2)</strong>. Der Raum des Hosts wird beim Verbinden automatisch
+              geladen!
             </p>
             <form onSubmit={handleJoinRoom} className="join-form">
               <input
@@ -134,7 +165,6 @@ export const Lobby: React.FC<LobbyProps> = ({
             {error && <div className="lobby-error">{error}</div>}
           </div>
 
-          {/* Card 3: Solo / Local Test Mode */}
           <div className="mode-card mode-solo">
             <div className="mode-icon">
               <MonitorSmartphone size={26} />
@@ -155,7 +185,7 @@ export const Lobby: React.FC<LobbyProps> = ({
         </div>
 
         <div className="lobby-footer-tips">
-          <span>💡 Tipp: Postkarten, Zettel, Quittungen und Metall-Plaketten lassen sich mit der Maus verschieben!</span>
+          <span>💡 Neu in allen Räumen: Rollen-Briefing, persönlicher Notizblock, Klopf-Signal an den Partner &amp; Ambiente-Sound!</span>
         </div>
       </div>
     </div>

@@ -1,0 +1,450 @@
+import React, { useEffect, useState } from 'react';
+import { Delete, Sparkles, Thermometer } from 'lucide-react';
+import { DraggableProp } from '../components/DraggableProp';
+import { bunkerAudio } from '../game/audio';
+import { AirlockPanel } from './AirlockPanel';
+import { LAB_CODE_KEYS, LAB_SEQ_SYMBOLS, LAB_TARGET_SEQUENCE } from './constants';
+import { DeconButton } from './DeconButton';
+import { ItemInspectorModal } from './ItemInspectorModal';
+import { Lab13Symbol } from './Lab13Symbols';
+import { Lab13Action, Lab13State, LabItemId } from './types';
+
+interface Player2LabProps {
+  state: Lab13State;
+  scale: number;
+  isSolo: boolean;
+  resetSignal: number;
+  modalOpen: boolean;
+  dispatch: (action: Lab13Action) => void;
+}
+
+export const Player2Lab: React.FC<Player2LabProps> = ({
+  state,
+  scale,
+  isSolo,
+  resetSignal,
+  modalOpen,
+  dispatch,
+}) => {
+  const [uvOn, setUvOn] = useState(false);
+  const [stageCursor, setStageCursor] = useState({ x: 226, y: 326 });
+  const [inspectingItem, setInspectingItem] = useState<LabItemId | null>(null);
+  const [isCodeError, setIsCodeError] = useState(false);
+
+  const [zMap, setZMap] = useState<Record<string, number>>({
+    checklistCover: 26,
+  });
+  const [topZ, setTopZ] = useState(32);
+
+  const bringToFront = (id: string) => {
+    const next = topZ + 1;
+    setTopZ(next);
+    setZMap((prev) => ({ ...prev, [id]: next }));
+  };
+
+  const toggleUv = () => {
+    setUvOn((prev) => {
+      bunkerAudio.playUvToggle(!prev);
+      return !prev;
+    });
+  };
+
+  useEffect(() => {
+    if (!state.codeErrorAt) {
+      setIsCodeError(false);
+      return;
+    }
+    setIsCodeError(true);
+    const id = window.setTimeout(() => setIsCodeError(false), 1800);
+    return () => window.clearTimeout(id);
+  }, [state.codeErrorAt]);
+
+  // Close inspector if item gets transferred away
+  useEffect(() => {
+    if (inspectingItem && state.items[inspectingItem] !== 'p2') {
+      setInspectingItem(null);
+    }
+  }, [inspectingItem, state.items]);
+
+  // Keyboard support for Phase 4 Codeword (SERUM)
+  useEffect(() => {
+    if (!state.sequenceSolved || state.codeSolved || modalOpen || inspectingItem !== null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const key = e.key.toUpperCase();
+      if ((LAB_CODE_KEYS as readonly string[]).includes(key)) {
+        e.preventDefault();
+        dispatch({ type: 'PRESS_CODE_KEY', char: key, by: 'p2' });
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        dispatch({ type: 'BACKSPACE_CODE', by: 'p2' });
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        dispatch({ type: 'CLEAR_CODE', by: 'p2' });
+      } else if (e.key === 'Enter' && state.codeInput.length === 5) {
+        e.preventDefault();
+        dispatch({ type: 'SUBMIT_CODE', by: 'p2' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [state.sequenceSolved, state.codeSolved, state.codeInput.length, modalOpen, inspectingItem, dispatch]);
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setStageCursor({
+      x: (e.clientX - rect.left) / scale,
+      y: (e.clientY - rect.top) / scale,
+    });
+  };
+
+  // Local coordinates inside the 2 UV-reactive wall panels (left: 28, top: 204 & left: 28, top: 462)
+  const uvWallX = stageCursor.x - 28;
+  const uvWallY = stageCursor.y - 204;
+  const uvRulesX = stageCursor.x - 28;
+  const uvRulesY = stageCursor.y - 462;
+
+  return (
+    <div
+      className={`console-stage lab-stage lab-p2 ${uvOn ? 'uv-room-active' : ''}`}
+      onPointerMove={handleStagePointerMove}
+    >
+      <div className="lab-grid-bg" />
+      <div className="lab-desk-badge">KAMMER B · UV-ANALYSE &amp; DEKONTAMINATION</div>
+
+      {/* Live UV Cursor Halo across the entire Kammer B Desk! */}
+      {uvOn && (
+        <div
+          className="desk-uv-spotlight"
+          style={{
+            left: `${stageCursor.x}px`,
+            top: `${stageCursor.y}px`,
+          }}
+        />
+      )}
+
+      {/* =========================================================
+          PANEL 1 (TOP LEFT): UV-LAMPE & TEMPERATUR-REGLER (PHASE 2)
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 28, top: 36, width: 396, height: 152 }}>
+        <div className="lab-title-bar">
+          <span>UV-LAMPE &amp; THERMOSTAT</span>
+          <span className={`mini-led ${uvOn ? 'led-uv pulse' : 'led-amber'}`} />
+        </div>
+
+        <div className="uv-thermo-split">
+          <div className="uv-ctrl-box">
+            <button
+              type="button"
+              className={`industrial-btn uv-toggle-btn full-w ${uvOn ? 'is-on' : ''}`}
+              onClick={toggleUv}
+            >
+              <Sparkles size={16} />
+              <span>UV-LAMPE: {uvOn ? 'AN' : 'AUS'}</span>
+            </button>
+            <small>
+              {uvOn ? 'Maus über Wände & Objekte bewegen!' : 'Aktivieren für unsichtbare UV-Tinte'}
+            </small>
+          </div>
+
+          <div className="thermo-ctrl-box">
+            <div className="thermo-head">
+              <Thermometer size={14} color="#38bdf8" />
+              <span>TEMP (LIVE → A)</span>
+            </div>
+            <div className="thermo-row">
+              <button
+                type="button"
+                className="mini-step-btn"
+                disabled={!state.pinSolved || state.antidoteSolved || state.temperature <= 10}
+                onClick={() => dispatch({ type: 'ADJUST_TEMP', delta: -10, by: 'p2' })}
+              >
+                -10°
+              </button>
+              <span className="thermo-readout">{state.temperature} °C</span>
+              <button
+                type="button"
+                className="mini-step-btn"
+                disabled={!state.pinSolved || state.antidoteSolved || state.temperature >= 90}
+                onClick={() => dispatch({ type: 'ADJUST_TEMP', delta: 10, by: 'p2' })}
+              >
+                +10°
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          PANEL 2 (MIDDLE LEFT): UV-WANDTAFEL (4 PATHOGEN-SYMBOLE!)
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 28, top: 204, width: 396, height: 242 }}>
+        <div className="lab-title-bar">
+          <span>UV-WANDTAFEL · PATHOGEN-SEQUENZ</span>
+          <span className={`mini-led ${uvOn ? 'led-uv' : 'led-red'}`} />
+        </div>
+
+        <div className="uv-wall-surface">
+          <div className="uv-wall-blank-msg">
+            MATTE GLASFLÄCHE
+            <small>Unter normalem Licht nichts sichtbar… (UV-Lampe an &amp; drüberfahren!)</small>
+          </div>
+
+          {/* Real Cursor-Masked UV Ink Layer! */}
+          {uvOn && (
+            <div
+              className="uv-wall-reveal"
+              style={{
+                clipPath: `circle(115px at ${uvWallX}px ${uvWallY - 34}px)`,
+              }}
+            >
+              <div className="uv-wall-title">UV-SEQUENZ FÜR FILTER-TERMINAL (A):</div>
+              <div className="uv-seq-cards">
+                {LAB_TARGET_SEQUENCE.map((symId, idx) => {
+                  const label = LAB_SEQ_SYMBOLS.find((s) => s.id === symId)?.label ?? symId;
+                  return (
+                    <div key={symId} className="uv-seq-item">
+                      <span className="uv-seq-num">{idx + 1}.</span>
+                      <Lab13Symbol id={symId} size={32} color="#a3e635" />
+                      <strong>{label}</strong>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =========================================================
+          PANEL 3 (BOTTOM LEFT): VERSTECKTE UV-REGELN 4–5 (UNTER CHECKLISTE!)
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 28, top: 462, width: 396, height: 226 }}>
+        <div className="lab-title-bar">
+          <span>UV-GLASPLATTE · HELIX-NOTIZEN</span>
+        </div>
+
+        <div className="uv-wall-surface uv-rules-surface">
+          <div className="uv-wall-blank-msg">
+            GLASPLATTE B-13
+            <small>Mit UV-Lampe ableuchten!</small>
+          </div>
+
+          {uvOn && (
+            <div
+              className="uv-wall-reveal uv-rules-reveal"
+              style={{
+                clipPath: `circle(125px at ${uvRulesX}px ${uvRulesY - 34}px)`,
+              }}
+            >
+              <div className="uv-wall-title">HELIX-REIHENFOLGE (REGELN 4–5):</div>
+              <p>• Regel 4: Der <strong>Kristall</strong> folgt direkt auf die <strong>Flamme</strong> (Pos. 4).</p>
+              <p>• Regel 5: Das <strong>Blatt</strong> steht zwischen <strong>Tropfen</strong> und <strong>Flamme</strong> (Pos. 2).</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =========================================================
+          PANEL 4 (TOP CENTER): MATERIAL-DURCHREICHE-SCHLEUSE
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 446, top: 36, width: 416, height: 300 }}>
+        <div className="lab-title-bar">
+          <span>MATERIAL-SCHLEUSE (A ↔ B)</span>
+          <span className="mini-led led-green" />
+        </div>
+        <AirlockPanel
+          state={state}
+          role="p2"
+          onInspectItem={(item) => setInspectingItem(item)}
+          onSendItem={(item) => dispatch({ type: 'SEND_ITEM', item, from: 'p2' })}
+        />
+      </section>
+
+      {/* =========================================================
+          PANEL 5 (BOTTOM CENTER): QUARANTÄNE-CODE-TERMINAL (SERUM)
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 446, top: 356, width: 416, height: 332 }}>
+        <div className="lab-title-bar">
+          <span>QUARANTÄNE-TRESOR · CODEWORT</span>
+          <span
+            className={`mini-led ${
+              state.codeSolved ? 'led-green' : state.sequenceSolved ? 'led-amber pulse' : 'led-red'
+            }`}
+          />
+        </div>
+
+        {!state.sequenceSolved ? (
+          <div className="shutter-closed lab-shutter">
+            <div className="shutter-slats" />
+            <div className="shutter-label">GESPERRT · PATHOGEN-FILTER (KAMMER A) AKTIVIEREN</div>
+          </div>
+        ) : (
+          <div className={`copper-lock-frame lab-code-wrap ${isCodeError ? 'shake-error' : ''}`}>
+            <div className="code-display-row">
+              {[0, 1, 2, 3, 4].map((slot) => (
+                <div key={slot} className={`code-slot lab-code-slot ${state.codeSolved ? 'is-solved' : ''}`}>
+                  {state.codeInput[slot] ?? '_'}
+                </div>
+              ))}
+              <button
+                type="button"
+                className="code-clear-btn code-bs-btn"
+                disabled={state.codeSolved || state.codeInput.length === 0}
+                onClick={() => dispatch({ type: 'BACKSPACE_CODE', by: 'p2' })}
+                title="Letztes Zeichen löschen (Backspace)"
+                aria-label="Letztes Zeichen löschen"
+              >
+                <Delete size={15} />
+              </button>
+              <button
+                type="button"
+                className="code-clear-btn"
+                disabled={state.codeSolved || state.codeInput.length === 0}
+                onClick={() => dispatch({ type: 'CLEAR_CODE', by: 'p2' })}
+              >
+                CLR
+              </button>
+            </div>
+
+            <div className="lab-keypad-plate">
+              <div className="typewriter-keys-area">
+                <div className="tw-row">
+                  {LAB_CODE_KEYS.slice(0, 2).map((char) => (
+                    <button
+                      key={char}
+                      type="button"
+                      className="lab-letter-key"
+                      disabled={state.codeSolved || state.codeInput.length >= 5}
+                      onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
+                    >
+                      {char}
+                    </button>
+                  ))}
+                </div>
+                <div className="tw-row">
+                  {LAB_CODE_KEYS.slice(2, 5).map((char) => (
+                    <button
+                      key={char}
+                      type="button"
+                      className="lab-letter-key"
+                      disabled={state.codeSolved || state.codeInput.length >= 5}
+                      onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
+                    >
+                      {char}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={`industrial-btn cyan-btn lab-submit-vert ${state.codeSolved ? 'is-done' : ''}`}
+                disabled={state.codeSolved || state.codeInput.length < 5}
+                onClick={() => dispatch({ type: 'SUBMIT_CODE', by: 'p2' })}
+              >
+                {state.codeSolved ? 'OK ✓' : 'PRÜFEN'}
+              </button>
+            </div>
+
+            <div className={`lab-status-strip ${isCodeError ? 'is-error' : ''}`}>
+              {state.codeSolved
+                ? 'CODEWORT AKZEPTIERT ✓ · SCHLEUSE ÖFFNEN AKTIV!'
+                : isCodeError
+                  ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
+                  : 'Tasten klicken oder tippen (E/M/R/S/U) · Enter zum Prüfen'}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* =========================================================
+          PANEL 6 (TOP RIGHT): FORENSIK-LEGENDE (KAMMER B)
+         ========================================================= */}
+      <section className="lab-panel" style={{ left: 884, top: 36, width: 368, height: 410 }}>
+        <div className="lab-title-bar">
+          <span>UV-ANALYSE · KURZANLEITUNG</span>
+        </div>
+        <div className="lab-ref-body">
+          <div className="lab-ref-card">
+            <strong>1. Objekte mit UV untersuchen</strong>
+            <p>
+              Klicke in der <strong>Material-Schleuse</strong> bei einem empfangenen Objekt auf{' '}
+              <strong>„Prüfen“</strong>. Schalte die UV-Lampe AN und bewege die Maus über{' '}
+              <strong>Vorder- &amp; Rückseite</strong>!
+            </p>
+          </div>
+          <div className="lab-ref-card">
+            <strong>2. Wände &amp; Glasplatten ableuchten</strong>
+            <p>
+              Auch direkt auf deinem Labortisch gibt es <strong>unsichtbare UV-Tinte</strong> (z. B. die matte
+              UV-Wandtafel links!).
+            </p>
+          </div>
+          <div className="lab-ref-card">
+            <strong>3. Pathogen-Symbole (Referenz)</strong>
+            <div className="ref-sym-grid">
+              {LAB_SEQ_SYMBOLS.map((s) => (
+                <div key={s.id} className="ref-sym-chip">
+                  <Lab13Symbol id={s.id} size={18} color="#38bdf8" />
+                  <span>{s.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          PANEL 7 (BOTTOM RIGHT): DEKONTAMINATION (FINALE)
+         ========================================================= */}
+      <div style={{ position: 'absolute', left: 884, top: 472, width: 368, height: 216 }}>
+        <DeconButton
+          state={state}
+          role="p2"
+          isSolo={isSolo}
+          onPress={() => dispatch({ type: 'PRESS_FINAL_DECON', role: 'p2', isSolo })}
+        />
+      </div>
+
+      {/* =========================================================
+          DRAGGABLE LABOR CHECKLIST COVERING UV GLASS PLATE B-13!
+         ========================================================= */}
+      <DraggableProp
+        initialX={42}
+        initialY={498}
+        rotation={1.2}
+        scale={scale}
+        zIndex={zMap.checklistCover}
+        resetSignal={resetSignal}
+        onFocus={() => bringToFront('checklistCover')}
+        title="Labor-Checkliste B-13"
+      >
+        <div className="lab-checklist-cover" style={{ width: 368, height: 174 }}>
+          <div className="checklist-clip" />
+          <div className="checklist-head">LABOR-CHECKLISTE · SCHICHT B-13</div>
+          <ul>
+            <li>☑ UV-Spektrallampe kalibriert (365 nm)</li>
+            <li>☑ Pneumatik-Schleuse druckgeprüft</li>
+            <li>☐ Glasplatte B-13 abwischen (klebt lose auf der Ablage!)</li>
+          </ul>
+          <small>Dr. M. Voss · Bio-Archiv</small>
+        </div>
+      </DraggableProp>
+
+      {/* Object 3D-Flip + Moving UV Beam Inspector Modal! */}
+      {inspectingItem && (
+        <ItemInspectorModal
+          itemId={inspectingItem}
+          role="p2"
+          hasUvLamp={true}
+          uvOn={uvOn}
+          onToggleUv={toggleUv}
+          onSendThroughAirlock={() => dispatch({ type: 'SEND_ITEM', item: inspectingItem, from: 'p2' })}
+          onClose={() => setInspectingItem(null)}
+        />
+      )}
+    </div>
+  );
+};

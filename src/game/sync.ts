@@ -4,10 +4,11 @@ import { PlayerRole } from './types';
 export type ConnectionStatus = 'solo' | 'connecting' | 'waiting' | 'connected' | 'local-tab' | 'error';
 
 interface SyncMessage<TState, TAction> {
-  kind: 'action' | 'request-state' | 'full-state' | 'ping';
+  kind: 'action' | 'request-state' | 'full-state' | 'ping' | 'knock';
   action?: TAction;
   state?: TState;
   scenario?: string;
+  by?: PlayerRole;
   senderId: string;
 }
 
@@ -39,6 +40,7 @@ export class HybridSyncManager<TState, TAction> {
     private getScenario: () => string,
     private onRemoteAction: (action: TAction) => void,
     private onRemoteFullState: (state: TState, scenario?: string) => void,
+    private onRemoteKnock: (by: PlayerRole) => void,
     private onStatusChange: (status: ConnectionStatus, detail?: string) => void
   ) {
     this.initBroadcastChannel();
@@ -204,9 +206,28 @@ export class HybridSyncManager<TState, TAction> {
       return;
     }
 
+    if (msg.kind === 'knock') {
+      this.onRemoteKnock(msg.by ?? (this.role === 'p1' ? 'p2' : 'p1'));
+      return;
+    }
+
     if (msg.kind === 'action' && msg.action) {
       this.onRemoteAction(msg.action);
     }
+  }
+
+  public broadcastKnock() {
+    const msg: SyncMessage<TState, TAction> = {
+      kind: 'knock',
+      by: this.role,
+      senderId: this.senderId,
+    };
+    try {
+      this.bc?.postMessage(msg);
+    } catch {
+      // ignore
+    }
+    this.sendToPeer(msg);
   }
 
   private sendToPeer(msg: SyncMessage<TState, TAction>) {
