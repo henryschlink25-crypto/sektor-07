@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, ShieldAlert, Clock, FlaskConical } from 'lucide-react';
+import { Play, ShieldAlert, Clock, FlaskConical, Feather } from 'lucide-react';
 import { PlayerRole } from '../game/types';
 import { ScenarioId } from './Lobby';
 
@@ -46,7 +46,7 @@ const BRIEFINGS: Record<
     tip: 'Schaut auch genau an die Ränder von Quittungen und lockeren Messing-Plaketten!',
   },
   lab13: {
-    badge: 'EINSATZ-BRIEFING · RAUM 3 (FLAGGSCHIFF)',
+    badge: 'EINSATZ-BRIEFING · RAUM 3',
     title: 'LABOR 13 – QUARANTÄNE-SCHLEUSE',
     story:
       'Biologischer Alarm in Labor 13! Eine Panzerglasscheibe trennt euch in zwei Quarantäne-Kammern. Zum Glück verbindet euch noch eine pneumatische Material-Schleuse – schickt Beweisstücke hin und her!',
@@ -54,7 +54,18 @@ const BRIEFINGS: Record<
     p1Desc: 'Du findest Beweisstücke (Ausweis, Polaroid, Akte), dosierst das Antidot und bedienst das Sequenz-Terminal.',
     p2Role: 'Kammer B · UV-Analyse & Dekontamination',
     p2Desc: 'Du besitzt eine bewegliche UV-Lampe für unsichtbare Fluoreszenz-Tinte, steuerst die Temperatur und das Tresor-Terminal.',
-    tip: 'NEU: Gegenstände lassen sich groß inspizieren, UMDREHEN (Rückseite!) und live durch die Material-Schleuse an den Partner schicken!',
+    tip: 'Gegenstände lassen sich groß inspizieren, UMDREHEN (Rückseite!) und live durch die Material-Schleuse senden!',
+  },
+  nocturne: {
+    badge: 'EXPERTEN-MODUS · RAUM 4 (NICHT-LINEAR)',
+    title: 'VILLA NOCTURNE – DR. MORROWS KABINETT',
+    story:
+      'Vier geheimnisvolle Siegel (📯 · 🦉 · ❖ · ✒) halten die Ausgangstür verschlossen. Alles liegt ab der ersten Sekunde offen vor euch – es gibt keine vorgegebene Reihenfolge und keine erklärenden Hilfstexte.',
+    p1Role: 'Arbeitszimmer West',
+    p1Desc: 'Wandsafe, drehbare Caesar-Chiffre-Scheibe, Licht-Matrix, Briefe, Wappen und ein altes Foto.',
+    p2Role: 'Arbeitszimmer Ost',
+    p2Desc: 'Glyphen-Ringe, Telegramm-Quittung, volle A–Z-Schreibmaschine, Sternenkarte und ein ledernes Tagebuch.',
+    tip: 'Verbindet die kleinen Siegel-Symbole (📯 🦉 ❖ ✒), lest genau zwischen den Zeilen – und verschiebt verdächtige Gegenstände!',
   },
 };
 
@@ -65,7 +76,14 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
   onBegin,
 }) => {
   const b = BRIEFINGS[scenario];
-  const Icon = scenario === 'lab13' ? FlaskConical : scenario === 'chronos' ? Clock : ShieldAlert;
+  const Icon =
+    scenario === 'nocturne'
+      ? Feather
+      : scenario === 'lab13'
+        ? FlaskConical
+        : scenario === 'chronos'
+          ? Clock
+          : ShieldAlert;
 
   return (
     <div className="modal-backdrop">
@@ -100,7 +118,7 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
 
         <button type="button" className="industrial-btn green-btn intro-start-btn" onClick={onBegin}>
           <Play size={16} />
-          <span>{isSolo ? 'SOLO-TESTMODUS BETRETEN' : 'KONSOLE ÜBERNEHMEN'}</span>
+          <span>{isSolo ? 'SOLO-TESTMODUS BETRETEN' : 'ARBEITSZIMMER BETRETEN'}</span>
         </button>
       </div>
     </div>

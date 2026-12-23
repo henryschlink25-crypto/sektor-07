@@ -4,6 +4,7 @@ import App from './App';
 import './styles/bunker.css';
 import './styles/chronos.css';
 import './styles/lab13.css';
+import './styles/nocturne.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

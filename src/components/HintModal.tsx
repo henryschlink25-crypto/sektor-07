@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Lightbulb, X } from 'lucide-react';
 import { HintSet } from '../game/types';
 
@@ -7,6 +7,7 @@ interface HintModalProps {
   unlockedHintTier: Record<number, number>;
   hints: Record<number, HintSet>;
   modalTitle?: string;
+  topicLabels?: string[];
   onUnlockHint: (phase: number) => void;
   onClose: () => void;
 }
@@ -16,12 +17,16 @@ export const HintModal: React.FC<HintModalProps> = ({
   unlockedHintTier,
   hints,
   modalTitle = 'HINWEIS-HANDBUCH',
+  topicLabels,
   onUnlockHint,
   onClose,
 }) => {
-  const currentPhaseNum = phase === 'escaped' ? 4 : phase;
-  const hintSet = hints[currentPhaseNum];
-  const unlockedTier = unlockedHintTier[currentPhaseNum] ?? 0;
+  const defaultTopic = phase === 'escaped' ? 4 : phase;
+  const [selectedTopic, setSelectedTopic] = useState<number>(defaultTopic);
+
+  const activeTopic = topicLabels ? selectedTopic : defaultTopic;
+  const hintSet = hints[activeTopic];
+  const unlockedTier = unlockedHintTier[activeTopic] ?? 0;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -37,9 +42,24 @@ export const HintModal: React.FC<HintModalProps> = ({
         </div>
 
         <div className="modal-body">
+          {topicLabels && (
+            <div className="hint-seal-tabs">
+              {topicLabels.map((lbl, idx) => (
+                <button
+                  key={lbl}
+                  type="button"
+                  className={`hint-seal-tab ${activeTopic === idx + 1 ? 'is-active' : ''}`}
+                  onClick={() => setSelectedTopic(idx + 1)}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="hint-phase-badge">{hintSet.title}</div>
           <p className="hint-intro">
-            Wenn ihr gemeinsam feststeckt, könnt ihr schrittweise bis zu 3 Hinweise für die aktuelle Phase freischalten.
+            Wenn ihr gemeinsam feststeckt, könnt ihr schrittweise bis zu 3 Hinweise aufdecken.
           </p>
 
           <div className="hint-tiers">
@@ -57,7 +77,7 @@ export const HintModal: React.FC<HintModalProps> = ({
                         type="button"
                         className="industrial-btn amber-btn sm-btn"
                         disabled={!canUnlock}
-                        onClick={() => onUnlockHint(currentPhaseNum)}
+                        onClick={() => onUnlockHint(activeTopic)}
                       >
                         FREISCHALTEN
                       </button>

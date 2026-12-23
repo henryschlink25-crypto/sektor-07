@@ -29,26 +29,33 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   const elapsed = (escapedAt ?? Date.now()) - startedAt;
 
   const copy =
-    scenario === 'lab13'
+    scenario === 'nocturne'
       ? {
-          tag: 'DEKONTAMINATION ABGESCHLOSSEN · SCHLEUSE OFFEN',
-          title: 'LABOR 13 ÜBERLEBT!',
-          sub: 'Mit Material-Schleuse, UV-Lampe, 3D-Inspektion und kühlem Kopf habt ihr das Antidot synthetisiert und die Quarantäne beendet.',
-          code: 'SERUM',
+          tag: 'ALLE 4 SIEGEL GEBROCHEN · HAUPTTÜR GEÖFFNET',
+          title: 'VILLA NOCTURNE BEZWUNGEN!',
+          sub: 'Meisterleistung! Ganz ohne Hilfstexte habt ihr Eleanors Brief, das Glyphen-Logikgitter, das 3×3-Overlay und die A–Z-Caesar-Chiffre geknackt.',
+          code: 'SCHWUR',
         }
-      : scenario === 'chronos'
+      : scenario === 'lab13'
         ? {
-            tag: 'UHRWERK ENTSICHERT · TRESOR GEÖFFNET',
-            title: 'ATELIER CHRONOS GEKNACKT!',
-            sub: 'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.',
-            code: 'GLOCKE',
+            tag: 'DEKONTAMINATION ABGESCHLOSSEN · SCHLEUSE OFFEN',
+            title: 'LABOR 13 ÜBERLEBT!',
+            sub: 'Mit Material-Schleuse, UV-Lampe, 3D-Inspektion und kühlem Kopf habt ihr das Antidot synthetisiert und die Quarantäne beendet.',
+            code: 'SERUM',
           }
-        : {
-            tag: 'LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET',
-            title: 'AUSBRUCH AUS SEKTOR 07 GELUNGEN!',
-            sub: 'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.',
-            code: 'ANKER',
-          };
+        : scenario === 'chronos'
+          ? {
+              tag: 'UHRWERK ENTSICHERT · TRESOR GEÖFFNET',
+              title: 'ATELIER CHRONOS GEKNACKT!',
+              sub: 'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.',
+              code: 'GLOCKE',
+            }
+          : {
+              tag: 'LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET',
+              title: 'AUSBRUCH AUS SEKTOR 07 GELUNGEN!',
+              sub: 'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.',
+              code: 'ANKER',
+            };
 
   return (
     <div className="modal-backdrop victory-backdrop">

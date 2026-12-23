@@ -1,6 +1,6 @@
 // Synthesized Escape Room Sound & Ambient Engine (Web Audio API - zero external files)
 
-export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13';
+export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13' | 'nocturne';
 
 class BunkerAudio {
   private ctx: AudioContext | null = null;
@@ -87,10 +87,10 @@ class BunkerAudio {
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
 
-    osc.type = theme === 'sektor07' ? 'sawtooth' : 'sine';
-    osc.frequency.setValueAtTime(theme === 'sektor07' ? 54 : 112, ctx.currentTime);
+    osc.type = theme === 'sektor07' ? 'sawtooth' : theme === 'nocturne' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(theme === 'sektor07' ? 54 : theme === 'nocturne' ? 68 : 112, ctx.currentTime);
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(theme === 'sektor07' ? 140 : 240, ctx.currentTime);
+    filter.frequency.setValueAtTime(theme === 'sektor07' ? 140 : theme === 'nocturne' ? 160 : 240, ctx.currentTime);
     gain.gain.setValueAtTime(theme === 'sektor07' ? 0.028 : 0.022, ctx.currentTime);
 
     osc.connect(filter);
