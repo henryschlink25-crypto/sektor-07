@@ -1,0 +1,1110 @@
+/* =========================================================
+   ROOM 2: ATELIER CHRONOS – WARM WALNUT & BRASS THEME
+   ========================================================= */
+
+.chronos-stage {
+  border-color: #5c3a1e;
+}
+
+.chronos-p1 {
+  background:
+    radial-gradient(circle at 26% 24%, rgba(245, 158, 11, 0.14), transparent 48%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 2px,
+      transparent 2px,
+      transparent 22px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 215, 160, 0.03) 0px,
+      rgba(255, 215, 160, 0.03) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(135deg, #4b2d18 0%, #341e10 55%, #26140a 100%);
+}
+
+.chronos-p2 {
+  background:
+    radial-gradient(circle at 60% 24%, rgba(251, 191, 36, 0.14), transparent 50%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(135deg, #462a16 0%, #2f1b0e 55%, #221208 100%);
+}
+
+.wood-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.48) 100%);
+  z-index: 4;
+}
+
+.chronos-desk-badge {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #3a2210, #231409);
+  border: 1px solid #b4813f;
+  color: #fde68a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  padding: 2px 18px;
+  border-radius: 3px;
+  z-index: 10;
+}
+
+/* Ornate Brass Panel */
+.brass-panel {
+  position: absolute;
+  background: linear-gradient(180deg, #382517 0%, #24170d 100%);
+  border: 2px solid #9e6d34;
+  border-radius: 8px;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(253, 230, 138, 0.2),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 8;
+}
+
+.brass-rivet {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fde68a, #92623a 70%);
+  border: 1px solid #2c1607;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.brass-rivet.tl { top: 7px; left: 7px; }
+.brass-rivet.tr { top: 7px; right: 7px; }
+.brass-rivet.bl { bottom: 7px; left: 7px; }
+.brass-rivet.br { bottom: 7px; right: 7px; }
+
+.brass-title-bar {
+  height: 34px;
+  background: linear-gradient(180deg, #2b1a0e 0%, #1d1109 100%);
+  border-bottom: 1.5px solid #855a26;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  letter-spacing: 0.09em;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.chronos-status-strip {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #e7d5b8;
+  background: #170e07;
+  border: 1px solid #6b4520;
+  padding: 6px 9px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.chronos-status-strip.is-error {
+  color: #fca5a5;
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.4);
+}
+
+/* Phase 1: 4-Digit Brass Wheel Lock */
+.combo-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.combo-wheels-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 10px;
+}
+
+.combo-wheel-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.wheel-step-btn {
+  width: 56px;
+  height: 28px;
+  background: linear-gradient(180deg, #6e4823, #4a2e14);
+  border: 1.5px solid #b4813f;
+  border-radius: 4px;
+  color: #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.wheel-step-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #8a5b2c, #5c3a1a);
+}
+
+.wheel-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wheel-drum {
+  width: 58px;
+  height: 66px;
+  background: linear-gradient(180deg, #7c5222 0%, #f5d69b 48%, #855a26 100%);
+  border: 2.5px solid #2b180a;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  color: #1f1208;
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.wheel-drum.is-solved {
+  background: linear-gradient(180deg, #166534 0%, #bbf7d0 50%, #15803d 100%);
+  color: #052e16;
+}
+
+.combo-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Phase 2: Coupled Brass Gears (S1) */
+.gears-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 14px 12px;
+  transition: filter 0.4s ease;
+}
+
+.gears-body.is-dark {
+  filter: brightness(0.45) saturate(0.5);
+}
+
+.gears-svg-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex: 1;
+}
+
+.gear-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.gear-pointer {
+  font-size: 16px;
+  color: #f59e0b;
+  line-height: 1;
+  margin-bottom: -4px;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  z-index: 2;
+}
+
+.gear-pointer.is-aligned {
+  color: #4ade80;
+  text-shadow: 0 0 12px #22c55e;
+}
+
+.gear-svg {
+  width: 118px;
+  height: 118px;
+}
+
+.gear-rotator {
+  transition: transform 0.25s cubic-bezier(0.25, 0.9, 0.35, 1);
+}
+
+.gear-caption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #e7d5b8;
+  letter-spacing: 0.08em;
+}
+
+.gears-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Phase 3: 4x4 Blind Labyrinth (S1) */
+.seal-counter-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #d97706;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.brass-shutter .shutter-slats {
+  background: repeating-linear-gradient(
+    180deg,
+    #3d2817 0px,
+    #3d2817 14px,
+    #25170c 14px,
+    #25170c 18px
+  );
+}
+
+.maze-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.maze-grid-4x4 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.maze-btn {
+  position: relative;
+  background: linear-gradient(180deg, #4b321e 0%, #2e1d10 100%);
+  border: 2px solid #855a26;
+  border-radius: 6px;
+  color: #e7d5b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.16), 0 3px 6px rgba(0, 0, 0, 0.45);
+  transition: all 0.14s ease;
+}
+
+.maze-btn.is-adjacent {
+  cursor: pointer;
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #624125 0%, #3d2715 100%);
+}
+
+.maze-btn.is-adjacent:hover {
+  background: linear-gradient(180deg, #7d5430 0%, #4e321a 100%);
+  transform: translateY(-1px);
+}
+
+.maze-btn.is-current {
+  border-color: #4ade80;
+  background: radial-gradient(circle at 50% 50%, #166534, #14532d);
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+}
+
+.maze-btn.is-goal {
+  border-color: #38bdf8;
+}
+
+.maze-btn.is-won {
+  border-color: #4ade80;
+  background: #15803d;
+}
+
+.maze-coord {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.maze-pawn {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #86efac;
+  border: 2px solid #052e16;
+  box-shadow: 0 0 10px #4ade80;
+  margin-top: 3px;
+}
+
+.maze-goal-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #7dd3fc;
+  margin-top: 2px;
+}
+
+/* Phase 4: Secret Compartment & Brass Plaques (S1) */
+.chronos-vault-closed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 45%, #3a2616 0%, #1d120a 100%);
+}
+
+.ornate-crest {
+  font-size: 62px;
+  color: #b4813f;
+  line-height: 1;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+
+.chronos-vault-open {
+  flex: 1;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #1a1008;
+}
+
+.chronos-rules-box {
+  background: #2a1a0d;
+  border-color: #855a26;
+  font-size: 10.5px;
+}
+
+.plaque-rack {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  flex: 1;
+}
+
+.brass-plaque-card {
+  background: linear-gradient(160deg, #e5bf72 0%, #b4813f 65%, #8a5c24 100%);
+  border: 1.5px solid #45280d;
+  border-radius: 5px;
+  padding: 5px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: #2c190a;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 245, 210, 0.45);
+}
+
+.plaque-roman {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(44, 25, 10, 0.14);
+  padding: 0 5px;
+  border-radius: 3px;
+}
+
+.plaque-name {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
+/* Hidden 6th Brass Plaque (Peeking behind Receipt 1894!) */
+.hidden-plaque-spot {
+  position: absolute;
+  z-index: 9;
+}
+
+.hidden-plaque-reveal {
+  position: relative;
+  width: 96px;
+  height: 118px;
+  padding: 10px 6px;
+  transform: rotate(3.2deg);
+}
+
+.hidden-plaque-reveal .plaque-roman {
+  font-size: 20px;
+}
+
+.hidden-plaque-reveal .plaque-name {
+  font-size: 11px;
+}
+
+/* Vintage Playing Cards on Desk (S1) */
+.playing-cards-tray {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  z-index: 9;
+}
+
+.vintage-card {
+  width: 90px;
+  height: 150px;
+  background: linear-gradient(180deg, #faf3e2 0%, #e7d7b7 100%);
+  border: 2px solid #8f7a56;
+  border-radius: 7px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.58);
+  position: relative;
+}
+
+.vintage-card.suit-red { color: #b91c1c; }
+.vintage-card.suit-black { color: #111827; }
+
+.card-corner {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card-center-suit {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.card-brass-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #b4813f 70%, #6e4823);
+  border: 2px solid #3f230b;
+  color: #1c1005;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.card-name-tiny {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #4b3a26;
+}
+
+/* =========================================================
+   WERKBANK B (SPIELER 2) SPECIFIC STYLES
+   ========================================================= */
+.spring-bulbs-row {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 18px;
+}
+
+.spring-bulb-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.edison-bulb {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #23180f;
+  border: 3px solid #7c5222;
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.7);
+  transition: all 0.25s ease;
+}
+
+.edison-bulb.is-amber {
+  background: radial-gradient(circle at 40% 35%, #fef08a, #f59e0b 70%);
+  border-color: #fbbf24;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.85);
+}
+
+.edison-bulb.is-green {
+  background: radial-gradient(circle at 40% 35%, #bbf7d0, #22c55e 70%);
+  border-color: #4ade80;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.85);
+}
+
+.bulb-roman {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #fde68a;
+}
+
+.chronos-footer-strip {
+  color: #e7d5b8;
+  border-top-color: #6b4520;
+  background: rgba(20, 12, 6, 0.55);
+}
+
+/* 4x4 Blueprint & Roman Cipher */
+.blueprint-cipher-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.blueprint-box {
+  background: #0e1c26;
+  border: 1.5px solid #2b4c65;
+  border-radius: 5px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.blueprint-box.is-active {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.16);
+}
+
+.blueprint-grid-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bp-col-headers,
+.bp-row {
+  display: grid;
+  grid-template-columns: 16px repeat(4, 1fr);
+  gap: 3px;
+  align-items: center;
+}
+
+.bp-col-headers {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #7dd3fc;
+  text-align: center;
+}
+
+.bp-row {
+  flex: 1;
+}
+
+.bp-row-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #7dd3fc;
+  text-align: center;
+}
+
+.bp-cell {
+  height: 34px;
+  border-radius: 3px;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  background: rgba(15, 38, 54, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.bp-cell.bp-trap {
+  background: rgba(185, 28, 28, 0.35);
+  border-color: #ef4444;
+  color: #fca5a5;
+  font-size: 15px;
+}
+
+.bp-cell.bp-start {
+  background: rgba(34, 197, 94, 0.25);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+.bp-cell.bp-goal {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  font-size: 9.5px;
+}
+
+.bp-dot {
+  opacity: 0.35;
+}
+
+.chronos-cipher .cipher-row {
+  font-size: 13.5px;
+}
+
+.chronos-cavity {
+  background: #140c06;
+  border-color: #6b4520;
+}
+
+/* Astronomical Clock (S2) */
+.astro-clock-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 12px;
+}
+
+.astro-dial {
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+  transition: filter 0.4s ease;
+}
+
+.astro-dial.is-off {
+  filter: brightness(0.45) sepia(0.3);
+}
+
+.astro-dial.is-lit {
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.3), 0 8px 22px rgba(0, 0, 0, 0.7);
+}
+
+.astro-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.astro-roman {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: #2c190a;
+}
+
+.clock-hand {
+  transition: transform 0.2s cubic-bezier(0.25, 0.9, 0.35, 1);
+}
+
+.clock-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clock-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+
+.ctrl-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #d6bc92;
+}
+
+.ctrl-pair {
+  width: 100%;
+  display: flex;
+  gap: 5px;
+}
+
+.brass-tune {
+  background: #3a2414;
+  border-color: #9e6d34;
+  color: #fde68a;
+}
+
+.brass-tune:hover:not(:disabled) {
+  background: #57361d;
+}
+
+.clock-readout-pill {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: #fde047;
+  background: #140c06;
+  border: 1.5px solid #9e6d34;
+  padding: 6px 14px;
+  border-radius: 5px;
+  margin-top: 12px;
+}
+
+/* Bells Window (S2) */
+.bells-window-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.bell-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a1008;
+  border: 1.5px dashed #6b4520;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.bell-slot.is-unlocked {
+  border-style: solid;
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.14);
+}
+
+.bell-slot-left {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+}
+
+.bell-slot-left strong {
+  color: #fde68a;
+  font-size: 13.5px;
+}
+
+.bell-slot-left span {
+  color: #b59b78;
+  font-size: 11px;
+}
+
+.bell-slot-seal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bell-slot-seal div {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+}
+
+.bell-slot-seal small {
+  font-size: 10px;
+  color: #fde68a;
+}
+
+.bell-slot-seal strong {
+  font-size: 14px;
+  color: #fde047;
+}
+
+.bell-locked-txt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #8f7455;
+}
+
+/* 6-Letter Brass Code Lock adjustments */
+.chronos-code-row {
+  gap: 5px;
+}
+
+.chronos-slot {
+  width: 39px;
+  height: 40px;
+  font-size: 21px;
+}
+
+.brass-code-plate {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(254, 243, 199, 0.25), transparent 60%),
+    linear-gradient(135deg, #c79a4c 0%, #996b2c 52%, #6d4717 100%);
+  border-color: #45280d;
+}
+
+/* Vault Key Finale Button */
+.chronos-finale-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.chronos-finale-box.is-unlocked {
+  border-color: #fbbf24;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.35), 0 12px 26px rgba(0, 0, 0, 0.65);
+}
+
+.chronos-finale-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.vault-seal-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  color: #b59b78;
+  text-align: center;
+}
+
+.vault-seal-locked small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #8a7052;
+}
+
+.brass-key-btn {
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fde68a 0%, #d97706 55%, #78350f 100%);
+  border: 5px solid #2c1607;
+  box-shadow: 0 7px 0 #451a03, 0 0 26px rgba(245, 158, 11, 0.65);
+  color: #1c1005;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.brass-key-btn:active {
+  transform: translateY(3px) rotate(18deg);
+}
+
+.brass-key-btn.is-armed {
+  border-color: #4ade80;
+  box-shadow: 0 7px 0 #14532d, 0 0 30px rgba(74, 222, 128, 0.9);
+  transform: rotate(35deg);
+}
+
+/* Vintage Torn Postcards & Receipt & Signature Plate */
+.postcard-torn {
+  background: linear-gradient(155deg, #f7eed6 0%, #e4cfa4 100%);
+  color: #241a10;
+  padding: 9px 14px;
+  border: 1.5px solid #a68c5e;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.58);
+  font-family: var(--font-type);
+}
+
+.postcard-torn.torn-right {
+  clip-path: polygon(0 0, 96% 0, 92% 19%, 99% 40%, 92% 62%, 98% 82%, 93% 100%, 0 100%);
+  padding-right: 24px;
+}
+
+.postcard-torn.torn-left {
+  clip-path: polygon(4% 0, 100% 0, 100% 100%, 5% 100%, 1% 78%, 7% 57%, 1% 36%, 8% 16%);
+  padding-left: 26px;
+}
+
+.postcard-stamp-header {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #991b1b;
+  border-bottom: 1.5px dashed #967b50;
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+}
+
+.postcard-lines {
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mini-hand-note {
+  font-family: var(--font-hand);
+  font-size: 16px;
+  line-height: 1.18;
+  color: #1e293b;
+}
+
+.vintage-receipt {
+  position: relative;
+  background: linear-gradient(160deg, #f8f1dc 0%, #e6d4ae 100%);
+  border: 1px solid #a68c5e;
+  color: #291c10;
+  padding: 14px 13px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.58);
+}
+
+.receipt-head {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border-bottom: 1px dashed #8c724a;
+  padding-bottom: 4px;
+  margin-bottom: 7px;
+  color: #7c2d12;
+}
+
+.receipt-body {
+  font-family: var(--font-type);
+  font-size: 11.5px;
+  line-height: 1.38;
+}
+
+.signature-plate-cover {
+  position: relative;
+  background: linear-gradient(135deg, #9e6d34 0%, #6d471a 52%, #472b0c 100%);
+  border: 2.5px solid #d4a359;
+  border-radius: 6px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.sig-ornament {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #fef3c7;
+  opacity: 0.85;
+}
+
+.signature-plate-cover strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  color: #fef3c7;
+}
+
+.signature-plate-cover span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #fde68a;
+}
+
+/* =========================================================
+   LOBBY SCENARIO SELECTOR (RAUM 1 VS RAUM 2)
+   ========================================================= */
+.scenario-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.scenario-card {
+  position: relative;
+  background: rgba(12, 17, 22, 0.78);
+  border: 2px solid #334155;
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.15s ease;
+  color: #e2e8f0;
+  text-align: left;
+}
+
+.scenario-card:hover {
+  border-color: #64748b;
+  background: rgba(20, 27, 34, 0.9);
+}
+
+.scenario-card.is-selected {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+}
+
+.scenario-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scenario-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+}
+
+.scenario-diff {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+.scenario-card strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: #f8fafc;
+}
+
+.scenario-card span.scenario-desc {
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .scenario-picker {
+    grid-template-columns: 1fr;
+  }
+}

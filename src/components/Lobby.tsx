@@ -3,18 +3,26 @@ import { Radio, ShieldAlert, Users, MonitorSmartphone } from 'lucide-react';
 import { PlayerRole, SessionMode } from '../game/types';
 import { generateRoomCode } from '../game/sync';
 
+export type ScenarioId = 'sektor07' | 'chronos';
+
 interface LobbyProps {
+  initialScenario?: ScenarioId;
   initialRoomCode?: string;
-  onStart: (mode: SessionMode, role: PlayerRole, roomCode: string) => void;
+  onStart: (scenario: ScenarioId, mode: SessionMode, role: PlayerRole, roomCode: string) => void;
 }
 
-export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) => {
+export const Lobby: React.FC<LobbyProps> = ({
+  initialScenario = 'sektor07',
+  initialRoomCode = '',
+  onStart,
+}) => {
+  const [scenario, setScenario] = useState<ScenarioId>(initialScenario);
   const [joinCode, setJoinCode] = useState(initialRoomCode);
   const [error, setError] = useState('');
 
   const handleCreateRoom = () => {
     const code = generateRoomCode();
-    onStart('online', 'p1', code);
+    onStart(scenario, 'online', 'p1', code);
   };
 
   const handleJoinRoom = (e: React.FormEvent) => {
@@ -24,8 +32,10 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
       setError('Bitte einen 4-stelligen Raum-Code eingeben.');
       return;
     }
-    onStart('online', 'p2', cleaned);
+    onStart(scenario, 'online', 'p2', cleaned);
   };
+
+  const isChronos = scenario === 'chronos';
 
   return (
     <div className="lobby-screen">
@@ -38,17 +48,46 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
 
         <div className="lobby-badge">
           <ShieldAlert size={16} />
-          <span>NOT-LOCKDOWN AKTIV · 2-SPIELER KOOP ESCAPE ROOM</span>
+          <span>2-SPIELER KOOP ESCAPE ROOM · ASYMMETRISCHE BILDSCHIRME</span>
         </div>
 
-        <h1 className="lobby-title">SEKTOR 07</h1>
-        <p className="lobby-subtitle">GETRENNTE LEITUNGEN</p>
-
-        <p className="lobby-story">
-          Ein automatischer Sicherheits-Lockdown hat das Panzerschott zwischen <strong>Leitstand A</strong> und{' '}
-          <strong>Leitstand B</strong> verriegelt. Ihr seht völlig unterschiedliche Konsolen – beschreibt euch genau,
-          was ihr seht, verschiebt Notizen, legt Schalter um und öffnet gemeinsam das Schott!
+        <h1 className="lobby-title">{isChronos ? 'ATELIER CHRONOS' : 'SEKTOR 07'}</h1>
+        <p className="lobby-subtitle">
+          {isChronos ? 'DER UHRWERK-TRESOR' : 'GETRENNTE LEITUNGEN'}
         </p>
+
+        {/* Room / Chapter Selector */}
+        <div className="scenario-picker" role="radiogroup" aria-label="Escape Room wählen">
+          <button
+            type="button"
+            className={`scenario-card ${scenario === 'sektor07' ? 'is-selected' : ''}`}
+            onClick={() => setScenario('sektor07')}
+          >
+            <div className="scenario-top">
+              <span className="scenario-tag">RAUM 1 · BUNKER</span>
+              <span className="scenario-diff">Mittel · ~20–28 Min.</span>
+            </div>
+            <strong>SEKTOR 07</strong>
+            <span className="scenario-desc">
+              Kaltkrieg-Schaltzentrale: Kippschalter, Kontrolllampen, Kurzwellen-Funk, Kabel-Patchfeld &amp; Panzerschott.
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`scenario-card ${scenario === 'chronos' ? 'is-selected' : ''}`}
+            onClick={() => setScenario('chronos')}
+          >
+            <div className="scenario-top">
+              <span className="scenario-tag">RAUM 2 · NEU · WERKSTATT</span>
+              <span className="scenario-diff">Kniffliger · ~25–35 Min.</span>
+            </div>
+            <strong>ATELIER CHRONOS</strong>
+            <span className="scenario-desc">
+              Uhrwerk-Tresor aus Holz &amp; Messing: Zerrissene Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth &amp; römische Chiffre.
+            </span>
+          </button>
+        </div>
 
         <div className="lobby-modes-grid">
           {/* Card 1: Create Online Room (Spieler 1) */}
@@ -58,8 +97,8 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
             </div>
             <h3>Neuen Raum erstellen</h3>
             <p>
-              Du übernimmst <strong>Leitstand A (Spieler 1)</strong> und bekommst einen Raum-Code + Einladungslink für
-              deinen Partner.
+              Du übernimmst <strong>{isChronos ? 'Werkbank A' : 'Leitstand A'} (Spieler 1)</strong> und bekommst einen
+              Raum-Code + Einladungslink für deinen Partner.
             </p>
             <button type="button" className="industrial-btn green-btn full-w" onClick={handleCreateRoom}>
               RAUM ERSTELLEN (SPIELER 1)
@@ -73,8 +112,8 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
             </div>
             <h3>Per Code beitreten</h3>
             <p>
-              Du übernimmst <strong>Leitstand B (Spieler 2)</strong>. Funktioniert online per WebRTC oder lokal in
-              einem zweiten Browser-Tab.
+              Du übernimmst <strong>{isChronos ? 'Werkbank B' : 'Leitstand B'} (Spieler 2)</strong>. Der Raum des Hosts
+              wird beim Verbinden automatisch geladen!
             </p>
             <form onSubmit={handleJoinRoom} className="join-form">
               <input
@@ -108,7 +147,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
             <button
               type="button"
               className="industrial-btn slate-btn full-w"
-              onClick={() => onStart('solo', 'p1', 'SOLO')}
+              onClick={() => onStart(scenario, 'solo', 'p1', 'SOLO')}
             >
               SOLO-TESTMODUS STARTEN
             </button>
@@ -116,7 +155,7 @@ export const Lobby: React.FC<LobbyProps> = ({ initialRoomCode = '', onStart }) =
         </div>
 
         <div className="lobby-footer-tips">
-          <span>💡 Tipp: Zettel, Klemmbretter und Wartungsklappen lassen sich mit der Maus verschieben!</span>
+          <span>💡 Tipp: Postkarten, Zettel, Quittungen und Metall-Plaketten lassen sich mit der Maus verschieben!</span>
         </div>
       </div>
     </div>

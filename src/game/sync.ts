@@ -1,16 +1,17 @@
 import Peer, { DataConnection } from 'peerjs';
-import { GameAction, GameState, PlayerRole } from './types';
+import { PlayerRole } from './types';
 
 export type ConnectionStatus = 'solo' | 'connecting' | 'waiting' | 'connected' | 'local-tab' | 'error';
 
-interface SyncMessage {
+interface SyncMessage<TState, TAction> {
   kind: 'action' | 'request-state' | 'full-state' | 'ping';
-  action?: GameAction;
-  state?: GameState;
+  action?: TAction;
+  state?: TState;
+  scenario?: string;
   senderId: string;
 }
 
-const PEER_PREFIX = 'sektor07-esc-v1-';
+const PEER_PREFIX = 'sektor07-esc-v2-';
 
 export function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -21,7 +22,7 @@ export function generateRoomCode(): string {
   return code;
 }
 
-export class HybridSyncManager {
+export class HybridSyncManager<TState, TAction> {
   private bc: BroadcastChannel | null = null;
   private peer: Peer | null = null;
   private conn: DataConnection | null = null;
@@ -34,8 +35,10 @@ export class HybridSyncManager {
   constructor(
     private roomCode: string,
     private role: PlayerRole,
-    private getCurrentState: () => GameState,
-    private onRemoteAction: (action: GameAction) => void,
+    private getCurrentState: () => TState,
+    private getScenario: () => string,
+    private onRemoteAction: (action: TAction) => void,
+    private onRemoteFullState: (state: TState, scenario?: string) => void,
     private onStatusChange: (status: ConnectionStatus, detail?: string) => void
   ) {
     this.initBroadcastChannel();
@@ -45,16 +48,16 @@ export class HybridSyncManager {
   private initBroadcastChannel() {
     if (typeof BroadcastChannel === 'undefined') return;
     try {
-      this.bc = new BroadcastChannel(`sektor07-room-${this.roomCode.toUpperCase()}`);
+      this.bc = new BroadcastChannel(`sektor07-v2-room-${this.roomCode.toUpperCase()}`);
       this.bc.onmessage = (event) => {
-        const msg = event.data as SyncMessage;
+        const msg = event.data as SyncMessage<TState, TAction>;
         if (!msg || msg.senderId === this.senderId) return;
         this.handleMessage(msg, 'bc');
       };
       this.bc.postMessage({
         kind: this.role === 'p2' ? 'request-state' : 'ping',
         senderId: this.senderId,
-      } satisfies SyncMessage);
+      } satisfies SyncMessage<TState, TAction>);
     } catch {
       // BroadcastChannel unavailable
     }
@@ -114,7 +117,6 @@ export class HybridSyncManager {
       peer.on('error', (err) => {
         if (this.destroyed) return;
         if (this.role === 'p2' && err?.type === 'peer-unavailable') {
-          // Host might still be opening or refreshing — auto-retry!
           this.scheduleReconnect();
           return;
         }
@@ -151,6 +153,7 @@ export class HybridSyncManager {
         this.sendToPeer({
           kind: 'full-state',
           state: this.getCurrentState(),
+          scenario: this.getScenario(),
           senderId: this.senderId,
         });
       } else {
@@ -162,7 +165,7 @@ export class HybridSyncManager {
     });
 
     conn.on('data', (raw) => {
-      const msg = raw as SyncMessage;
+      const msg = raw as SyncMessage<TState, TAction>;
       if (!msg || msg.senderId === this.senderId) return;
       this.handleMessage(msg, 'peer');
     });
@@ -177,16 +180,17 @@ export class HybridSyncManager {
     });
   }
 
-  private handleMessage(msg: SyncMessage, source: 'bc' | 'peer') {
+  private handleMessage(msg: SyncMessage<TState, TAction>, source: 'bc' | 'peer') {
     if (source === 'bc' && (!this.conn || !this.conn.open)) {
       this.onStatusChange('local-tab', 'Lokal verbunden (2 Browser-Tabs)');
     }
 
     if (msg.kind === 'ping' || msg.kind === 'request-state') {
       if (this.role === 'p1') {
-        const reply: SyncMessage = {
+        const reply: SyncMessage<TState, TAction> = {
           kind: 'full-state',
           state: this.getCurrentState(),
+          scenario: this.getScenario(),
           senderId: this.senderId,
         };
         if (source === 'bc') this.bc?.postMessage(reply);
@@ -196,7 +200,7 @@ export class HybridSyncManager {
     }
 
     if (msg.kind === 'full-state' && msg.state) {
-      this.onRemoteAction({ type: 'SYNC_FULL_STATE', state: msg.state });
+      this.onRemoteFullState(msg.state, msg.scenario);
       return;
     }
 
@@ -205,7 +209,7 @@ export class HybridSyncManager {
     }
   }
 
-  private sendToPeer(msg: SyncMessage) {
+  private sendToPeer(msg: SyncMessage<TState, TAction>) {
     if (this.conn && this.conn.open) {
       try {
         this.conn.send(msg);
@@ -215,10 +219,11 @@ export class HybridSyncManager {
     }
   }
 
-  public broadcastAction(action: GameAction) {
-    const msg: SyncMessage = {
+  public broadcastAction(action: TAction) {
+    const msg: SyncMessage<TState, TAction> = {
       kind: 'action',
       action,
+      scenario: this.getScenario(),
       senderId: this.senderId,
     };
     try {
@@ -229,10 +234,11 @@ export class HybridSyncManager {
     this.sendToPeer(msg);
   }
 
-  public broadcastFullState(state: GameState) {
-    const msg: SyncMessage = {
+  public broadcastFullState(state: TState) {
+    const msg: SyncMessage<TState, TAction> = {
       kind: 'full-state',
       state,
+      scenario: this.getScenario(),
       senderId: this.senderId,
     };
     try {

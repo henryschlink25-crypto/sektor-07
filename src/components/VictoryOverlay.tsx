@@ -1,9 +1,12 @@
 import React from 'react';
 import { CheckCircle2, RotateCcw, Home } from 'lucide-react';
-import { GameState } from '../game/types';
+import { ScenarioId } from './Lobby';
 
 interface VictoryOverlayProps {
-  state: GameState;
+  scenario: ScenarioId;
+  startedAt: number;
+  escapedAt: number | null;
+  hintsUsed: number;
   onReset: () => void;
   onBackToLobby: () => void;
 }
@@ -16,11 +19,15 @@ function formatDuration(ms: number): string {
 }
 
 export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
-  state,
+  scenario,
+  startedAt,
+  escapedAt,
+  hintsUsed,
   onReset,
   onBackToLobby,
 }) => {
-  const elapsed = (state.escapedAt ?? Date.now()) - state.startedAt;
+  const elapsed = (escapedAt ?? Date.now()) - startedAt;
+  const isChronos = scenario === 'chronos';
 
   return (
     <div className="modal-backdrop victory-backdrop">
@@ -33,10 +40,20 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
         <div className="victory-icon">
           <CheckCircle2 size={54} color="#4ade80" />
         </div>
-        <div className="victory-tag">LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET</div>
-        <h2>AUSBRUCH AUS SEKTOR 07 GELUNGEN!</h2>
+        <div className="victory-tag">
+          {isChronos
+            ? 'UHRWERK ENTSICHERT · TRESOR GEÖFFNET'
+            : 'LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET'}
+        </div>
+        <h2>
+          {isChronos
+            ? 'ATELIER CHRONOS GEKNACKT!'
+            : 'AUSBRUCH AUS SEKTOR 07 GELUNGEN!'}
+        </h2>
         <p className="victory-sub">
-          Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.
+          {isChronos
+            ? 'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.'
+            : 'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.'}
         </p>
 
         <div className="victory-stats">
@@ -46,11 +63,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           </div>
           <div className="stat-box">
             <span>GENUTZTE HINWEISE</span>
-            <strong>{state.hintsUsed}</strong>
+            <strong>{hintsUsed}</strong>
           </div>
           <div className="stat-box">
             <span>CODEWORT</span>
-            <strong>ANKER</strong>
+            <strong>{isChronos ? 'GLOCKE' : 'ANKER'}</strong>
           </div>
         </div>
 
@@ -59,7 +76,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             <RotateCcw size={16} /> NOCHMAL SPIELEN
           </button>
           <button type="button" className="industrial-btn slate-btn" onClick={onBackToLobby}>
-            <Home size={16} /> ZUR LOBBY
+            <Home size={16} /> ANDEREN RAUM WÄHLEN
           </button>
         </div>
       </div>

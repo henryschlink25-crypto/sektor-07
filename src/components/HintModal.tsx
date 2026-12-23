@@ -1,18 +1,27 @@
 import React from 'react';
 import { Lightbulb, X } from 'lucide-react';
-import { HINTS } from '../game/constants';
-import { GameState } from '../game/types';
+import { HintSet } from '../game/types';
 
 interface HintModalProps {
-  state: GameState;
+  phase: 1 | 2 | 3 | 4 | 'escaped';
+  unlockedHintTier: Record<number, number>;
+  hints: Record<number, HintSet>;
+  modalTitle?: string;
   onUnlockHint: (phase: number) => void;
   onClose: () => void;
 }
 
-export const HintModal: React.FC<HintModalProps> = ({ state, onUnlockHint, onClose }) => {
-  const currentPhaseNum = state.phase === 'escaped' ? 4 : state.phase;
-  const hintSet = HINTS[currentPhaseNum];
-  const unlockedTier = state.unlockedHintTier[currentPhaseNum] ?? 0;
+export const HintModal: React.FC<HintModalProps> = ({
+  phase,
+  unlockedHintTier,
+  hints,
+  modalTitle = 'HINWEIS-HANDBUCH',
+  onUnlockHint,
+  onClose,
+}) => {
+  const currentPhaseNum = phase === 'escaped' ? 4 : phase;
+  const hintSet = hints[currentPhaseNum];
+  const unlockedTier = unlockedHintTier[currentPhaseNum] ?? 0;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -20,7 +29,7 @@ export const HintModal: React.FC<HintModalProps> = ({ state, onUnlockHint, onClo
         <div className="modal-header">
           <div className="modal-title-row">
             <Lightbulb size={20} color="#fbbf24" />
-            <h2>FUNK-HANDBUCH · HINWEISE</h2>
+            <h2>{modalTitle}</h2>
           </div>
           <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Schließen">
             <X size={20} />

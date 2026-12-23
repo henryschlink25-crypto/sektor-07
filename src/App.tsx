@@ -13,14 +13,27 @@ import {
   X,
 } from 'lucide-react';
 import { HintModal } from './components/HintModal';
-import { Lobby } from './components/Lobby';
+import { Lobby, ScenarioId } from './components/Lobby';
 import { Player1Console } from './components/Player1Console';
 import { Player2Console } from './components/Player2Console';
 import { VictoryOverlay } from './components/VictoryOverlay';
 import { bunkerAudio } from './game/audio';
+import { HINTS } from './game/constants';
 import { applyAction, createInitialState } from './game/engine';
 import { ConnectionStatus, HybridSyncManager } from './game/sync';
 import { GameAction, GameState, PlayerRole, SessionMode } from './game/types';
+import { CHRONOS_HINTS } from './chronos/constants';
+import { applyChronosAction, createChronosInitialState } from './chronos/engine';
+import { Player1Workshop } from './chronos/Player1Workshop';
+import { Player2Workshop } from './chronos/Player2Workshop';
+import { ChronosAction, ChronosState } from './chronos/types';
+
+type AnyGameState = GameState | ChronosState;
+type AnyGameAction = GameAction | ChronosAction;
+
+function isChronosState(s: AnyGameState): s is ChronosState {
+  return 'scenario' in s && s.scenario === 'chronos';
+}
 
 function formatClock(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -29,16 +42,17 @@ function formatClock(ms: number): string {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
-function getStorageKey(mode: SessionMode, roomCode: string): string {
-  return `sektor07-v15-state-${mode}-${roomCode.toUpperCase()}`;
+function getStorageKey(scenario: ScenarioId, mode: SessionMode, roomCode: string): string {
+  return `sektor07-v2-state-${scenario}-${mode}-${roomCode.toUpperCase()}`;
 }
 
-function loadSavedState(mode: SessionMode, roomCode: string): GameState | null {
+function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: string): AnyGameState | null {
   try {
-    const raw = window.sessionStorage.getItem(getStorageKey(mode, roomCode));
+    const raw = window.sessionStorage.getItem(getStorageKey(scenario, mode, roomCode));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as GameState;
-    if (parsed && Array.isArray(parsed.switches) && Array.isArray(parsed.lockedChannels)) {
+    const parsed = JSON.parse(raw) as AnyGameState;
+    if (scenario === 'chronos' && isChronosState(parsed)) return parsed;
+    if (scenario === 'sektor07' && !isChronosState(parsed) && Array.isArray((parsed as GameState).switches)) {
       return parsed;
     }
   } catch {
@@ -47,26 +61,40 @@ function loadSavedState(mode: SessionMode, roomCode: string): GameState | null {
   return null;
 }
 
-function saveState(mode: SessionMode, roomCode: string, state: GameState) {
+function saveState(scenario: ScenarioId, mode: SessionMode, roomCode: string, state: AnyGameState) {
   try {
-    window.sessionStorage.setItem(getStorageKey(mode, roomCode), JSON.stringify(state));
+    window.sessionStorage.setItem(getStorageKey(scenario, mode, roomCode), JSON.stringify(state));
   } catch {
     // ignore storage errors
   }
 }
 
-function clearSavedState(mode: SessionMode, roomCode: string) {
+function clearSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: string) {
   try {
-    window.sessionStorage.removeItem(getStorageKey(mode, roomCode));
+    window.sessionStorage.removeItem(getStorageKey(scenario, mode, roomCode));
   } catch {
     // ignore
   }
 }
 
+function createFreshState(scenario: ScenarioId): AnyGameState {
+  return scenario === 'chronos' ? createChronosInitialState() : createInitialState();
+}
+
+function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGameAction): AnyGameState {
+  if (scenario === 'chronos' && isChronosState(prev)) {
+    return applyChronosAction(prev, action as ChronosAction);
+  }
+  if (scenario === 'sektor07' && !isChronosState(prev)) {
+    return applyAction(prev, action as GameAction);
+  }
+  return prev;
+}
+
 export function App() {
-  // Parse URL params (?room=XXXX&role=p2 OR ?mode=solo&role=p1) so F5 reload preserves session & progress
   const initialSession = (() => {
     const params = new URLSearchParams(window.location.search);
+    const paramScenario: ScenarioId = params.get('scenario') === 'chronos' ? 'chronos' : 'sektor07';
     const paramMode = params.get('mode');
     const paramRoom = params.get('room')?.toUpperCase() || '';
     const paramRole: PlayerRole | null =
@@ -76,25 +104,28 @@ export function App() {
       const r = paramRole ?? 'p1';
       return {
         inGame: true,
+        scenario: paramScenario,
         mode: 'solo' as SessionMode,
         role: r,
         roomCode: 'SOLO',
-        savedState: loadSavedState('solo', 'SOLO'),
+        savedState: loadSavedState(paramScenario, 'solo', 'SOLO'),
       };
     }
 
     if (paramRoom && paramRole) {
       return {
         inGame: true,
+        scenario: paramScenario,
         mode: 'online' as SessionMode,
         role: paramRole,
         roomCode: paramRoom,
-        savedState: loadSavedState('online', paramRoom),
+        savedState: loadSavedState(paramScenario, 'online', paramRoom),
       };
     }
 
     return {
       inGame: false,
+      scenario: paramScenario,
       mode: 'solo' as SessionMode,
       role: 'p1' as PlayerRole,
       roomCode: paramRoom || 'SOLO',
@@ -103,13 +134,18 @@ export function App() {
   })();
 
   const [inGame, setInGame] = useState<boolean>(initialSession.inGame);
+  const [scenario, setScenario] = useState<ScenarioId>(initialSession.scenario);
   const [mode, setMode] = useState<SessionMode>(initialSession.mode);
   const [role, setRole] = useState<PlayerRole>(initialSession.role);
   const [roomCode, setRoomCode] = useState<string>(initialSession.roomCode);
 
-  const [state, setState] = useState<GameState>(() => initialSession.savedState ?? createInitialState());
-  const stateRef = useRef<GameState>(state);
+  const [state, setState] = useState<AnyGameState>(
+    () => initialSession.savedState ?? createFreshState(initialSession.scenario)
+  );
+  const stateRef = useRef<AnyGameState>(state);
   stateRef.current = state;
+  const scenarioRef = useRef<ScenarioId>(scenario);
+  scenarioRef.current = scenario;
 
   const [connStatus, setConnStatus] = useState<ConnectionStatus>(
     initialSession.inGame && initialSession.mode === 'online' ? 'connecting' : 'solo'
@@ -122,23 +158,27 @@ export function App() {
   const [inspectModal, setInspectModal] = useState<{ title: string; content: React.ReactNode } | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
-  // Keep URL synchronized with current session so browser refresh (F5) returns straight to the game
+  // Sync URL & document title for F5 reload recovery
   useEffect(() => {
+    document.title =
+      inGame && scenario === 'chronos'
+        ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
+        : 'SEKTOR 07 & ATELIER CHRONOS | 2-Spieler Escape Rooms';
     if (!inGame) return;
     const query =
       mode === 'solo'
-        ? `?mode=solo&role=${role}`
-        : `?room=${encodeURIComponent(roomCode)}&role=${role}`;
+        ? `?scenario=${scenario}&mode=solo&role=${role}`
+        : `?scenario=${scenario}&room=${encodeURIComponent(roomCode)}&role=${role}`;
     if (window.location.search !== query) {
       window.history.replaceState({}, '', `${window.location.pathname}${query}`);
     }
-  }, [inGame, mode, role, roomCode]);
+  }, [inGame, scenario, mode, role, roomCode]);
 
-  // Persist current GameState into sessionStorage on every state transition
+  // Persist GameState in sessionStorage
   useEffect(() => {
     if (!inGame) return;
-    saveState(mode, roomCode, state);
-  }, [inGame, mode, roomCode, state]);
+    saveState(scenario, mode, roomCode, state);
+  }, [inGame, scenario, mode, roomCode, state]);
 
   // Responsive 1280x720 stage scaling
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
@@ -165,74 +205,124 @@ export function App() {
     return () => window.clearInterval(id);
   }, [inGame, state.phase]);
 
-  // Sound feedback helper comparing previous vs next state
-  const playActionSounds = useCallback((prev: GameState, next: GameState, action: GameAction) => {
-    switch (action.type) {
-      case 'TOGGLE_SWITCH':
-        bunkerAudio.playSwitch(next.switches[action.index]);
-        break;
-      case 'SUBMIT_POWER':
-        if (!prev.powerRestored && next.powerRestored) bunkerAudio.playPowerUp();
-        else if (next.powerErrorAt !== prev.powerErrorAt) bunkerAudio.playError();
-        break;
-      case 'SET_RADIO_FREQ':
-        bunkerAudio.playDialTick();
-        break;
-      case 'LOCK_CHANNEL': {
-        const prevCount = prev.lockedChannels.filter(Boolean).length;
-        const nextCount = next.lockedChannels.filter(Boolean).length;
-        if (nextCount > prevCount) {
-          bunkerAudio.playChannelLock();
-          if (nextCount === 3) {
-            window.setTimeout(() => bunkerAudio.playHeavyUnlock(), 240);
+  // Audio feedback for both rooms
+  const playActionSounds = useCallback((prev: AnyGameState, next: AnyGameState, action: AnyGameAction) => {
+    if (isChronosState(prev) && isChronosState(next)) {
+      const a = action as ChronosAction;
+      switch (a.type) {
+        case 'STEP_COMBO_DIGIT':
+        case 'ADJUST_CLOCK_HOUR':
+        case 'ADJUST_CLOCK_MIN':
+          bunkerAudio.playDialTick();
+          break;
+        case 'SUBMIT_COMBO':
+          if (!prev.comboSolved && next.comboSolved) bunkerAudio.playPowerUp();
+          else if (next.comboErrorAt !== prev.comboErrorAt) bunkerAudio.playError();
+          break;
+        case 'LOCK_BELL': {
+          const prevC = prev.lockedBells.filter(Boolean).length;
+          const nextC = next.lockedBells.filter(Boolean).length;
+          if (nextC > prevC) {
+            bunkerAudio.playChannelLock();
+            if (nextC === 3) window.setTimeout(() => bunkerAudio.playHeavyUnlock(), 240);
+          } else if (next.bellErrorAt !== prev.bellErrorAt) {
+            bunkerAudio.playError();
           }
-        } else if (next.lockErrorAt !== prev.lockErrorAt) {
-          bunkerAudio.playError();
+          break;
         }
-        break;
+        case 'MOVE_MAZE':
+          if (next.mazeTrapAt !== prev.mazeTrapAt) {
+            bunkerAudio.playError();
+          } else if (next.mazeSolved && !prev.mazeSolved) {
+            bunkerAudio.playHeavyUnlock();
+          } else if (next.collectedSeals > prev.collectedSeals) {
+            bunkerAudio.playChannelLock();
+          } else {
+            bunkerAudio.playSwitch(true);
+          }
+          break;
+        case 'PRESS_CODE_KEY':
+        case 'BACKSPACE_CODE':
+        case 'CLEAR_CODE':
+          bunkerAudio.playTypewriterKey();
+          break;
+        case 'SUBMIT_CODE':
+          if (!prev.codeSolved && next.codeSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.codeErrorAt !== prev.codeErrorAt) bunkerAudio.playError();
+          break;
+        case 'TURN_FINAL_KEY':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
       }
-      case 'CONNECT_CABLE':
-      case 'DISCONNECT_CABLE':
-        bunkerAudio.playCablePlug();
-        if (!prev.patchSolved && next.patchSolved) {
-          window.setTimeout(() => bunkerAudio.playHeavyUnlock(), 180);
+      return;
+    }
+
+    if (!isChronosState(prev) && !isChronosState(next)) {
+      const a = action as GameAction;
+      switch (a.type) {
+        case 'TOGGLE_SWITCH':
+          bunkerAudio.playSwitch(next.switches[a.index]);
+          break;
+        case 'SUBMIT_POWER':
+          if (!prev.powerRestored && next.powerRestored) bunkerAudio.playPowerUp();
+          else if (next.powerErrorAt !== prev.powerErrorAt) bunkerAudio.playError();
+          break;
+        case 'SET_RADIO_FREQ':
+          bunkerAudio.playDialTick();
+          break;
+        case 'LOCK_CHANNEL': {
+          const prevCount = prev.lockedChannels.filter(Boolean).length;
+          const nextCount = next.lockedChannels.filter(Boolean).length;
+          if (nextCount > prevCount) {
+            bunkerAudio.playChannelLock();
+            if (nextCount === 3) window.setTimeout(() => bunkerAudio.playHeavyUnlock(), 240);
+          } else if (next.lockErrorAt !== prev.lockErrorAt) {
+            bunkerAudio.playError();
+          }
+          break;
         }
-        break;
-      case 'PRESS_CODE_KEY':
-      case 'BACKSPACE_CODE':
-      case 'CLEAR_CODE':
-        bunkerAudio.playTypewriterKey();
-        break;
-      case 'SUBMIT_CODE':
-        if (!prev.codeSolved && next.codeSolved) bunkerAudio.playHeavyUnlock();
-        else if (next.codeErrorAt !== prev.codeErrorAt) bunkerAudio.playError();
-        break;
-      case 'PRESS_FINAL_BUTTON':
-        bunkerAudio.playSwitch(true);
-        if (prev.phase !== 'escaped' && next.phase === 'escaped') {
-          bunkerAudio.playHeavyUnlock();
-        }
-        break;
-      case 'SYNC_FULL_STATE':
-        if (prev.phase !== 'escaped' && next.phase === 'escaped') {
-          bunkerAudio.playHeavyUnlock();
-        }
-        break;
-      default:
-        break;
+        case 'CONNECT_CABLE':
+        case 'DISCONNECT_CABLE':
+          bunkerAudio.playCablePlug();
+          if (!prev.patchSolved && next.patchSolved) {
+            window.setTimeout(() => bunkerAudio.playHeavyUnlock(), 180);
+          }
+          break;
+        case 'PRESS_CODE_KEY':
+        case 'BACKSPACE_CODE':
+        case 'CLEAR_CODE':
+          bunkerAudio.playTypewriterKey();
+          break;
+        case 'SUBMIT_CODE':
+          if (!prev.codeSolved && next.codeSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.codeErrorAt !== prev.codeErrorAt) bunkerAudio.playError();
+          break;
+        case 'PRESS_FINAL_BUTTON':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+      }
     }
   }, []);
 
-  // Hybrid Sync Manager ref
-  const syncRef = useRef<HybridSyncManager | null>(null);
+  const syncRef = useRef<HybridSyncManager<AnyGameState, AnyGameAction> | null>(null);
 
   const handleRemoteAction = useCallback(
-    (action: GameAction) => {
-      // Host (p1) is authoritative for PRESS_FINAL_BUTTON to avoid clock-skew split-brain
-      if (mode === 'online' && role === 'p1' && action.type === 'PRESS_FINAL_BUTTON') {
+    (action: AnyGameAction) => {
+      const isFinalAction =
+        action.type === 'PRESS_FINAL_BUTTON' || action.type === 'TURN_FINAL_KEY';
+
+      if (mode === 'online' && role === 'p1' && isFinalAction) {
         const prev = stateRef.current;
-        const authoritativeAction: GameAction = { ...action, authoritativelyEvaluated: true };
-        const next = applyAction(prev, authoritativeAction);
+        const authoritativeAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
+        const next = reduceAnyState(scenarioRef.current, prev, authoritativeAction);
         stateRef.current = next;
         setState(next);
         playActionSounds(prev, next, authoritativeAction);
@@ -241,12 +331,30 @@ export function App() {
       }
 
       setState((prev) => {
-        const next = applyAction(prev, action);
+        const next = reduceAnyState(scenarioRef.current, prev, action);
         playActionSounds(prev, next, action);
         return next;
       });
     },
     [mode, role, playActionSounds]
+  );
+
+  const handleRemoteFullState = useCallback(
+    (remoteState: AnyGameState, remoteScenario?: string) => {
+      const detectedScenario: ScenarioId =
+        remoteScenario === 'chronos' || isChronosState(remoteState) ? 'chronos' : 'sektor07';
+      if (detectedScenario !== scenarioRef.current) {
+        scenarioRef.current = detectedScenario;
+        setScenario(detectedScenario);
+      }
+      setState((prev) => {
+        if (prev.phase !== 'escaped' && remoteState.phase === 'escaped') {
+          bunkerAudio.playHeavyUnlock();
+        }
+        return remoteState;
+      });
+    },
+    []
   );
 
   useEffect(() => {
@@ -257,11 +365,13 @@ export function App() {
       return;
     }
 
-    const mgr = new HybridSyncManager(
+    const mgr = new HybridSyncManager<AnyGameState, AnyGameAction>(
       roomCode,
       role,
       () => stateRef.current,
+      () => scenarioRef.current,
       handleRemoteAction,
+      handleRemoteFullState,
       (status, detail) => {
         setConnStatus(status);
         if (detail) setConnDetail(detail);
@@ -273,35 +383,36 @@ export function App() {
       mgr.destroy();
       syncRef.current = null;
     };
-  }, [inGame, mode, roomCode, role, handleRemoteAction]);
+  }, [inGame, mode, roomCode, role, handleRemoteAction, handleRemoteFullState]);
 
   const dispatch = useCallback(
-    (action: GameAction) => {
-      // Special host-authoritative handling for online finale button
-      if (mode === 'online' && action.type === 'PRESS_FINAL_BUTTON') {
+    (action: AnyGameAction) => {
+      const isFinalAction =
+        action.type === 'PRESS_FINAL_BUTTON' || action.type === 'TURN_FINAL_KEY';
+
+      if (mode === 'online' && isFinalAction) {
         if (role === 'p1') {
           const prev = stateRef.current;
-          const hostAction: GameAction = { ...action, authoritativelyEvaluated: true };
-          const next = applyAction(prev, hostAction);
+          const hostAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
+          const next = reduceAnyState(scenarioRef.current, prev, hostAction);
           stateRef.current = next;
           setState(next);
           playActionSounds(prev, next, hostAction);
           syncRef.current?.broadcastFullState(next);
         } else {
-          // Guest optimistically arms its own button locally, lets Host evaluate victory
           const prev = stateRef.current;
-          const guestLocalAction: GameAction = { ...action, authoritativelyEvaluated: false };
-          const next = applyAction(prev, guestLocalAction);
+          const guestLocalAction = { ...action, authoritativelyEvaluated: false } as AnyGameAction;
+          const next = reduceAnyState(scenarioRef.current, prev, guestLocalAction);
           stateRef.current = next;
           setState(next);
           playActionSounds(prev, next, guestLocalAction);
-          syncRef.current?.broadcastAction({ ...action, authoritativelyEvaluated: true });
+          syncRef.current?.broadcastAction({ ...action, authoritativelyEvaluated: true } as AnyGameAction);
         }
         return;
       }
 
       setState((prev) => {
-        const next = applyAction(prev, action);
+        const next = reduceAnyState(scenarioRef.current, prev, action);
         playActionSounds(prev, next, action);
         return next;
       });
@@ -312,20 +423,27 @@ export function App() {
     [mode, role, playActionSounds]
   );
 
-  const handleStart = (nextMode: SessionMode, nextRole: PlayerRole, nextCode: string) => {
-    const fresh = createInitialState();
+  const handleStart = (
+    nextScenario: ScenarioId,
+    nextMode: SessionMode,
+    nextRole: PlayerRole,
+    nextCode: string
+  ) => {
+    const fresh = createFreshState(nextScenario);
+    scenarioRef.current = nextScenario;
+    setScenario(nextScenario);
     setMode(nextMode);
     setRole(nextRole);
     setRoomCode(nextCode);
     setState(fresh);
-    saveState(nextMode, nextCode, fresh);
+    saveState(nextScenario, nextMode, nextCode, fresh);
     setInGame(true);
   };
 
   const handleLeaveLobby = () => {
     syncRef.current?.destroy();
     syncRef.current = null;
-    clearSavedState(mode, roomCode);
+    clearSavedState(scenario, mode, roomCode);
     setInGame(false);
     setShowHints(false);
     setInspectModal(null);
@@ -336,7 +454,7 @@ export function App() {
 
   const copyInviteLink = () => {
     const partnerRole: PlayerRole = role === 'p1' ? 'p2' : 'p1';
-    const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}&role=${partnerRole}`;
+    const inviteUrl = `${window.location.origin}${window.location.pathname}?scenario=${scenario}&room=${roomCode}&role=${partnerRole}`;
     navigator.clipboard?.writeText(inviteUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
@@ -353,9 +471,18 @@ export function App() {
   };
 
   if (!inGame) {
-    return <Lobby initialRoomCode={initialSession.roomCode === 'SOLO' ? '' : initialSession.roomCode} onStart={handleStart} />;
+    return (
+      <Lobby
+        initialScenario={scenario}
+        initialRoomCode={initialSession.roomCode === 'SOLO' ? '' : initialSession.roomCode}
+        onStart={handleStart}
+      />
+    );
   }
 
+  const isChronos = scenario === 'chronos';
+  const p1Label = isChronos ? 'WERKBANK A (S1)' : 'LEITSTAND A (S1)';
+  const p2Label = isChronos ? 'WERKBANK B (S2)' : 'LEITSTAND B (S2)';
   const elapsedMs = (state.escapedAt ?? now) - state.startedAt;
   const partnerActiveRecently =
     mode === 'online' &&
@@ -366,12 +493,9 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* =========================================================
-          TOP INDUSTRIAL HUD BAR
-         ========================================================= */}
       <header className="top-hud">
         <div className="hud-left">
-          <div className="hud-logo">SEKTOR 07</div>
+          <div className="hud-logo">{isChronos ? 'ATELIER CHRONOS' : 'SEKTOR 07'}</div>
           <div className="phase-stepper" title="Aktuelle Rätsel-Phase">
             {[1, 2, 3, 4].map((p) => {
               const current = state.phase === 'escaped' ? 5 : state.phase;
@@ -393,7 +517,7 @@ export function App() {
                 className={`switch-view-btn ${role === 'p1' ? 'is-active' : ''}`}
                 onClick={() => setRole('p1')}
               >
-                LEITSTAND A (S1)
+                {p1Label}
               </button>
               <button
                 type="button"
@@ -408,13 +532,13 @@ export function App() {
                 className={`switch-view-btn ${role === 'p2' ? 'is-active' : ''}`}
                 onClick={() => setRole('p2')}
               >
-                LEITSTAND B (S2)
+                {p2Label}
               </button>
             </div>
           ) : (
             <div className="online-bar">
               <span className="role-chip">
-                {role === 'p1' ? 'SPIELER 1 · LEITSTAND A' : 'SPIELER 2 · LEITSTAND B'}
+                {role === 'p1' ? `SPIELER 1 · ${p1Label.replace(' (S1)', '')}` : `SPIELER 2 · ${p2Label.replace(' (S2)', '')}`}
               </span>
               <span className="room-code-chip">RAUM: {roomCode}</span>
               <button
@@ -481,9 +605,6 @@ export function App() {
         </div>
       </header>
 
-      {/* =========================================================
-          SCALED 16:9 BUNKER CONSOLE STAGE
-         ========================================================= */}
       <main className="stage-viewport" ref={stageContainerRef}>
         <div
           className="stage-scale-box"
@@ -498,39 +619,61 @@ export function App() {
               transform: `scale(${scale})`,
             }}
           >
-            {role === 'p1' ? (
-              <Player1Console
-                state={state}
-                scale={scale}
-                isSolo={mode === 'solo'}
-                resetSignal={resetLayoutSignal}
-                dispatch={dispatch}
-                onInspect={(title, content) => setInspectModal({ title, content })}
-              />
-            ) : (
-              <Player2Console
-                state={state}
-                scale={scale}
-                isSolo={mode === 'solo'}
-                resetSignal={resetLayoutSignal}
-                modalOpen={showHints || inspectModal !== null}
-                dispatch={dispatch}
-              />
-            )}
+            {isChronos && isChronosState(state) ? (
+              role === 'p1' ? (
+                <Player1Workshop
+                  state={state}
+                  scale={scale}
+                  isSolo={mode === 'solo'}
+                  resetSignal={resetLayoutSignal}
+                  dispatch={(a) => dispatch(a)}
+                />
+              ) : (
+                <Player2Workshop
+                  state={state}
+                  scale={scale}
+                  isSolo={mode === 'solo'}
+                  resetSignal={resetLayoutSignal}
+                  modalOpen={showHints || inspectModal !== null}
+                  dispatch={(a) => dispatch(a)}
+                />
+              )
+            ) : !isChronosState(state) ? (
+              role === 'p1' ? (
+                <Player1Console
+                  state={state}
+                  scale={scale}
+                  isSolo={mode === 'solo'}
+                  resetSignal={resetLayoutSignal}
+                  dispatch={(a) => dispatch(a)}
+                  onInspect={(title, content) => setInspectModal({ title, content })}
+                />
+              ) : (
+                <Player2Console
+                  state={state}
+                  scale={scale}
+                  isSolo={mode === 'solo'}
+                  resetSignal={resetLayoutSignal}
+                  modalOpen={showHints || inspectModal !== null}
+                  dispatch={(a) => dispatch(a)}
+                />
+              )
+            ) : null}
           </div>
         </div>
       </main>
 
-      {/* Hint Drawer Modal */}
       {showHints && (
         <HintModal
-          state={state}
+          phase={state.phase}
+          unlockedHintTier={state.unlockedHintTier}
+          hints={isChronos ? CHRONOS_HINTS : HINTS}
+          modalTitle={isChronos ? 'MEISTER-NOTIZBUCH · HINWEISE' : 'FUNK-HANDBUCH · HINWEISE'}
           onUnlockHint={(phaseNum) => dispatch({ type: 'UNLOCK_HINT', phase: phaseNum, by: role })}
           onClose={() => setShowHints(false)}
         />
       )}
 
-      {/* Inspect / Zoom Modal */}
       {inspectModal && (
         <div className="modal-backdrop" onClick={() => setInspectModal(null)}>
           <div className="modal-panel inspect-modal" onClick={(e) => e.stopPropagation()}>
@@ -550,10 +693,12 @@ export function App() {
         </div>
       )}
 
-      {/* Victory Finale Modal */}
       {state.phase === 'escaped' && (
         <VictoryOverlay
-          state={state}
+          scenario={scenario}
+          startedAt={state.startedAt}
+          escapedAt={state.escapedAt}
+          hintsUsed={state.hintsUsed}
           onReset={() => dispatch({ type: 'RESET_GAME' })}
           onBackToLobby={handleLeaveLobby}
         />
