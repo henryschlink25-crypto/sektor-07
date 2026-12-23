@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, ShieldAlert, Clock, FlaskConical, Feather } from 'lucide-react';
+import { Play, ShieldAlert, Clock, FlaskConical, Feather, Compass } from 'lucide-react';
 import { PlayerRole } from '../game/types';
 import { ScenarioId } from './Lobby';
 
@@ -67,6 +67,17 @@ const BRIEFINGS: Record<
     p2Desc: 'Glyphen-Ringe, Telegramm-Quittung, volle A–Z-Schreibmaschine, Sternenkarte und ein ledernes Tagebuch.',
     tip: 'Verbindet die kleinen Siegel-Symbole (📯 🦉 ❖ ✒), lest genau zwischen den Zeilen – und verschiebt verdächtige Gegenstände!',
   },
+  abyss: {
+    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 5 (8 RÄTSEL)',
+    title: 'ABYSS-9 – TIEFSEE-U-BOOT',
+    story:
+      'In 420 Metern Tiefe ist die ABYSS-9 manövrierunfähig. Beide Spieler haben 3 eigene Wände (← Links | Mitte | Rechts →) voller vernetzter Systeme – bringt alle 7 Teilsysteme online und knackt den Meta-Auftauch-Code!',
+    p1Role: 'Brücke (3 Ansichten)',
+    p1Desc: '1. Sonar & Pigpen-Plakette · 2. Logik-Schaltplan & Auftauch-Computer · 3. Kapitäns-Logbuch, Safe & Cardan-Tisch.',
+    p2Role: 'Maschinenraum (3 Ansichten)',
+    p2Desc: '1. Druckventile & Ruder · 2. Reaktor-Schalter & Morse-Hydrophon · 3. Rohrpost, Morse-/Pigpen-Tafeln & Trimm-Module.',
+    tip: 'Nutzt oben die 3 Wand-Tabs oder die Seitenpfeile ◀ ▶ zum Umschauen – und den NOTIZBLOCK im HUD für Gleichungen & Morse-Zeichen!',
+  },
 };
 
 export const IntroBriefing: React.FC<IntroBriefingProps> = ({
@@ -77,13 +88,15 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
 }) => {
   const b = BRIEFINGS[scenario];
   const Icon =
-    scenario === 'nocturne'
-      ? Feather
-      : scenario === 'lab13'
-        ? FlaskConical
-        : scenario === 'chronos'
-          ? Clock
-          : ShieldAlert;
+    scenario === 'abyss'
+      ? Compass
+      : scenario === 'nocturne'
+        ? Feather
+        : scenario === 'lab13'
+          ? FlaskConical
+          : scenario === 'chronos'
+            ? Clock
+            : ShieldAlert;
 
   return (
     <div className="modal-backdrop">

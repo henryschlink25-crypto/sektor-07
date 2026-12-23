@@ -42,20 +42,26 @@ import { applyNocturneAction, createNocturneInitialState } from './nocturne/engi
 import { Player1Nocturne } from './nocturne/Player1Nocturne';
 import { Player2Nocturne } from './nocturne/Player2Nocturne';
 import { NocturneAction, NocturneState } from './nocturne/types';
+import { ABYSS_HINTS, ABYSS_TOPIC_LABELS } from './abyss/constants';
+import { applyAbyssAction, countSolvedSystems, createAbyssInitialState } from './abyss/engine';
+import { Player1Abyss } from './abyss/Player1Abyss';
+import { Player2Abyss } from './abyss/Player2Abyss';
+import { AbyssAction, AbyssState } from './abyss/types';
 
-type AnyGameState = GameState | ChronosState | Lab13State | NocturneState;
-type AnyGameAction = GameAction | ChronosAction | Lab13Action | NocturneAction;
+type AnyGameState = GameState | ChronosState | Lab13State | NocturneState | AbyssState;
+type AnyGameAction = GameAction | ChronosAction | Lab13Action | NocturneAction | AbyssAction;
 
 function isChronosState(s: AnyGameState): s is ChronosState {
   return 'scenario' in s && s.scenario === 'chronos';
 }
-
 function isLab13State(s: AnyGameState): s is Lab13State {
   return 'scenario' in s && s.scenario === 'lab13';
 }
-
 function isNocturneState(s: AnyGameState): s is NocturneState {
   return 'scenario' in s && s.scenario === 'nocturne';
+}
+function isAbyssState(s: AnyGameState): s is AbyssState {
+  return 'scenario' in s && s.scenario === 'abyss';
 }
 
 function formatClock(ms: number): string {
@@ -66,7 +72,7 @@ function formatClock(ms: number): string {
 }
 
 function getStorageKey(scenario: ScenarioId, mode: SessionMode, roomCode: string): string {
-  return `sektor07-v4-state-${scenario}-${mode}-${roomCode.toUpperCase()}`;
+  return `sektor07-v5-state-${scenario}-${mode}-${roomCode.toUpperCase()}`;
 }
 
 function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: string): AnyGameState | null {
@@ -74,6 +80,7 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
     const raw = window.sessionStorage.getItem(getStorageKey(scenario, mode, roomCode));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AnyGameState;
+    if (scenario === 'abyss' && isAbyssState(parsed)) return parsed;
     if (scenario === 'nocturne' && isNocturneState(parsed)) return parsed;
     if (scenario === 'lab13' && isLab13State(parsed)) return parsed;
     if (scenario === 'chronos' && isChronosState(parsed)) return parsed;
@@ -82,6 +89,7 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
       !isChronosState(parsed) &&
       !isLab13State(parsed) &&
       !isNocturneState(parsed) &&
+      !isAbyssState(parsed) &&
       Array.isArray((parsed as GameState).switches)
     ) {
       return parsed;
@@ -109,6 +117,7 @@ function clearSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: stri
 }
 
 function createFreshState(scenario: ScenarioId): AnyGameState {
+  if (scenario === 'abyss') return createAbyssInitialState();
   if (scenario === 'nocturne') return createNocturneInitialState();
   if (scenario === 'lab13') return createLab13InitialState();
   if (scenario === 'chronos') return createChronosInitialState();
@@ -116,22 +125,24 @@ function createFreshState(scenario: ScenarioId): AnyGameState {
 }
 
 function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGameAction): AnyGameState {
-  if (scenario === 'nocturne' && isNocturneState(prev)) {
-    return applyNocturneAction(prev, action as NocturneAction);
-  }
-  if (scenario === 'lab13' && isLab13State(prev)) {
-    return applyLab13Action(prev, action as Lab13Action);
-  }
-  if (scenario === 'chronos' && isChronosState(prev)) {
-    return applyChronosAction(prev, action as ChronosAction);
-  }
-  if (scenario === 'sektor07' && !isChronosState(prev) && !isLab13State(prev) && !isNocturneState(prev)) {
+  if (scenario === 'abyss' && isAbyssState(prev)) return applyAbyssAction(prev, action as AbyssAction);
+  if (scenario === 'nocturne' && isNocturneState(prev)) return applyNocturneAction(prev, action as NocturneAction);
+  if (scenario === 'lab13' && isLab13State(prev)) return applyLab13Action(prev, action as Lab13Action);
+  if (scenario === 'chronos' && isChronosState(prev)) return applyChronosAction(prev, action as ChronosAction);
+  if (
+    scenario === 'sektor07' &&
+    !isChronosState(prev) &&
+    !isLab13State(prev) &&
+    !isNocturneState(prev) &&
+    !isAbyssState(prev)
+  ) {
     return applyAction(prev, action as GameAction);
   }
   return prev;
 }
 
 function parseScenarioParam(raw: string | null): ScenarioId {
+  if (raw === 'abyss') return 'abyss';
   if (raw === 'nocturne') return 'nocturne';
   if (raw === 'chronos') return 'chronos';
   if (raw === 'lab13') return 'lab13';
@@ -225,17 +236,18 @@ export function App() {
     }, 2800);
   }, []);
 
-  // Sync URL & document title
   useEffect(() => {
     document.title = !inGame
-      ? '2-Spieler Online Escape Rooms | Sektor 07 · Chronos · Labor 13 · Villa Nocturne'
-      : scenario === 'nocturne'
-        ? 'VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room'
-        : scenario === 'lab13'
-          ? 'LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room'
-          : scenario === 'chronos'
-            ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
-            : 'SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room';
+      ? '2-Spieler Online Escape Rooms | 5 Räume'
+      : scenario === 'abyss'
+        ? 'ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room'
+        : scenario === 'nocturne'
+          ? 'VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room'
+          : scenario === 'lab13'
+            ? 'LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room'
+            : scenario === 'chronos'
+              ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
+              : 'SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room';
 
     if (!inGame) return;
     const query =
@@ -247,7 +259,6 @@ export function App() {
     }
   }, [inGame, scenario, mode, role, roomCode]);
 
-  // Ambient sound lifecycle
   useEffect(() => {
     if (!inGame || !ambientOn) {
       bunkerAudio.stopAmbient();
@@ -257,13 +268,11 @@ export function App() {
     return () => bunkerAudio.stopAmbient();
   }, [inGame, ambientOn, scenario]);
 
-  // Persist GameState in sessionStorage
   useEffect(() => {
     if (!inGame) return;
     saveState(scenario, mode, roomCode, state);
   }, [inGame, scenario, mode, roomCode, state]);
 
-  // Responsive 1280x720 stage scaling
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
 
@@ -281,15 +290,82 @@ export function App() {
     return () => ro.disconnect();
   }, [inGame]);
 
-  // Live clock tick
   useEffect(() => {
     if (!inGame || state.phase === 'escaped') return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [inGame, state.phase]);
 
-  // Audio feedback for all 4 rooms
   const playActionSounds = useCallback((prev: AnyGameState, next: AnyGameState, action: AnyGameAction) => {
+    if (isAbyssState(prev) && isAbyssState(next)) {
+      const a = action as AbyssAction;
+      switch (a.type) {
+        case 'STEP_VALVE':
+        case 'ROTATE_CARDAN':
+          bunkerAudio.playDialTick();
+          break;
+        case 'TOGGLE_LOGIC_SW':
+        case 'TOGGLE_TRIM_MODULE':
+          bunkerAudio.playSwitch(true);
+          break;
+        case 'SEND_CARDAN':
+          bunkerAudio.playAirlockTransfer();
+          break;
+        case 'PRESS_LOG_DIGIT':
+        case 'BACKSPACE_LOG':
+        case 'PRESS_KIEL_CHAR':
+        case 'BACKSPACE_KIEL':
+        case 'PRESS_PIGPEN_CHAR':
+        case 'BACKSPACE_PIGPEN':
+        case 'PRESS_META_DIGIT':
+        case 'BACKSPACE_META':
+          bunkerAudio.playTypewriterKey();
+          break;
+        case 'STEER_SUB':
+          if (next.sonarHitAt !== prev.sonarHitAt) bunkerAudio.playError();
+          else if (next.p6SonarSolved && !prev.p6SonarSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.buoysCollected > prev.buoysCollected) bunkerAudio.playChannelLock();
+          else bunkerAudio.playDialTick();
+          break;
+        case 'SUBMIT_VALVES':
+          if (!prev.p1ValvesSolved && next.p1ValvesSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.valvesErrorAt !== prev.valvesErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_REACTOR':
+          if (!prev.p2ReactorSolved && next.p2ReactorSolved) bunkerAudio.playPowerUp();
+          else if (next.reactorErrorAt !== prev.reactorErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_LOG_SAFE':
+          if (!prev.p3LogSafeSolved && next.p3LogSafeSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.logSafeErrorAt !== prev.logSafeErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_KIEL':
+          if (!prev.p4CardanSolved && next.p4CardanSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.kielErrorAt !== prev.kielErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_PIGPEN':
+          if (!prev.p5PigpenSolved && next.p5PigpenSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.pigpenErrorAt !== prev.pigpenErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_TRIM':
+          if (!prev.p7TrimSolved && next.p7TrimSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.trimErrorAt !== prev.trimErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_META':
+          if (!prev.p8MetaCodeSolved && next.p8MetaCodeSolved) bunkerAudio.playHeavyUnlock();
+          else if (next.metaCodeErrorAt !== prev.metaCodeErrorAt) bunkerAudio.playError();
+          break;
+        case 'PRESS_FINAL_SURFACE':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+      }
+      return;
+    }
+
     if (isNocturneState(prev) && isNocturneState(next)) {
       const a = action as NocturneAction;
       switch (a.type) {
@@ -440,9 +516,11 @@ export function App() {
       !isChronosState(prev) &&
       !isLab13State(prev) &&
       !isNocturneState(prev) &&
+      !isAbyssState(prev) &&
       !isChronosState(next) &&
       !isLab13State(next) &&
-      !isNocturneState(next)
+      !isNocturneState(next) &&
+      !isAbyssState(next)
     ) {
       const a = action as GameAction;
       switch (a.type) {
@@ -496,15 +574,16 @@ export function App() {
 
   const syncRef = useRef<HybridSyncManager<AnyGameState, AnyGameAction> | null>(null);
 
+  const isAnyFinalAction = (a: AnyGameAction) =>
+    a.type === 'PRESS_FINAL_BUTTON' ||
+    a.type === 'TURN_FINAL_KEY' ||
+    a.type === 'PRESS_FINAL_DECON' ||
+    a.type === 'PRESS_FINAL_DOOR' ||
+    a.type === 'PRESS_FINAL_SURFACE';
+
   const handleRemoteAction = useCallback(
     (action: AnyGameAction) => {
-      const isFinalAction =
-        action.type === 'PRESS_FINAL_BUTTON' ||
-        action.type === 'TURN_FINAL_KEY' ||
-        action.type === 'PRESS_FINAL_DECON' ||
-        action.type === 'PRESS_FINAL_DOOR';
-
-      if (mode === 'online' && role === 'p1' && isFinalAction) {
+      if (mode === 'online' && role === 'p1' && isAnyFinalAction(action)) {
         const prev = stateRef.current;
         const authoritativeAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
         const next = reduceAnyState(scenarioRef.current, prev, authoritativeAction);
@@ -524,29 +603,28 @@ export function App() {
     [mode, role, playActionSounds]
   );
 
-  const handleRemoteFullState = useCallback(
-    (remoteState: AnyGameState, remoteScenario?: string) => {
-      const detectedScenario: ScenarioId =
-        remoteScenario === 'nocturne' || isNocturneState(remoteState)
+  const handleRemoteFullState = useCallback((remoteState: AnyGameState, remoteScenario?: string) => {
+    const detectedScenario: ScenarioId =
+      remoteScenario === 'abyss' || isAbyssState(remoteState)
+        ? 'abyss'
+        : remoteScenario === 'nocturne' || isNocturneState(remoteState)
           ? 'nocturne'
           : remoteScenario === 'lab13' || isLab13State(remoteState)
             ? 'lab13'
             : remoteScenario === 'chronos' || isChronosState(remoteState)
               ? 'chronos'
               : 'sektor07';
-      if (detectedScenario !== scenarioRef.current) {
-        scenarioRef.current = detectedScenario;
-        setScenario(detectedScenario);
+    if (detectedScenario !== scenarioRef.current) {
+      scenarioRef.current = detectedScenario;
+      setScenario(detectedScenario);
+    }
+    setState((prev) => {
+      if (prev.phase !== 'escaped' && remoteState.phase === 'escaped') {
+        bunkerAudio.playHeavyUnlock();
       }
-      setState((prev) => {
-        if (prev.phase !== 'escaped' && remoteState.phase === 'escaped') {
-          bunkerAudio.playHeavyUnlock();
-        }
-        return remoteState;
-      });
-    },
-    []
-  );
+      return remoteState;
+    });
+  }, []);
 
   const handleRemoteKnock = useCallback(
     (by: PlayerRole) => {
@@ -586,13 +664,7 @@ export function App() {
 
   const dispatch = useCallback(
     (action: AnyGameAction) => {
-      const isFinalAction =
-        action.type === 'PRESS_FINAL_BUTTON' ||
-        action.type === 'TURN_FINAL_KEY' ||
-        action.type === 'PRESS_FINAL_DECON' ||
-        action.type === 'PRESS_FINAL_DOOR';
-
-      if (mode === 'online' && isFinalAction) {
+      if (mode === 'online' && isAnyFinalAction(action)) {
         if (role === 'p1') {
           const prev = stateRef.current;
           const hostAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
@@ -671,14 +743,10 @@ export function App() {
     setMuted(!muted);
   };
 
-  const toggleAmbient = () => {
-    setAmbientOn((prev) => !prev);
-  };
+  const toggleAmbient = () => setAmbientOn((prev) => !prev);
 
   const handleKnock = () => {
-    if (mode === 'online' && syncRef.current) {
-      syncRef.current.broadcastKnock();
-    }
+    if (mode === 'online' && syncRef.current) syncRef.current.broadcastKnock();
     triggerKnockBanner('✊ KLOPF-SIGNAL AN PARTNER GESENDET!');
   };
 
@@ -698,41 +766,50 @@ export function App() {
   }
 
   const roomMeta =
-    scenario === 'nocturne'
+    scenario === 'abyss'
       ? {
-          logo: 'VILLA NOCTURNE',
-          p1: 'TISCH WEST (S1)',
-          p2: 'TISCH OST (S2)',
-          hintTitle: 'NOCTURNE · SIEGEL-HINWEISE',
-          hints: NOCTURNE_HINTS,
-          topicLabels: ['📯 Safe', '🦉 Glyphen', '❖ Matrix', '✒ Chiffre'],
+          logo: 'ABYSS-9',
+          p1: 'BRÜCKE (S1)',
+          p2: 'MASCHINENRAUM (S2)',
+          hintTitle: 'ABYSS-9 · SYSTEM-HINWEISE (1–8)',
+          hints: ABYSS_HINTS,
+          topicLabels: ABYSS_TOPIC_LABELS,
         }
-      : scenario === 'lab13'
+      : scenario === 'nocturne'
         ? {
-            logo: 'LABOR 13',
-            p1: 'KAMMER A (S1)',
-            p2: 'KAMMER B (S2)',
-            hintTitle: 'FORENSIK-HANDBUCH · HINWEISE',
-            hints: LAB13_HINTS,
-            topicLabels: undefined,
+            logo: 'VILLA NOCTURNE',
+            p1: 'TISCH WEST (S1)',
+            p2: 'TISCH OST (S2)',
+            hintTitle: 'NOCTURNE · SIEGEL-HINWEISE',
+            hints: NOCTURNE_HINTS,
+            topicLabels: ['📯 Safe', '🦉 Glyphen', '❖ Matrix', '✒ Chiffre'],
           }
-        : scenario === 'chronos'
+        : scenario === 'lab13'
           ? {
-              logo: 'ATELIER CHRONOS',
-              p1: 'WERKBANK A (S1)',
-              p2: 'WERKBANK B (S2)',
-              hintTitle: 'MEISTER-NOTIZBUCH · HINWEISE',
-              hints: CHRONOS_HINTS,
+              logo: 'LABOR 13',
+              p1: 'KAMMER A (S1)',
+              p2: 'KAMMER B (S2)',
+              hintTitle: 'FORENSIK-HANDBUCH · HINWEISE',
+              hints: LAB13_HINTS,
               topicLabels: undefined,
             }
-          : {
-              logo: 'SEKTOR 07',
-              p1: 'LEITSTAND A (S1)',
-              p2: 'LEITSTAND B (S2)',
-              hintTitle: 'FUNK-HANDBUCH · HINWEISE',
-              hints: HINTS,
-              topicLabels: undefined,
-            };
+          : scenario === 'chronos'
+            ? {
+                logo: 'ATELIER CHRONOS',
+                p1: 'WERKBANK A (S1)',
+                p2: 'WERKBANK B (S2)',
+                hintTitle: 'MEISTER-NOTIZBUCH · HINWEISE',
+                hints: CHRONOS_HINTS,
+                topicLabels: undefined,
+              }
+            : {
+                logo: 'SEKTOR 07',
+                p1: 'LEITSTAND A (S1)',
+                p2: 'LEITSTAND B (S2)',
+                hintTitle: 'FUNK-HANDBUCH · HINWEISE',
+                hints: HINTS,
+                topicLabels: undefined,
+              };
 
   const elapsedMs = (state.escapedAt ?? now) - state.startedAt;
   const partnerActiveRecently =
@@ -752,8 +829,13 @@ export function App() {
         <div className="hud-left">
           <div className="hud-logo">{roomMeta.logo}</div>
 
-          {/* Non-linear 4 Seal indicators for Villa Nocturne vs Linear P1-P4 for Rooms 1-3 */}
-          {scenario === 'nocturne' && isNocturneState(state) ? (
+          {scenario === 'abyss' && isAbyssState(state) ? (
+            <div className="phase-stepper" title="Gelöste U-Boot-Systeme (von 8)">
+              <span className={`phase-dot ${countSolvedSystems(state) === 8 ? 'done' : 'active'}`}>
+                {countSolvedSystems(state)}/8 SYS
+              </span>
+            </div>
+          ) : scenario === 'nocturne' && isNocturneState(state) ? (
             <div className="phase-stepper" title="4 unabhängige Siegel (beliebige Reihenfolge)">
               <span className={`phase-dot ${state.seal1Solved ? 'done' : 'active'}`}>📯</span>
               <span className={`phase-dot ${state.seal2Solved ? 'done' : 'active'}`}>🦉</span>
@@ -900,7 +982,13 @@ export function App() {
               transform: `scale(${scale})`,
             }}
           >
-            {scenario === 'nocturne' && isNocturneState(state) ? (
+            {scenario === 'abyss' && isAbyssState(state) ? (
+              role === 'p1' ? (
+                <Player1Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+              ) : (
+                <Player2Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+              )
+            ) : scenario === 'nocturne' && isNocturneState(state) ? (
               role === 'p1' ? (
                 <Player1Nocturne
                   state={state}
@@ -958,7 +1046,7 @@ export function App() {
                   dispatch={(a) => dispatch(a)}
                 />
               )
-            ) : !isChronosState(state) && !isLab13State(state) && !isNocturneState(state) ? (
+            ) : !isChronosState(state) && !isLab13State(state) && !isNocturneState(state) && !isAbyssState(state) ? (
               role === 'p1' ? (
                 <Player1Console
                   state={state}

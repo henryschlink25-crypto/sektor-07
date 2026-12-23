@@ -29,7 +29,14 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   const elapsed = (escapedAt ?? Date.now()) - startedAt;
 
   const copy =
-    scenario === 'nocturne'
+    scenario === 'abyss'
+      ? {
+          tag: 'BALLAST AUSGEBLASEN · OBERFLÄCHE ERREICHT',
+          title: 'ABYSS-9 GERETTET!',
+          sub: 'Grandiose Teamarbeit! Alle 8 Experten-Systeme – von Druck-Gleichungen über Logik-Gatter, Morse-Hydrophon, Cardan-Gitter und Pigpen bis zum 5×5-Sonar – souverän geknackt.',
+          code: '724236',
+        }
+      : scenario === 'nocturne'
       ? {
           tag: 'ALLE 4 SIEGEL GEBROCHEN · HAUPTTÜR GEÖFFNET',
           title: 'VILLA NOCTURNE BEZWUNGEN!',

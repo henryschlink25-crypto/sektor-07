@@ -1,6 +1,6 @@
 // Synthesized Escape Room Sound & Ambient Engine (Web Audio API - zero external files)
 
-export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13' | 'nocturne';
+export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13' | 'nocturne' | 'abyss';
 
 class BunkerAudio {
   private ctx: AudioContext | null = null;
@@ -375,6 +375,24 @@ class BunkerAudio {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.15);
+  }
+  // Hydrophone Morse Beep (dot = 110ms, dash = 320ms)
+  playMorseTone(durationSec: number) {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(680, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+    gain.gain.setValueAtTime(0.16, now + Math.max(0.02, durationSec - 0.02));
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + durationSec + 0.01);
   }
 }
 
