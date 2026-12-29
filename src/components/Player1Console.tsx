@@ -16,6 +16,37 @@ import { DraggableProp } from './DraggableProp';
 import { EmergencyButton } from './EmergencyButton';
 import { BunkerSymbol } from './Symbols';
 import { ZoomIn } from 'lucide-react';
+import { useLang } from '../i18n/lang';
+
+const CABLE_LABEL_EN: Record<CableColor, string> = {
+  red: 'RED',
+  blue: 'BLUE',
+  yellow: 'YELLOW',
+  green: 'GREEN',
+};
+
+const HANDBOOK_CABLE_EN: Record<string, string> = {
+  ROT: 'RED',
+  BLAU: 'BLUE',
+  GELB: 'YELLOW',
+  GRÜN: 'GREEN',
+};
+
+const SWITCH_SYMBOL_NAME_EN: Record<string, string> = {
+  wave: 'Wave',
+  triangle: 'Triangle',
+  bolt: 'Bolt',
+  circle: 'Circle',
+  diamond: 'Diamond',
+};
+
+const KEYCARD_NAME_EN: Record<string, string> = {
+  key: 'KEY',
+  antenna: 'ANTENNA',
+  gear: 'GEAR',
+  eye: 'EYE',
+  bolt: 'BOLT',
+};
 
 interface Player1ConsoleProps {
   state: GameState;
@@ -50,6 +81,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
   dispatch,
   onInspect,
 }) => {
+  const { lang, t } = useLang();
   const [selectedCable, setSelectedCable] = useState<CableColor>(() => {
     const order: CableColor[] = ['red', 'blue', 'yellow', 'green'];
     return order.find((c) => state.cables[c] === null) ?? 'red';
@@ -151,18 +183,21 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
 
   const openHandbookModal = () => {
     onInspect(
-      'KABEL-HANDBUCH – SEKTOR 07',
+      t('KABEL-HANDBUCH – SEKTOR 07', 'CABLE MANUAL – SEKTOR 07'),
       <div className="handbook-modal-grid">
         <p className="modal-sub">
-          Abgleich der empfangenen Oszilloskop-Signale (Leitstand B) mit den Patchfeld-Buchsen:
+          {t(
+            'Abgleich der empfangenen Oszilloskop-Signale (Leitstand B) mit den Patchfeld-Buchsen:',
+            'Match the oscilloscope signals received on Console B with the patchbay jacks:'
+          )}
         </p>
         <table className="handbook-table">
           <thead>
             <tr>
-              <th>Symbol</th>
-              <th>Puls-Code</th>
-              <th>Kabel</th>
-              <th>Verbindung</th>
+              <th>{t('Symbol', 'Symbol')}</th>
+              <th>{t('Puls-Code', 'Pulse Code')}</th>
+              <th>{t('Kabel', 'Cable')}</th>
+              <th>{t('Verbindung', 'Connection')}</th>
             </tr>
           </thead>
           <tbody>
@@ -174,7 +209,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
                 <td className="mono">{row.morse}</td>
                 <td>
                   <span className="cable-pill" style={{ background: row.cableColor }}>
-                    {row.cableLabel}
+                    {lang === 'en' ? (HANDBOOK_CABLE_EN[row.cableLabel] ?? row.cableLabel) : row.cableLabel}
                   </span>
                 </td>
                 <td className="mono bold">{row.connection}</td>
@@ -189,7 +224,9 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
   return (
     <div className={`console-stage p1-stage ${state.powerRestored ? 'power-on' : 'power-off'}`}>
       <div className="console-bg-rivets" />
-      <div className="desk-plate-badge">LEITSTAND A · ENERGIE &amp; MECHANIK</div>
+      <div className="desk-plate-badge">
+        {t('LEITSTAND A · ENERGIE & MECHANIK', 'CONSOLE A · POWER & MECHANICS')}
+      </div>
 
       {/* =========================================================
           PANEL 1 (TOP LEFT): NOTSTROM-SCHALTTAFEL
@@ -201,7 +238,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>HILFSGENERATOR · RELAIS I–V</span>
+          <span>{t('HILFSGENERATOR · RELAIS I–V', 'AUX GENERATOR · RELAYS I–V')}</span>
           <span className={`mini-led ${state.powerRestored ? 'led-green' : 'led-red pulse'}`} />
         </div>
 
@@ -216,14 +253,14 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
                   className={`toggle-switch ${isOn ? 'is-up' : 'is-down'}`}
                   disabled={state.powerRestored}
                   onClick={() => dispatch({ type: 'TOGGLE_SWITCH', index: idx, by: 'p1' })}
-                  aria-label={`Schalter ${label} ${isOn ? 'EIN' : 'AUS'}`}
+                  aria-label={`${t('Schalter', 'Switch')} ${label} ${isOn ? t('EIN', 'ON') : t('AUS', 'OFF')}`}
                 >
                   <div className="toggle-housing">
                     <div className="toggle-bat" />
                   </div>
                 </button>
                 <span className="switch-label">{label}</span>
-                <span className="switch-state-txt">{isOn ? 'EIN' : 'AUS'}</span>
+                <span className="switch-state-txt">{isOn ? t('EIN', 'ON') : t('AUS', 'OFF')}</span>
               </div>
             );
           })}
@@ -236,16 +273,16 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
             disabled={state.powerRestored}
             onClick={() => dispatch({ type: 'SUBMIT_POWER', by: 'p1' })}
           >
-            {state.powerRestored ? 'STROM AKTIV ✓' : 'EINSPEISEN'}
+            {state.powerRestored ? t('STROM AKTIV ✓', 'POWER ACTIVE ✓') : t('EINSPEISEN', 'ENGAGE POWER')}
           </button>
           <div className={`status-strip ${isPowerError ? 'is-error' : ''}`}>
             {state.powerRestored
               ? allChannelsLocked
-                ? '240V STABIL · FUNK & PATCHFELD FREI'
-                : '240V STABIL · FUNK-PEILUNG FREI'
+                ? t('240V STABIL · FUNK & PATCHFELD FREI', '240V STABLE · RADIO & PATCHBAY UNLOCKED')
+                : t('240V STABIL · FUNK-PEILUNG FREI', '240V STABLE · RADIO TUNING UNLOCKED')
               : isPowerError
-                ? 'FEHLSPANNUNG! KOMBINATION PRÜFEN'
-                : 'NOTSTROM-MODUS · RELAIS EINSTELLEN'}
+                ? t('FEHLSPANNUNG! KOMBINATION PRÜFEN', 'VOLTAGE FAULT! CHECK COMBINATION')
+                : t('NOTSTROM-MODUS · RELAIS EINSTELLEN', 'EMERGENCY MODE · SET RELAYS')}
           </div>
         </div>
       </section>
@@ -260,7 +297,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>FUNK-PEILUNG · SIGNALSTÄRKE</span>
+          <span>{t('FUNK-PEILUNG · SIGNALSTÄRKE', 'RADIO BEARING · SIGNAL STRENGTH')}</span>
           <div className="channel-leds">
             {RADIO_CHANNELS.map((ch, idx) => (
               <span
@@ -295,10 +332,10 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
               </text>
               <text x="130" y="90" textAnchor="middle" className="vu-sublabel">
                 {state.powerRestored && signalInfo.matchingChannelIndex !== null
-                  ? 'TRÄGERSIGNAL!'
+                  ? t('TRÄGERSIGNAL!', 'CARRIER SIGNAL!')
                   : signalInfo.nearAlreadyLocked
-                    ? 'BEREITS GESPERRT'
-                    : 'KW-EMPFANG'}
+                    ? t('BEREITS GESPERRT', 'ALREADY LOCKED')
+                    : t('KW-EMPFANG', 'SW RECEPTION')}
               </text>
               {/* Animated Needle */}
               <g transform={`translate(130, 122) rotate(${needleAngle})`} className="vu-needle-group">
@@ -318,16 +355,18 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
               disabled={!state.powerRestored || state.lockedChannels.every(Boolean)}
               onClick={() => dispatch({ type: 'LOCK_CHANNEL', by: 'p1' })}
             >
-              {state.lockedChannels.every(Boolean) ? '3/3 GESPERRT ✓' : 'KANAL SPERREN'}
+              {state.lockedChannels.every(Boolean)
+                ? t('3/3 GESPERRT ✓', '3/3 LOCKED ✓')
+                : t('KANAL SPERREN', 'LOCK CHANNEL')}
             </button>
             <div className={`lock-hint ${isLockError ? 'is-error' : ''}`}>
               {!state.powerRestored
-                ? 'Strom fehlt'
+                ? t('Strom fehlt', 'No power')
                 : state.lockedChannels.every(Boolean)
-                  ? 'Alle 3 Kanäle auf Leitstand B sichtbar'
+                  ? t('Alle 3 Kanäle auf Leitstand B sichtbar', 'All 3 channels visible on Console B')
                   : isLockError
-                    ? 'Kein Signal im grünen Bereich!'
-                    : 'Bei Vollausschlag sperren'}
+                    ? t('Kein Signal im grünen Bereich!', 'No signal in the green zone!')
+                    : t('Bei Vollausschlag sperren', 'Lock at peak signal')}
             </div>
           </div>
         </div>
@@ -343,7 +382,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>TRESORFACH · LOCHKARTEN</span>
+          <span>{t('TRESORFACH · LOCHKARTEN', 'VAULT COMPARTMENT · KEYCARDS')}</span>
           <span className={`mini-led ${state.patchSolved ? 'led-green' : 'led-red'}`} />
         </div>
 
@@ -355,16 +394,16 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
               <div className="vault-hub" />
             </div>
             <div className="vault-locked-msg">
-              VERRIEGELT
-              <small>PATCHFELD VOLLSTÄNDIG VERKABELN</small>
+              {t('VERRIEGELT', 'LOCKED')}
+              <small>{t('PATCHFELD VOLLSTÄNDIG VERKABELN', 'COMPLETE ALL PATCHBAY CABLES')}</small>
             </div>
           </div>
         ) : (
           <div className="vault-open">
             <div className="vault-rules-plate">
-              <strong>TÜR-GRAVUR (REGELN):</strong>
-              <span>• „Der Blitz steht ganz am Ende.“</span>
-              <span>• „Der Schlüssel kommt vor dem Funkmast.“</span>
+              <strong>{t('TÜR-GRAVUR (REGELN):', 'DOOR ENGRAVING (RULES):')}</strong>
+              <span>{t('• „Der Blitz steht ganz am Ende.“', '• "The Bolt comes at the very end."')}</span>
+              <span>{t('• „Der Schlüssel kommt vor dem Funkmast.“', '• "The Key comes before the Antenna."')}</span>
             </div>
             <div className="keycard-rack">
               {KEYCARDS.filter((k) => !k.hiddenUnderNote).map((card) => (
@@ -374,7 +413,9 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
                   </div>
                   <BunkerSymbol id={card.symbolId} size={28} color="#1e293b" />
                   <div className="punch-num">{card.codeNumber}</div>
-                  <div className="punch-name">{card.name}</div>
+                  <div className="punch-name">
+                    {lang === 'en' ? (KEYCARD_NAME_EN[card.symbolId] ?? card.name) : card.name}
+                  </div>
                 </div>
               ))}
             </div>
@@ -392,7 +433,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>VERTEILER-PATCHFELD (A → B)</span>
+          <span>{t('VERTEILER-PATCHFELD (A → B)', 'DISTRIBUTION PATCHBAY (A → B)')}</span>
           <span
             className={`mini-led ${
               state.patchSolved ? 'led-green' : firstThreeOk ? 'led-amber pulse' : 'led-red'
@@ -405,8 +446,14 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
             <div className="shutter-slats" />
             <div className="shutter-label">
               {!state.powerRestored
-                ? 'SCHUTZKLAPPE VERRIEGELT · NOTSTROM EINSCHALTEN'
-                : `SCHUTZKLAPPE VERRIEGELT · ALLE 3 FUNKKANÄLE SPERREN (${lockedChannelCount}/3)`}
+                ? t(
+                    'SCHUTZKLAPPE VERRIEGELT · NOTSTROM EINSCHALTEN',
+                    'SHUTTER LOCKED · RESTORE EMERGENCY POWER'
+                  )
+                : t(
+                    `SCHUTZKLAPPE VERRIEGELT · ALLE 3 FUNKKANÄLE SPERREN (${lockedChannelCount}/3)`,
+                    `SHUTTER LOCKED · LOCK ALL 3 RADIO CHANNELS (${lockedChannelCount}/3)`
+                  )}
             </div>
           </div>
         ) : (
@@ -430,8 +477,8 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
                     }}
                   >
                     <span className="cable-dot" style={{ background: meta.hex }} />
-                    <span>{meta.label}</span>
-                    <small>{conn ? `${conn.from}→${conn.to}` : 'frei'}</small>
+                    <span>{lang === 'en' ? CABLE_LABEL_EN[color] : meta.label}</span>
+                    <small>{conn ? `${conn.from}→${conn.to}` : t('frei', 'free')}</small>
                   </button>
                 );
               })}
@@ -534,12 +581,24 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
 
             <div className="patch-status-bar">
               {state.patchSolved
-                ? 'VERKABELUNG KOMPLETT ✓ · TRESOR & CODESCHLOSS FREIGESCHALTET'
+                ? t(
+                    'VERKABELUNG KOMPLETT ✓ · TRESOR & CODESCHLOSS FREIGESCHALTET',
+                    'WIRING COMPLETE ✓ · VAULT & CODE LOCK UNLOCKED'
+                  )
                 : pendingFrom
-                  ? `Kabel ${CABLE_META[selectedCable].label} an ${pendingFrom} – jetzt Zielbuchse (B1–B5) wählen`
+                  ? t(
+                      `Kabel ${CABLE_META[selectedCable].label} an ${pendingFrom} – jetzt Zielbuchse (B1–B5) wählen`,
+                      `${CABLE_LABEL_EN[selectedCable]} cable on ${pendingFrom} – now select target jack (B1–B5)`
+                    )
                   : firstThreeOk
-                    ? '3 HAUPTLEITUNGEN AKTIV! (3x3-Raster auf Leitstand B leuchtet) – GRÜN stecken'
-                    : 'Kabel wählen → oben (A1–A4) klicken → unten (B1–B5) klicken'}
+                    ? t(
+                        '3 HAUPTLEITUNGEN AKTIV! (3x3-Raster auf Leitstand B leuchtet) – GRÜN stecken',
+                        '3 MAIN LINES ACTIVE! (3×3 grid lit on Console B) – connect GREEN'
+                      )
+                    : t(
+                        'Kabel wählen → oben (A1–A4) klicken → unten (B1–B5) klicken',
+                        'Select cable → click top (A1–A4) → click bottom (B1–B5)'
+                      )}
             </div>
           </div>
         )}
@@ -568,7 +627,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
           </div>
           <BunkerSymbol id="bolt" size={30} color="#1e293b" />
           <div className="punch-num">83</div>
-          <div className="punch-name">BLITZ</div>
+          <div className="punch-name">{t('BLITZ', 'BOLT')}</div>
         </div>
       </div>
 
@@ -587,11 +646,11 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         onFocus={() => bringToFront('tornLeft')}
       >
         <div className="paper-torn torn-right" style={{ width: 238 }}>
-          <div className="paper-stamp">DIENSTANWEISUNG (1/2)</div>
+          <div className="paper-stamp">{t('DIENSTANWEISUNG (1/2)', 'OPERATING MANUAL (1/2)')}</div>
           <ol className="torn-list">
-            <li>Hilfsstrom-Start: Alle …</li>
-            <li>Ausnahme: Die Lampe des …</li>
-            <li>Die weiße Lampe ist EIN, …</li>
+            <li>{t('Hilfsstrom-Start: Alle …', 'Aux power start: All …')}</li>
+            <li>{t('Ausnahme: Die Lampe des …', 'Exception: The lamp of the …')}</li>
+            <li>{t('Die weiße Lampe ist EIN, …', 'The white lamp is ON …')}</li>
           </ol>
         </div>
       </DraggableProp>
@@ -608,14 +667,14 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
       >
         <div className="paper-cream" style={{ width: 138 }}>
           <div className="note-pin" />
-          <div className="note-title">SCHALTER-CODE</div>
+          <div className="note-title">{t('SCHALTER-CODE', 'SWITCH CODE')}</div>
           <div className="symbol-legend-list">
             {SWITCH_SYMBOLS.map((s) => (
               <div key={s.id} className="symbol-legend-row">
                 <strong>{s.label}</strong>
                 <span>=</span>
                 <BunkerSymbol id={s.id} size={18} color="#1e293b" />
-                <small>{s.name}</small>
+                <small>{lang === 'en' ? (SWITCH_SYMBOL_NAME_EN[s.id] ?? s.name) : s.name}</small>
               </div>
             ))}
           </div>
@@ -634,8 +693,8 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
       >
         <div className="paper-grid-pad" style={{ width: 146 }}>
           <div className="pad-spiral" />
-          <div className="pad-heading">GRÜNE LEITUNG</div>
-          <div className="pad-sub">Pfad ab START (B):</div>
+          <div className="pad-heading">{t('GRÜNE LEITUNG', 'GREEN LINE')}</div>
+          <div className="pad-sub">{t('Pfad ab START (B):', 'Path from START (B):')}</div>
           <div className="arrow-sequence">
             {GRID_ARROWS.map((arr, idx) => (
               <span key={idx} className="arrow-box">
@@ -643,7 +702,7 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
               </span>
             ))}
           </div>
-          <div className="pad-foot">Zielzahl = Buchse B?</div>
+          <div className="pad-foot">{t('Zielzahl = Buchse B?', 'Target # = Jack B?')}</div>
         </div>
       </DraggableProp>
 
@@ -660,9 +719,9 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         <div className="clipboard-mini" style={{ width: 332 }}>
           <div className="clip-metal" />
           <div className="clip-header">
-            <span>KABEL-HANDBUCH (S1)</span>
+            <span>{t('KABEL-HANDBUCH (S1)', 'CABLE MANUAL (P1)')}</span>
             <button type="button" className="zoom-mini-btn" onClick={openHandbookModal}>
-              <ZoomIn size={13} /> Groß
+              <ZoomIn size={13} /> {t('Groß', 'Zoom')}
             </button>
           </div>
           <div className="handbook-mini-grid">
@@ -687,17 +746,30 @@ export const Player1Console: React.FC<Player1ConsoleProps> = ({
         zIndex={zMap.stickyCover}
         resetSignal={resetSignal}
         onFocus={() => bringToFront('stickyCover')}
-        title="Haftnotiz"
+        title={t('Haftnotiz', 'Sticky Note')}
       >
         <div className="sticky-yellow" style={{ width: 184, minHeight: 162 }}>
           <div className="sticky-tape" />
           <div className="sticky-handwriting">
-            Wartungsnotiz #8:
-            <br />
-            Kaffeemaschine wieder defekt.
-            <br />
-            <br />
-            <em>P.S.: Im Tresor fehlt seit Dienstag die 5. Lochkarte – irgendwo hier am Tisch verlegt…</em>
+            {lang === 'en' ? (
+              <>
+                Maintenance Note #8:
+                <br />
+                Coffee machine broken again.
+                <br />
+                <br />
+                <em>P.S.: The 5th keycard has been missing from the vault since Tuesday – misplaced somewhere on this desk…</em>
+              </>
+            ) : (
+              <>
+                Wartungsnotiz #8:
+                <br />
+                Kaffeemaschine wieder defekt.
+                <br />
+                <br />
+                <em>P.S.: Im Tresor fehlt seit Dienstag die 5. Lochkarte – irgendwo hier am Tisch verlegt…</em>
+              </>
+            )}
           </div>
         </div>
       </DraggableProp>

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Power } from 'lucide-react';
+import { useLang } from '../i18n/lang';
 import { CHAPTER_CONFIGS, countChapterSolved } from './chapterEngine';
+import { getLocalizedChapterConfig } from './chaptersEn';
 import { ChapterState, PlayerRole } from './chapterTypes';
 
 interface ChapterFinaleButtonProps {
@@ -16,7 +18,8 @@ export const ChapterFinaleButton: React.FC<ChapterFinaleButtonProps> = ({
   isSolo,
   onPress,
 }) => {
-  const cfg = CHAPTER_CONFIGS[state.scenario];
+  const { lang, t } = useLang();
+  const cfg = getLocalizedChapterConfig(CHAPTER_CONFIGS[state.scenario], lang);
   const [now, setNow] = useState(() => Date.now());
   const windowMs = isSolo ? 8000 : 2500;
 
@@ -82,8 +85,8 @@ export const ChapterFinaleButton: React.FC<ChapterFinaleButtonProps> = ({
         {!unlocked ? (
           <div className="abyss-finale-locked">
             <Power size={28} opacity={0.55} />
-            <strong>{solvedCount} / 8 SYSTEME BEREIT</strong>
-            <small>Erst alle 7 Systeme + 6-stelligen Meta-Code lösen</small>
+            <strong>{solvedCount} / 8 {t('SYSTEME BEREIT', 'SYSTEMS READY')}</strong>
+            <small>{t('Erst alle 7 Systeme + 6-stelligen Meta-Code lösen', 'Solve all 7 systems + 6-digit meta code first')}</small>
           </div>
         ) : (
           <div className="emergency-active-wrap">
@@ -99,17 +102,20 @@ export const ChapterFinaleButton: React.FC<ChapterFinaleButtonProps> = ({
             <div className="sync-status-text">
               {partnerArmed ? (
                 <span className="sync-urgent">
-                  PARTNER BEREIT! ({(partnerRemaining / 1000).toFixed(1)}s)
+                  {t('PARTNER BEREIT!', 'PARTNER READY!')} ({(partnerRemaining / 1000).toFixed(1)}s)
                 </span>
               ) : myArmed ? (
                 <span className="sync-waiting">
-                  AKTIV ({(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!
+                  {t('AKTIV', 'ACTIVE')} ({(myRemaining / 1000).toFixed(1)}s) – {t('PARTNER JETZT!', 'PARTNER NOW!')}
                 </span>
               ) : (
                 <span>
                   {isSolo
-                    ? `Drücken & innerhalb 8s bei ${role === 'p1' ? cfg.p2Name : cfg.p1Name} (Mitte) drücken`
-                    : 'Gleichzeitig mit Partner auslösen (2,5s)'}
+                    ? t(
+                        `Drücken & innerhalb 8s bei ${role === 'p1' ? cfg.p2Name : cfg.p1Name} (Mitte) drücken`,
+                        `Press & trigger within 8s at ${role === 'p1' ? cfg.p2Name : cfg.p1Name} (Center)`
+                      )
+                    : t('Gleichzeitig mit Partner auslösen (2,5s)', 'Trigger simultaneously with partner (2.5s)')}
                 </span>
               )}
             </div>

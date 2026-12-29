@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { useLang } from '../i18n/lang';
 import { LAB_SYNC_ONLINE_MS, LAB_SYNC_SOLO_MS } from './constants';
 import { Lab13State, PlayerRole } from './types';
 
@@ -16,6 +17,7 @@ export const DeconButton: React.FC<DeconButtonProps> = ({
   isSolo,
   onPress,
 }) => {
+  const { t } = useLang();
   const [now, setNow] = useState(() => Date.now());
   const windowMs = isSolo ? LAB_SYNC_SOLO_MS : LAB_SYNC_ONLINE_MS;
 
@@ -35,22 +37,22 @@ export const DeconButton: React.FC<DeconButtonProps> = ({
   useEffect(() => {
     const p1Ts = state.finalDeconPressedAt.p1;
     const p2Ts = state.finalDeconPressedAt.p2;
-    const t = Date.now();
+    const ts = Date.now();
     let changed = false;
     const nextLocal = { ...localArmed };
     if (p1Ts !== seenRemoteRef.current.p1) {
       seenRemoteRef.current.p1 = p1Ts;
-      nextLocal.p1 = p1Ts ? t : null;
+      nextLocal.p1 = p1Ts ? ts : null;
       changed = true;
     }
     if (p2Ts !== seenRemoteRef.current.p2) {
       seenRemoteRef.current.p2 = p2Ts;
-      nextLocal.p2 = p2Ts ? t : null;
+      nextLocal.p2 = p2Ts ? ts : null;
       changed = true;
     }
     if (changed) {
       setLocalArmed(nextLocal);
-      setNow(t);
+      setNow(ts);
     }
   }, [state.finalDeconPressedAt.p1, state.finalDeconPressedAt.p2]);
 
@@ -73,15 +75,15 @@ export const DeconButton: React.FC<DeconButtonProps> = ({
   return (
     <div className={`lab-panel lab-finale-box ${unlocked ? 'is-unlocked' : ''}`}>
       <div className="lab-title-bar">
-        <span>DEKONTAMINATION · AUSGANG</span>
+        <span>{t('DEKONTAMINATION · AUSGANG', 'DECONTAMINATION · EXIT')}</span>
         <span className={`mini-led ${unlocked ? 'led-green pulse' : 'led-red'}`} />
       </div>
       <div className="lab-finale-body">
         {!unlocked ? (
           <div className="lab-lock-placeholder">
             <ShieldCheck size={30} color="#475569" />
-            <span>QUARANTÄNE AKTIV</span>
-            <small>CODEWORT AUF KAMMER B EINGEBEN</small>
+            <span>{t('QUARANTÄNE AKTIV', 'QUARANTINE ACTIVE')}</span>
+            <small>{t('CODEWORT AUF KAMMER B EINGEBEN', 'ENTER CODEWORD IN CHAMBER B')}</small>
           </div>
         ) : (
           <div className="emergency-active-wrap">
@@ -90,23 +92,35 @@ export const DeconButton: React.FC<DeconButtonProps> = ({
               className={`decon-cyan-btn ${myArmed ? 'is-armed' : ''}`}
               onClick={onPress}
             >
-              <span>SCHLEUSE</span>
-              <span>ÖFFNEN</span>
+              <span>{t('SCHLEUSE', 'OPEN')}</span>
+              <span>{t('ÖFFNEN', 'AIRLOCK')}</span>
             </button>
             <div className="sync-status-text">
               {partnerArmed ? (
                 <span className="sync-urgent">
-                  PARTNER BEREIT! ({(partnerRemaining / 1000).toFixed(1)}s)
+                  {t(
+                    `PARTNER BEREIT! (${(partnerRemaining / 1000).toFixed(1)}s)`,
+                    `PARTNER READY! (${(partnerRemaining / 1000).toFixed(1)}s)`
+                  )}
                 </span>
               ) : myArmed ? (
                 <span className="sync-waiting">
-                  AKTIV ({(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!
+                  {t(
+                    `AKTIV (${(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!`,
+                    `ACTIVE (${(myRemaining / 1000).toFixed(1)}s) – PARTNER NOW!`
+                  )}
                 </span>
               ) : (
                 <span>
                   {isSolo
-                    ? `Drücken & innerhalb 8s auf Kammer ${role === 'p1' ? 'B' : 'A'} drücken`
-                    : 'Gleichzeitig mit Partner drücken (2,5s Fenster)'}
+                    ? t(
+                        `Drücken & innerhalb 8s auf Kammer ${role === 'p1' ? 'B' : 'A'} drücken`,
+                        `Press & press in Chamber ${role === 'p1' ? 'B' : 'A'} within 8s`
+                      )
+                    : t(
+                        'Gleichzeitig mit Partner drücken (2,5s Fenster)',
+                        'Press simultaneously with partner (2.5s window)'
+                      )}
                 </span>
               )}
             </div>

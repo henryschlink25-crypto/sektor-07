@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Radio, ShieldAlert, Users, MonitorSmartphone } from 'lucide-react';
+import { Globe, Radio, ShieldAlert, Users, MonitorSmartphone } from 'lucide-react';
 import { PlayerRole, SessionMode } from '../game/types';
 import { generateRoomCode } from '../game/sync';
+import { useLang } from '../i18n/lang';
 
 export type ScenarioId =
   | 'sektor07'
@@ -24,6 +25,7 @@ export const Lobby: React.FC<LobbyProps> = ({
   initialRoomCode = '',
   onStart,
 }) => {
+  const { lang, setLang, t } = useLang();
   const [scenario, setScenario] = useState<ScenarioId>(initialScenario);
   const [joinCode, setJoinCode] = useState(initialRoomCode);
   const [error, setError] = useState('');
@@ -37,7 +39,7 @@ export const Lobby: React.FC<LobbyProps> = ({
     e.preventDefault();
     const cleaned = joinCode.trim().toUpperCase();
     if (cleaned.length < 4) {
-      setError('Bitte einen 4-stelligen Raum-Code eingeben.');
+      setError(t('Bitte einen 4-stelligen Raum-Code eingeben.', 'Please enter a 4-character room code.'));
       return;
     }
     onStart(scenario, 'online', 'p2', cleaned);
@@ -45,20 +47,60 @@ export const Lobby: React.FC<LobbyProps> = ({
 
   const meta =
     scenario === 'orbital'
-      ? { title: 'ORBITAL-4', sub: 'RAUMSTATION · 3 WÄNDE & 8 SYSTEME', p1: 'Kommando-Brücke (3 Wände)', p2: 'Solar-Deck (3 Wände)' }
+      ? {
+          title: 'ORBITAL-4',
+          sub: t('RAUMSTATION · 3 WÄNDE & 8 SYSTEME', 'SPACE STATION · 3 WALLS & 8 SYSTEMS'),
+          p1: t('Kommando-Brücke (3 Wände)', 'Command Bridge (3 Walls)'),
+          p2: t('Solar-Deck (3 Wände)', 'Solar Deck (3 Walls)'),
+        }
       : scenario === 'sternwarte'
-        ? { title: 'STERNWARTE X', sub: 'OBSERVATORIUM · 3 WÄNDE & 8 SYSTEME', p1: 'Teleskop-Kuppel (3 Wände)', p2: 'Keller-Archiv (3 Wände)' }
+        ? {
+            title: t('STERNWARTE X', 'OBSERVATORY X'),
+            sub: t('OBSERVATORIUM · 3 WÄNDE & 8 SYSTEME', 'OBSERVATORY · 3 WALLS & 8 SYSTEMS'),
+            p1: t('Teleskop-Kuppel (3 Wände)', 'Telescope Dome (3 Walls)'),
+            p2: t('Keller-Archiv (3 Wände)', 'Vault Archive (3 Walls)'),
+          }
         : scenario === 'express'
-          ? { title: 'EXPRESS 1928', sub: 'ORIENT-NACHTZUG · 3 WÄNDE & 8 SYSTEME', p1: 'Schlafwagen (3 Wände)', p2: 'Gepäckwagen (3 Wände)' }
+          ? {
+              title: 'EXPRESS 1928',
+              sub: t('ORIENT-NACHTZUG · 3 WÄNDE & 8 SYSTEME', 'ORIENT NIGHT TRAIN · 3 WALLS & 8 SYSTEMS'),
+              p1: t('Schlafwagen (3 Wände)', 'Sleeper Car (3 Walls)'),
+              p2: t('Gepäckwagen (3 Wände)', 'Baggage Car (3 Walls)'),
+            }
           : scenario === 'abyss'
-            ? { title: 'ABYSS-9', sub: 'TIEFSEE-U-BOOT · 3 WÄNDE & 8 RÄTSEL', p1: 'Brücke (3 Wände)', p2: 'Maschinenraum (3 Wände)' }
+            ? {
+                title: 'ABYSS-9',
+                sub: t('TIEFSEE-U-BOOT · 3 WÄNDE & 8 RÄTSEL', 'DEEP-SEA SUBMARINE · 3 WALLS & 8 PUZZLES'),
+                p1: t('Brücke (3 Wände)', 'Bridge (3 Walls)'),
+                p2: t('Maschinenraum (3 Wände)', 'Engine Room (3 Walls)'),
+              }
             : scenario === 'nocturne'
-              ? { title: 'VILLA NOCTURNE', sub: 'EXPERTEN-ARBEITSZIMMER (NICHT-LINEAR)', p1: 'Tisch West', p2: 'Tisch Ost' }
+              ? {
+                  title: 'VILLA NOCTURNE',
+                  sub: t('EXPERTEN-ARBEITSZIMMER (NICHT-LINEAR)', 'EXPERT STUDY (NON-LINEAR)'),
+                  p1: t('Tisch West', 'West Desk'),
+                  p2: t('Tisch Ost', 'East Desk'),
+                }
               : scenario === 'lab13'
-                ? { title: 'LABOR 13', sub: 'QUARANTÄNE-SCHLEUSE', p1: 'Kammer A', p2: 'Kammer B' }
+                ? {
+                    title: t('LABOR 13', 'LAB 13'),
+                    sub: t('QUARANTÄNE-SCHLEUSE', 'QUARANTINE AIRLOCK'),
+                    p1: t('Kammer A', 'Chamber A'),
+                    p2: t('Kammer B', 'Chamber B'),
+                  }
                 : scenario === 'chronos'
-                  ? { title: 'ATELIER CHRONOS', sub: 'DER UHRWERK-TRESOR', p1: 'Werkbank A', p2: 'Werkbank B' }
-                  : { title: 'SEKTOR 07', sub: 'GETRENNTE LEITUNGEN', p1: 'Leitstand A', p2: 'Leitstand B' };
+                  ? {
+                      title: 'ATELIER CHRONOS',
+                      sub: t('DER UHRWERK-TRESOR', 'THE CLOCKWORK VAULT'),
+                      p1: t('Werkbank A', 'Workbench A'),
+                      p2: t('Werkbank B', 'Workbench B'),
+                    }
+                  : {
+                      title: t('SEKTOR 07', 'SECTOR 07'),
+                      sub: t('GETRENNTE LEITUNGEN', 'SEVERED LINES'),
+                      p1: t('Leitstand A', 'Control Desk A'),
+                      p2: t('Leitstand B', 'Control Desk B'),
+                    };
 
   return (
     <div className="lobby-screen">
@@ -69,28 +111,64 @@ export const Lobby: React.FC<LobbyProps> = ({
         <div className="panel-screw bl" />
         <div className="panel-screw br" />
 
-        <div className="lobby-badge">
-          <ShieldAlert size={16} />
-          <span>2-SPIELER KOOP ESCAPE ROOMS · ASYMMETRISCHE BILDSCHIRME</span>
+        <div className="lobby-top-bar">
+          <div className="lobby-badge">
+            <ShieldAlert size={16} />
+            <span>
+              {t(
+                '2-SPIELER KOOP ESCAPE ROOMS · ASYMMETRISCHE BILDSCHIRME',
+                '2-PLAYER CO-OP ESCAPE ROOMS · ASYMMETRIC SCREENS'
+              )}
+            </span>
+          </div>
+
+          <div className="lang-switch-pill" role="group" aria-label="Language">
+            <Globe size={13} />
+            <button
+              type="button"
+              className={lang === 'de' ? 'is-active' : ''}
+              onClick={() => setLang('de')}
+            >
+              DE
+            </button>
+            <button
+              type="button"
+              className={lang === 'en' ? 'is-active' : ''}
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+          </div>
         </div>
 
         <h1 className="lobby-title">{meta.title}</h1>
         <p className="lobby-subtitle">{meta.sub}</p>
 
         {/* Section 1: 4 Classic Compact Rooms (Upgraded) */}
-        <div className="lobby-section-label">KOMPAKT-RÄUME · 15–30 MIN. (VERBESSERT)</div>
-        <div className="scenario-picker four-col-grid" role="radiogroup" aria-label="Kompakt-Räume wählen">
+        <div className="lobby-section-label">
+          {t('KOMPAKT-RÄUME · 15–30 MIN. (VERBESSERT)', 'COMPACT ROOMS · 15–30 MIN. (UPGRADED)')}
+        </div>
+        <div
+          className="scenario-picker four-col-grid"
+          role="radiogroup"
+          aria-label={t('Kompakt-Räume wählen', 'Choose compact room')}
+        >
           <button
             type="button"
             className={`scenario-card ${scenario === 'sektor07' ? 'is-selected' : ''}`}
             onClick={() => setScenario('sektor07')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 1 · BUNKER</span>
-              <span className="scenario-diff">Einstieg</span>
+              <span className="scenario-tag">{t('RAUM 1 · BUNKER', 'ROOM 1 · BUNKER')}</span>
+              <span className="scenario-diff">{t('Einstieg', 'Intro')}</span>
             </div>
-            <strong>SEKTOR 07</strong>
-            <span className="scenario-desc">Schalter, Lampen, Kurzwellen-Funk &amp; 10-Tasten-Schloss.</span>
+            <strong>{t('SEKTOR 07', 'SECTOR 07')}</strong>
+            <span className="scenario-desc">
+              {t(
+                'Schalter, Lampen, Kurzwellen-Funk & 10-Tasten-Schloss.',
+                'Switches, indicator lamps, shortwave radio & 10-key lock.'
+              )}
+            </span>
           </button>
 
           <button
@@ -99,11 +177,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('chronos')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 2 · WERKSTATT</span>
-              <span className="scenario-diff">Mittel</span>
+              <span className="scenario-tag">{t('RAUM 2 · WERKSTATT', 'ROOM 2 · WORKSHOP')}</span>
+              <span className="scenario-diff">{t('Mittel', 'Medium')}</span>
             </div>
             <strong>ATELIER CHRONOS</strong>
-            <span className="scenario-desc">Spielkarten, Astro-Uhr, 4×4-Labyrinth &amp; römische Chiffre.</span>
+            <span className="scenario-desc">
+              {t(
+                'Spielkarten, Astro-Uhr, 4×4-Labyrinth & römische Chiffre.',
+                'Playing cards, astro clock, 4×4 maze & Roman cipher.'
+              )}
+            </span>
           </button>
 
           <button
@@ -112,11 +195,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('lab13')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 3 · FORENSIK</span>
-              <span className="scenario-diff">Mittel+</span>
+              <span className="scenario-tag">{t('RAUM 3 · FORENSIK', 'ROOM 3 · FORENSICS')}</span>
+              <span className="scenario-diff">{t('Mittel+', 'Medium+')}</span>
             </div>
-            <strong>LABOR 13</strong>
-            <span className="scenario-desc">Material-Schleuse, 3D-Umdrehen &amp; knifflige UV-Deduktion.</span>
+            <strong>{t('LABOR 13', 'LAB 13')}</strong>
+            <span className="scenario-desc">
+              {t(
+                'Material-Schleuse, 3D-Umdrehen & knifflige UV-Deduktion.',
+                'Item airlock, 3D card flip & movable UV-lamp deductions.'
+              )}
+            </span>
           </button>
 
           <button
@@ -125,28 +213,47 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('nocturne')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 4 · EXPERTE ★</span>
+              <span className="scenario-tag">{t('RAUM 4 · EXPERTE ★', 'ROOM 4 · EXPERT ★')}</span>
               <span className="scenario-diff">~20–30 Min.</span>
             </div>
             <strong>VILLA NOCTURNE</strong>
-            <span className="scenario-desc">Nicht-linear: 4 Siegel, Logikgitter, XNOR-Overlay &amp; Caesar.</span>
+            <span className="scenario-desc">
+              {t(
+                'Nicht-linear: 4 Siegel, Logikgitter, XNOR-Overlay & Caesar.',
+                'Non-linear: 4 seals, logic grid, XNOR overlay & Caesar wheel.'
+              )}
+            </span>
           </button>
         </div>
 
         {/* Section 2: 4 Large 3-Wall / 8-System Expert Chapters */}
-        <div className="lobby-section-label">GROSSE 3-WÄNDE-KAPITEL · 8 SYSTEME · 35–50 MIN. ★★</div>
-        <div className="scenario-picker four-col-grid" role="radiogroup" aria-label="Große 3-Wände-Kapitel wählen">
+        <div className="lobby-section-label">
+          {t(
+            'GROSSE 3-WÄNDE-KAPITEL · 8 SYSTEME · 35–50 MIN. ★★',
+            'LARGE 3-WALL CHAPTERS · 8 SYSTEMS · 35–50 MIN. ★★'
+          )}
+        </div>
+        <div
+          className="scenario-picker four-col-grid"
+          role="radiogroup"
+          aria-label={t('Große 3-Wände-Kapitel wählen', 'Choose large 3-wall chapter')}
+        >
           <button
             type="button"
             className={`scenario-card is-large-chapter ${scenario === 'abyss' ? 'is-selected' : ''}`}
             onClick={() => setScenario('abyss')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 5 · U-BOOT</span>
-              <span className="scenario-diff">8 Systeme</span>
+              <span className="scenario-tag">{t('RAUM 5 · U-BOOT', 'ROOM 5 · SUB')}</span>
+              <span className="scenario-diff">{t('8 Systeme', '8 Systems')}</span>
             </div>
             <strong>ABYSS-9</strong>
-            <span className="scenario-desc">Ventile, Logik-Gatter, Morse-Hydrophon, Cardan, Pigpen &amp; Sonar.</span>
+            <span className="scenario-desc">
+              {t(
+                'Ventile, Logik-Gatter, Morse-Hydrophon, Cardan, Pigpen & Sonar.',
+                'Valves, logic gates, Morse hydrophone, Cardan, Pigpen & sonar.'
+              )}
+            </span>
           </button>
 
           <button
@@ -155,11 +262,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('express')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 6 · NEU · ZUG</span>
-              <span className="scenario-diff">8 Systeme</span>
+              <span className="scenario-tag">{t('RAUM 6 · NEU · ZUG', 'ROOM 6 · NEW · TRAIN')}</span>
+              <span className="scenario-diff">{t('8 Systeme', '8 Systems')}</span>
             </div>
             <strong>EXPRESS 1928</strong>
-            <span className="scenario-desc">Fahrplan, 5-Passagier-Logik, Lochkarte, Polybius, 5×5-Gleis &amp; Kessel.</span>
+            <span className="scenario-desc">
+              {t(
+                'Fahrplan, 5-Passagier-Logik, Lochkarte, Polybius, 5×5-Gleis & Kessel.',
+                'Timetable, 5-passenger logic, punch card, Polybius, 5×5 track & boiler.'
+              )}
+            </span>
           </button>
 
           <button
@@ -168,11 +280,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('sternwarte')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 7 · NEU · STERNE</span>
-              <span className="scenario-diff">8 Systeme</span>
+              <span className="scenario-tag">{t('RAUM 7 · NEU · STERNE', 'ROOM 7 · NEW · STARS')}</span>
+              <span className="scenario-diff">{t('8 Systeme', '8 Systems')}</span>
             </div>
-            <strong>STERNWARTE X</strong>
-            <span className="scenario-desc">Prismen-Gleichung, Licht-Gatter, Blink-Puls, Cardan, Atbash &amp; Waage.</span>
+            <strong>{t('STERNWARTE X', 'OBSERVATORY X')}</strong>
+            <span className="scenario-desc">
+              {t(
+                'Prismen-Gleichung, Licht-Gatter, Blink-Puls, Cardan, Atbash & Waage.',
+                'Orbit math, lens gates, pendulum pulse, Cardan, Atbash & weights.'
+              )}
+            </span>
           </button>
 
           <button
@@ -181,11 +298,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             onClick={() => setScenario('orbital')}
           >
             <div className="scenario-top">
-              <span className="scenario-tag">RAUM 8 · NEU · ALL</span>
-              <span className="scenario-diff">8 Systeme</span>
+              <span className="scenario-tag">{t('RAUM 8 · NEU · ALL', 'ROOM 8 · NEW · SPACE')}</span>
+              <span className="scenario-diff">{t('8 Systeme', '8 Systems')}</span>
             </div>
             <strong>ORBITAL-4</strong>
-            <span className="scenario-desc">Antennen-Mathe, 6-Bit-Binär, Funk-Puls, Cardan, Caesar-3 &amp; 5×5-Kurs.</span>
+            <span className="scenario-desc">
+              {t(
+                'Antennen-Mathe, 6-Bit-Binär, Funk-Puls, Cardan, Caesar-3 & 5×5-Kurs.',
+                'Solar math, 6-bit binary, radio pulse, Cardan, Caesar-3 & 5×5 orbit.'
+              )}
+            </span>
           </button>
         </div>
 
@@ -194,13 +316,19 @@ export const Lobby: React.FC<LobbyProps> = ({
             <div className="mode-icon">
               <Radio size={26} />
             </div>
-            <h3>Neuen Raum erstellen</h3>
+            <h3>{t('Neuen Raum erstellen', 'Create New Room')}</h3>
             <p>
-              Du übernimmst <strong>{meta.p1} (Spieler 1)</strong> und bekommst einen Raum-Code + Einladungslink für
-              deinen Partner.
+              {t('Du übernimmst ', 'You play as ')}
+              <strong>
+                {meta.p1} ({t('Spieler 1', 'Player 1')})
+              </strong>
+              {t(
+                ' und bekommst einen Raum-Code + Einladungslink für deinen Partner.',
+                ' and get a room code + invite link for your partner.'
+              )}
             </p>
             <button type="button" className="industrial-btn green-btn full-w" onClick={handleCreateRoom}>
-              RAUM ERSTELLEN (SPIELER 1)
+              {t('RAUM ERSTELLEN (SPIELER 1)', 'CREATE ROOM (PLAYER 1)')}
             </button>
           </div>
 
@@ -208,10 +336,16 @@ export const Lobby: React.FC<LobbyProps> = ({
             <div className="mode-icon">
               <Users size={26} />
             </div>
-            <h3>Per Code beitreten</h3>
+            <h3>{t('Per Code beitreten', 'Join via Code')}</h3>
             <p>
-              Du übernimmst <strong>{meta.p2} (Spieler 2)</strong>. Der Raum des Hosts wird beim Verbinden automatisch
-              geladen!
+              {t('Du übernimmst ', 'You play as ')}
+              <strong>
+                {meta.p2} ({t('Spieler 2', 'Player 2')})
+              </strong>
+              {t(
+                '. Der Raum des Hosts wird beim Verbinden automatisch geladen!',
+                ". The host's room loads automatically once connected!"
+              )}
             </p>
             <form onSubmit={handleJoinRoom} className="join-form">
               <input
@@ -222,11 +356,11 @@ export const Lobby: React.FC<LobbyProps> = ({
                   setJoinCode(e.target.value.toUpperCase());
                   setError('');
                 }}
-                placeholder="CODE (z.B. S7K4)"
+                placeholder={t('CODE (z.B. S7K4)', 'CODE (e.g. S7K4)')}
                 className="code-input-field"
               />
               <button type="submit" className="industrial-btn amber-btn">
-                BEITRETEN
+                {t('BEITRETEN', 'JOIN')}
               </button>
             </form>
             {error && <div className="lobby-error">{error}</div>}
@@ -236,17 +370,22 @@ export const Lobby: React.FC<LobbyProps> = ({
             <div className="mode-icon">
               <MonitorSmartphone size={26} />
             </div>
-            <h3>Lokal testen (Wechsel-Modus)</h3>
+            <h3>{t('Lokal testen (Wechsel-Modus)', 'Local Test (Switch View)')}</h3>
             <p>
-              Alleine ausprobieren oder gemeinsam an einem Bildschirm: Schalte oben jederzeit per Klick zwischen{' '}
-              <strong>Spieler 1</strong> und <strong>Spieler 2</strong> um.
+              {t(
+                'Alleine ausprobieren oder gemeinsam an einem Bildschirm: Schalte oben jederzeit per Klick zwischen ',
+                'Try solo or share one screen: switch anytime in the top bar between '
+              )}
+              <strong>{t('Spieler 1', 'Player 1')}</strong> {t('und', 'and')}{' '}
+              <strong>{t('Spieler 2', 'Player 2')}</strong>
+              {t(' um.', '.')}
             </p>
             <button
               type="button"
               className="industrial-btn slate-btn full-w"
               onClick={() => onStart(scenario, 'solo', 'p1', 'SOLO')}
             >
-              SOLO-TESTMODUS STARTEN
+              {t('SOLO-TESTMODUS STARTEN', 'START SOLO TEST MODE')}
             </button>
           </div>
         </div>

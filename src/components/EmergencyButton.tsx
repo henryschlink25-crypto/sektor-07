@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SYNC_WINDOW_ONLINE_MS, SYNC_WINDOW_SOLO_MS } from '../game/constants';
 import { GameState, PlayerRole } from '../game/types';
+import { useLang } from '../i18n/lang';
 
 interface EmergencyButtonProps {
   state: GameState;
@@ -15,6 +16,7 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
   isSolo,
   onPress,
 }) => {
+  const { t } = useLang();
   const [now, setNow] = useState(() => Date.now());
   const windowMs = isSolo ? SYNC_WINDOW_SOLO_MS : SYNC_WINDOW_ONLINE_MS;
 
@@ -35,23 +37,23 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
   useEffect(() => {
     const p1Ts = state.finalButtonPressedAt.p1;
     const p2Ts = state.finalButtonPressedAt.p2;
-    const t = Date.now();
+    const nowTs = Date.now();
     let changed = false;
     const nextLocal = { ...localArmed };
 
     if (p1Ts !== seenRemoteRef.current.p1) {
       seenRemoteRef.current.p1 = p1Ts;
-      nextLocal.p1 = p1Ts ? t : null;
+      nextLocal.p1 = p1Ts ? nowTs : null;
       changed = true;
     }
     if (p2Ts !== seenRemoteRef.current.p2) {
       seenRemoteRef.current.p2 = p2Ts;
-      nextLocal.p2 = p2Ts ? t : null;
+      nextLocal.p2 = p2Ts ? nowTs : null;
       changed = true;
     }
     if (changed) {
       setLocalArmed(nextLocal);
-      setNow(t);
+      setNow(nowTs);
     }
   }, [state.finalButtonPressedAt.p1, state.finalButtonPressedAt.p2]);
 
@@ -80,7 +82,7 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
       <div className="panel-screw br" />
 
       <div className="emergency-header">
-        <span>NOT-ENTRIEGELUNG</span>
+        <span>{t('NOT-ENTRIEGELUNG', 'EMERGENCY RELEASE')}</span>
         <span className={`mini-led ${unlocked ? 'led-green pulse' : 'led-red'}`} />
       </div>
 
@@ -89,8 +91,8 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
           <div className="hazard-cover">
             <div className="hazard-stripes" />
             <div className="hazard-text">
-              GESPERRT
-              <small>CODEWORT ERFORDERLICH</small>
+              {t('GESPERRT', 'LOCKED')}
+              <small>{t('CODEWORT ERFORDERLICH', 'CODEWORD REQUIRED')}</small>
             </div>
           </div>
         ) : (
@@ -100,23 +102,29 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
               className={`big-red-btn ${myArmed ? 'is-armed' : ''}`}
               onClick={onPress}
             >
-              <span>SCHOTT</span>
-              <span>ÖFFNEN</span>
+              <span>{t('SCHOTT', 'OPEN')}</span>
+              <span>{t('ÖFFNEN', 'HATCH')}</span>
             </button>
             <div className="sync-status-text">
               {partnerArmed ? (
                 <span className="sync-urgent">
-                  PARTNER BEREIT! ({(partnerRemaining / 1000).toFixed(1)}s)
+                  {t('PARTNER BEREIT!', 'PARTNER READY!')} ({(partnerRemaining / 1000).toFixed(1)}s)
                 </span>
               ) : myArmed ? (
                 <span className="sync-waiting">
-                  AKTIV ({(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!
+                  {t('AKTIV', 'ARMED')} ({(myRemaining / 1000).toFixed(1)}s) – {t('PARTNER JETZT!', 'PARTNER NOW!')}
                 </span>
               ) : (
                 <span>
                   {isSolo
-                    ? 'Drücken & innerhalb 8s auf anderer Konsole drücken'
-                    : 'Gleichzeitig mit Partner drücken (2,5s Fenster)'}
+                    ? t(
+                        'Drücken & innerhalb 8s auf anderer Konsole drücken',
+                        'Press & hit the other console within 8s'
+                      )
+                    : t(
+                        'Gleichzeitig mit Partner drücken (2,5s Fenster)',
+                        'Press simultaneously with partner (2.5s window)'
+                      )}
                 </span>
               )}
             </div>

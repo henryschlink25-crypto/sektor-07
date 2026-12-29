@@ -12,6 +12,15 @@ import { GameAction, GameState } from '../game/types';
 import { DraggableProp } from './DraggableProp';
 import { EmergencyButton } from './EmergencyButton';
 import { BunkerSymbol } from './Symbols';
+import { useLang } from '../i18n/lang';
+
+const LAMP_COLOR_EN: Record<string, string> = {
+  ROT: 'RED',
+  BLAU: 'BLUE',
+  GRÜN: 'GREEN',
+  GELB: 'YELLOW',
+  WEISS: 'WHITE',
+};
 
 interface Player2ConsoleProps {
   state: GameState;
@@ -30,6 +39,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
   modalOpen,
   dispatch,
 }) => {
+  const { lang, t } = useLang();
   const [isCodeError, setIsCodeError] = useState(false);
   const [zMap, setZMap] = useState<Record<string, number>>({
     tornRight: 22,
@@ -94,7 +104,9 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
   return (
     <div className={`console-stage p2-stage ${state.powerRestored ? 'power-on' : 'power-off'}`}>
       <div className="console-bg-rivets" />
-      <div className="desk-plate-badge">LEITSTAND B · FUNK &amp; DIAGNOSE</div>
+      <div className="desk-plate-badge">
+        {t('LEITSTAND B · FUNK & DIAGNOSE', 'CONSOLE B · RADIO & DIAGNOSTICS')}
+      </div>
 
       {/* =========================================================
           PANEL 1 (TOP LEFT): 5 FARBIGE GLÜHLAMPEN (LIVE VON S1!)
@@ -106,7 +118,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>KONTROLLLAMPEN A–E (LIVE-RELAIS)</span>
+          <span>{t('KONTROLLLAMPEN A–E (LIVE-RELAIS)', 'INDICATOR LAMPS A–E (LIVE RELAYS)')}</span>
           <span className={`mini-led ${state.powerRestored ? 'led-green' : 'led-amber pulse'}`} />
         </div>
 
@@ -132,7 +144,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 </div>
                 <div className="lamp-plate">
                   <strong>{lamp.id}</strong>
-                  <span>{lamp.colorName}</span>
+                  <span>{lang === 'en' ? (LAMP_COLOR_EN[lamp.colorName] ?? lamp.colorName) : lamp.colorName}</span>
                 </div>
               </div>
             );
@@ -141,8 +153,8 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
 
         <div className="lamp-footer-note">
           {state.powerRestored
-            ? 'HILFSSTROM EINGESPEIST ✓ · RELAIS VERBUNDEN'
-            : 'Reagiert live auf Kippschalter an Leitstand A'}
+            ? t('HILFSSTROM EINGESPEIST ✓ · RELAIS VERBUNDEN', 'AUX POWER ENGAGED ✓ · RELAYS LINKED')
+            : t('Reagiert live auf Kippschalter an Leitstand A', 'Responds live to toggle switches on Console A')}
         </div>
       </section>
 
@@ -156,18 +168,18 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>DIAGNOSE-RASTER &amp; CHIFFRE</span>
+          <span>{t('DIAGNOSE-RASTER & CHIFFRE', 'DIAGNOSTIC GRID & CIPHER')}</span>
           <span className={`mini-led ${gridActive ? 'led-green' : 'led-red'}`} />
         </div>
 
         <div className="grid-cipher-split">
           {/* 3x3 Security Grid */}
           <div className={`security-grid-box ${gridActive ? 'is-active' : ''}`}>
-            <div className="sub-label">3x3-LEITUNGSRASTER</div>
+            <div className="sub-label">{t('3x3-LEITUNGSRASTER', '3×3 LINE GRID')}</div>
             {!gridActive ? (
               <div className="grid-offline">
-                INAKTIV
-                <small>3 Hauptkabel an Leitstand A stecken</small>
+                {t('INAKTIV', 'OFFLINE')}
+                <small>{t('3 Hauptkabel an Leitstand A stecken', 'Connect 3 main cables on Console A')}</small>
               </div>
             ) : (
               <div className="grid-3x3">
@@ -186,7 +198,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
 
           {/* Brass Cipher Plaque */}
           <div className="cipher-plaque-box">
-            <div className="sub-label">CHIFFRE-TABELLE</div>
+            <div className="sub-label">{t('CHIFFRE-TABELLE', 'CIPHER TABLE')}</div>
             <div className="brass-plaque">
               {CIPHER_PLAQUE.map((entry) => (
                 <div key={entry.num} className="cipher-row">
@@ -210,13 +222,13 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>WARTUNGSSCHACHT B-4</span>
+          <span>{t('WARTUNGSSCHACHT B-4', 'MAINTENANCE BAY B-4')}</span>
         </div>
 
         <div className="engraved-rules-cavity">
-          <div className="engraved-title">CODEWORT-REIHENFOLGE (TEIL 2):</div>
-          <p>• „Das Zahnrad sitzt genau in der Mitte.“</p>
-          <p>• „Das Auge folgt direkt auf das Zahnrad.“</p>
+          <div className="engraved-title">{t('CODEWORT-REIHENFOLGE (TEIL 2):', 'CODEWORD ORDER (PART 2):')}</div>
+          <p>{t('• „Das Zahnrad sitzt genau in der Mitte.“', '• "The Gear sits right in the middle."')}</p>
+          <p>{t('• „Das Auge folgt direkt auf das Zahnrad.“', '• "The Eye follows directly after the Gear."')}</p>
         </div>
       </section>
 
@@ -230,7 +242,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>KURZWELLEN-EMPFÄNGER · KW-07</span>
+          <span>{t('KURZWELLEN-EMPFÄNGER · KW-07', 'SHORTWAVE RECEIVER · SW-07')}</span>
           <div className="channel-leds">
             {RADIO_CHANNELS.map((ch, idx) => (
               <span
@@ -285,7 +297,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
 
               {/* Brand Stamp */}
               <text x="105" y="92" textAnchor="middle" className="zenith-brand">
-                SEKTOR-KW
+                {t('SEKTOR-KW', 'SEKTOR-SW')}
               </text>
               <text x="105" y="138" textAnchor="middle" className="zenith-freq-readout">
                 {state.powerRestored ? `${state.radioFreq.toFixed(1)} MHz` : '---.- MHz'}
@@ -313,7 +325,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 dispatch({ type: 'SET_RADIO_FREQ', freq: parseFloat(e.target.value), by: 'p2' })
               }
               className="radio-slider"
-              aria-label="Kurzwellen-Frequenz einstellen"
+              aria-label={t('Kurzwellen-Frequenz einstellen', 'Tune shortwave frequency')}
             />
             <div className="radio-btn-row">
               <button type="button" className="tune-btn" disabled={!state.powerRestored} onClick={() => adjustFreq(-5)}>
@@ -323,7 +335,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 -0.5
               </button>
               <span className="freq-badge">
-                {state.powerRestored ? `${state.radioFreq.toFixed(1)}` : 'AUS'}
+                {state.powerRestored ? `${state.radioFreq.toFixed(1)}` : t('AUS', 'OFF')}
               </span>
               <button type="button" className="tune-btn" disabled={!state.powerRestored} onClick={() => adjustFreq(0.5)}>
                 +0.5
@@ -346,14 +358,14 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>OSZILLOSKOP · SIGNAL-DEKODER</span>
+          <span>{t('OSZILLOSKOP · SIGNAL-DEKODER', 'OSCILLOSCOPE · SIGNAL DECODER')}</span>
           <span className={`mini-led ${state.powerRestored ? 'led-green' : 'led-red'}`} />
         </div>
 
         <div className={`crt-screen ${state.powerRestored ? 'is-on' : 'is-off'}`}>
           <div className="crt-scanlines" />
           {!state.powerRestored ? (
-            <div className="crt-offline-msg">KEINE SPANNUNG</div>
+            <div className="crt-offline-msg">{t('KEINE SPANNUNG', 'NO POWER')}</div>
           ) : !state.lockedChannels.some(Boolean) ? (
             <div className="crt-noise-wrap">
               <svg viewBox="0 0 280 90" className="crt-wave-svg">
@@ -366,8 +378,8 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 />
               </svg>
               <div className="crt-wait-txt">
-                SUCHE TRÄGERSIGNAL…
-                <small>Frequenz drehen · Leitstand A sperrt bei 100 %</small>
+                {t('SUCHE TRÄGERSIGNAL…', 'SCANNING FOR CARRIER…')}
+                <small>{t('Frequenz drehen · Leitstand A sperrt bei 100 %', 'Tune frequency · Console A locks at 100%')}</small>
               </div>
             </div>
           ) : (
@@ -386,7 +398,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                         <span className="crt-morse">{ch.morse}</span>
                       </div>
                     ) : (
-                      <span className="crt-unscanned">NICHT GESPERRT</span>
+                      <span className="crt-unscanned">{t('NICHT GESPERRT', 'NOT LOCKED')}</span>
                     )}
                   </div>
                 );
@@ -406,14 +418,16 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         <div className="panel-screw br" />
 
         <div className="panel-title-bar">
-          <span>PANZERSCHOTT · CODE-EINGABE</span>
+          <span>{t('PANZERSCHOTT · CODE-EINGABE', 'BLAST DOOR · CODE ENTRY')}</span>
           <span className={`mini-led ${state.codeSolved ? 'led-green' : state.patchSolved ? 'led-amber pulse' : 'led-red'}`} />
         </div>
 
         {!state.patchSolved ? (
           <div className="shutter-closed">
             <div className="shutter-slats" />
-            <div className="shutter-label">PANZERBLENDE GESPERRT · PATCHFELD (A) VERKABELN</div>
+            <div className="shutter-label">
+              {t('PANZERBLENDE GESPERRT · PATCHFELD (A) VERKABELN', 'SHUTTER LOCKED · WIRE PATCHBAY (A)')}
+            </div>
           </div>
         ) : (
           <div className={`copper-lock-frame ${isCodeError ? 'shake-error' : ''}`}>
@@ -429,8 +443,8 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 className="code-clear-btn code-bs-btn"
                 disabled={state.codeSolved || state.codeInput.length === 0}
                 onClick={() => dispatch({ type: 'BACKSPACE_CODE', by: 'p2' })}
-                title="Letztes Zeichen löschen (Backspace)"
-                aria-label="Letztes Zeichen löschen"
+                title={t('Letztes Zeichen löschen (Backspace)', 'Delete last character (Backspace)')}
+                aria-label={t('Letztes Zeichen löschen', 'Delete last character')}
               >
                 <Delete size={15} />
               </button>
@@ -439,7 +453,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 className="code-clear-btn"
                 disabled={state.codeSolved || state.codeInput.length === 0}
                 onClick={() => dispatch({ type: 'CLEAR_CODE', by: 'p2' })}
-                title="Eingabe komplett löschen (Esc)"
+                title={t('Eingabe komplett löschen (Esc)', 'Clear all input (Esc)')}
               >
                 CLR
               </button>
@@ -483,20 +497,26 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                   className={`copper-lever-btn ${state.codeSolved ? 'is-pulled' : ''}`}
                   disabled={state.codeSolved || state.codeInput.length < 5}
                   onClick={() => dispatch({ type: 'SUBMIT_CODE', by: 'p2' })}
-                  title="Code bestätigen"
+                  title={t('Code bestätigen', 'Submit code')}
                 >
                   <span className="lever-knob" />
                 </button>
-                <small>{state.codeSolved ? 'OK ✓' : 'PRÜFEN'}</small>
+                <small>{state.codeSolved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}</small>
               </div>
             </div>
 
             <div className={`code-status-line ${isCodeError ? 'is-error' : ''}`}>
               {state.codeSolved
-                ? 'CODE AKZEPTIERT ✓ · NOT-ENTRIEGELUNG FREIGESCHALTET!'
+                ? t(
+                    'CODE AKZEPTIERT ✓ · NOT-ENTRIEGELUNG FREIGESCHALTET!',
+                    'CODE ACCEPTED ✓ · EMERGENCY RELEASE UNLOCKED!'
+                  )
                 : isCodeError
-                  ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
-                  : '5-stelliges Codewort eingeben · Hebel oder Enter zum Prüfen'}
+                  ? t('FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT', 'WRONG CODEWORD – INPUT RESET')
+                  : t(
+                      '5-stelliges Codewort eingeben · Hebel oder Enter zum Prüfen',
+                      'Enter 5-letter codeword · pull lever or press Enter to check'
+                    )}
             </div>
           </div>
         )}
@@ -529,11 +549,11 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         onFocus={() => bringToFront('tornRight')}
       >
         <div className="paper-torn torn-left" style={{ width: 328 }}>
-          <div className="paper-stamp">DIENSTANWEISUNG (2/2)</div>
+          <div className="paper-stamp">{t('DIENSTANWEISUNG (2/2)', 'OPERATING MANUAL (2/2)')}</div>
           <ol className="torn-list">
-            <li>… warmen Farben EIN, kalte AUS.</li>
-            <li>… Blitz-Symbols wird umgekehrt.</li>
-            <li>… wenn Schalter I auf EIN steht.</li>
+            <li>{t('… warmen Farben EIN, kalte AUS.', '… warm colors ON, cool colors OFF.')}</li>
+            <li>{t('… Blitz-Symbols wird umgekehrt.', '… Bolt symbol is inverted.')}</li>
+            <li>{t('… wenn Schalter I auf EIN steht.', '… if Switch I is ON.')}</li>
           </ol>
         </div>
       </DraggableProp>
@@ -547,15 +567,15 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
         zIndex={zMap.metalPlate}
         resetSignal={resetSignal}
         onFocus={() => bringToFront('metalPlate')}
-        title="Wartungsklappe B-4"
+        title={t('Wartungsklappe B-4', 'Maintenance Hatch B-4')}
       >
         <div className="inspection-plate-cover" style={{ width: 388, height: 138 }}>
           <div className="loose-screw ls-tl" />
           <div className="loose-screw ls-br" />
           <div className="plate-grip-lines" />
           <div className="plate-cover-text">
-            <strong>WARTUNGSKLAPPE B-4</strong>
-            <span>SCHRAUBEN LOCKERN SICH · VORSICHT</span>
+            <strong>{t('WARTUNGSKLAPPE B-4', 'MAINTENANCE HATCH B-4')}</strong>
+            <span>{t('SCHRAUBEN LOCKERN SICH · VORSICHT', 'LOOSE SCREWS · HANDLE WITH CARE')}</span>
           </div>
           <div className="plate-grip-lines" />
         </div>

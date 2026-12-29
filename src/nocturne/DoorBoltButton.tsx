@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Unlock } from 'lucide-react';
+import { useLang } from '../i18n/lang';
 import { NOCTURNE_SYNC_ONLINE_MS, NOCTURNE_SYNC_SOLO_MS } from './constants';
 import { allSealsOpen } from './engine';
 import { NocturneState, PlayerRole } from './types';
@@ -17,6 +18,7 @@ export const DoorBoltButton: React.FC<DoorBoltButtonProps> = ({
   isSolo,
   onPress,
 }) => {
+  const { t } = useLang();
   const [now, setNow] = useState(() => Date.now());
   const windowMs = isSolo ? NOCTURNE_SYNC_SOLO_MS : NOCTURNE_SYNC_ONLINE_MS;
 
@@ -37,22 +39,22 @@ export const DoorBoltButton: React.FC<DoorBoltButtonProps> = ({
   useEffect(() => {
     const p1Ts = state.finalDoorPressedAt.p1;
     const p2Ts = state.finalDoorPressedAt.p2;
-    const t = Date.now();
+    const ts = Date.now();
     let changed = false;
     const nextLocal = { ...localArmed };
     if (p1Ts !== seenRemoteRef.current.p1) {
       seenRemoteRef.current.p1 = p1Ts;
-      nextLocal.p1 = p1Ts ? t : null;
+      nextLocal.p1 = p1Ts ? ts : null;
       changed = true;
     }
     if (p2Ts !== seenRemoteRef.current.p2) {
       seenRemoteRef.current.p2 = p2Ts;
-      nextLocal.p2 = p2Ts ? t : null;
+      nextLocal.p2 = p2Ts ? ts : null;
       changed = true;
     }
     if (changed) {
       setLocalArmed(nextLocal);
-      setNow(t);
+      setNow(ts);
     }
   }, [state.finalDoorPressedAt.p1, state.finalDoorPressedAt.p2]);
 
@@ -78,10 +80,12 @@ export const DoorBoltButton: React.FC<DoorBoltButtonProps> = ({
     { icon: '✒', ok: state.seal4Solved },
   ];
 
+  const brokenCount = seals.filter((s) => s.ok).length;
+
   return (
     <div className={`nocturne-panel nocturne-door-box ${unlocked ? 'is-unlocked' : ''}`}>
       <div className="nocturne-title-bar">
-        <span>HAUPTTÜR · 4 SIEGEL</span>
+        <span>{t('HAUPTTÜR · 4 SIEGEL', 'MAIN DOOR · 4 SEALS')}</span>
         <div className="seal-status-row">
           {seals.map((s) => (
             <span key={s.icon} className={`seal-pip ${s.ok ? 'is-open' : ''}`}>
@@ -95,8 +99,10 @@ export const DoorBoltButton: React.FC<DoorBoltButtonProps> = ({
         {!unlocked ? (
           <div className="nocturne-door-locked">
             <Lock size={28} color="#9c7a4c" />
-            <span>{seals.filter((s) => s.ok).length} / 4 SIEGEL GEBROCHEN</span>
-            <small>Beliebige Reihenfolge</small>
+            <span>
+              {t(`${brokenCount} / 4 SIEGEL GEBROCHEN`, `${brokenCount} / 4 SEALS BROKEN`)}
+            </span>
+            <small>{t('Beliebige Reihenfolge', 'Any order')}</small>
           </div>
         ) : (
           <div className="emergency-active-wrap">
@@ -106,23 +112,35 @@ export const DoorBoltButton: React.FC<DoorBoltButtonProps> = ({
               onClick={onPress}
             >
               <Unlock size={24} />
-              <span>TÜR</span>
-              <span>ÖFFNEN</span>
+              <span>{t('TÜR', 'OPEN')}</span>
+              <span>{t('ÖFFNEN', 'DOOR')}</span>
             </button>
             <div className="sync-status-text">
               {partnerArmed ? (
                 <span className="sync-urgent">
-                  PARTNER BEREIT! ({(partnerRemaining / 1000).toFixed(1)}s)
+                  {t(
+                    `PARTNER BEREIT! (${(partnerRemaining / 1000).toFixed(1)}s)`,
+                    `PARTNER READY! (${(partnerRemaining / 1000).toFixed(1)}s)`
+                  )}
                 </span>
               ) : myArmed ? (
                 <span className="sync-waiting">
-                  ENTRIEGELT ({(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!
+                  {t(
+                    `ENTRIEGELT (${(myRemaining / 1000).toFixed(1)}s) – PARTNER JETZT!`,
+                    `UNLOCKED (${(myRemaining / 1000).toFixed(1)}s) – PARTNER NOW!`
+                  )}
                 </span>
               ) : (
                 <span>
                   {isSolo
-                    ? `Drücken & innerhalb 8s auf Tisch ${role === 'p1' ? 'Ost' : 'West'} drücken`
-                    : 'Gleichzeitig mit Partner öffnen (2,5s)'}
+                    ? t(
+                        `Drücken & innerhalb 8s auf Tisch ${role === 'p1' ? 'Ost' : 'West'} drücken`,
+                        `Press & press on Desk ${role === 'p1' ? 'East' : 'West'} within 8s`
+                      )
+                    : t(
+                        'Gleichzeitig mit Partner öffnen (2,5s)',
+                        'Open together with partner (2.5s)'
+                      )}
                 </span>
               )}
             </div>

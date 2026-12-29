@@ -20,6 +20,8 @@ import { IntroBriefing } from './components/IntroBriefing';
 import { Lobby, ScenarioId } from './components/Lobby';
 import { Scratchpad } from './components/Scratchpad';
 import { VictoryOverlay } from './components/VictoryOverlay';
+import { HINTS_EN, TOPIC_LABELS_EN } from './i18n/hintsEn';
+import { useLang } from './i18n/lang';
 import { bunkerAudio } from './game/audio';
 import { HINTS } from './game/constants';
 import { applyAction, createInitialState } from './game/engine';
@@ -198,6 +200,7 @@ function parseScenarioParam(raw: string | null): ScenarioId {
 }
 
 export function App() {
+  const { lang, toggleLang, t } = useLang();
   const initialSession = (() => {
     const params = new URLSearchParams(window.location.search);
     const paramScenario = parseScenarioParam(params.get('scenario'));
@@ -286,28 +289,31 @@ export function App() {
 
   useEffect(() => {
     document.title = !inGame
-      ? '2-Spieler Online Escape Rooms | 8 Räume'
+      ? t(
+          '2-Spieler Online Escape Rooms | 8 Kostenlose Koop-Räume',
+          '2-Player Online Escape Rooms | 8 Free Co-Op Puzzle Chapters'
+        )
       : isChapterScenario(scenario)
-        ? `${CHAPTER_CONFIGS[scenario].title} – ${CHAPTER_CONFIGS[scenario].subtitle} | 2-Spieler Escape Room`
+        ? `${lang === 'en' && scenario === 'sternwarte' ? 'OBSERVATORY X' : CHAPTER_CONFIGS[scenario].title} | ${t('2-Spieler Escape Room', '2-Player Escape Room')}`
         : scenario === 'abyss'
-          ? 'ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room'
+          ? t('ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room', 'ABYSS-9 – Deep-Sea Submarine | 2-Player Escape Room')
           : scenario === 'nocturne'
-            ? 'VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room'
+            ? t('VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room', 'VILLA NOCTURNE – Expert Study | 2-Player Escape Room')
             : scenario === 'lab13'
-              ? 'LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room'
+              ? t('LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room', 'LAB 13 – Quarantine Airlock | 2-Player Escape Room')
               : scenario === 'chronos'
-                ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
-                : 'SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room';
+                ? t('ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room', 'ATELIER CHRONOS – The Clockwork Vault | 2-Player Escape Room')
+                : t('SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room', 'SECTOR 07 – Severed Lines | 2-Player Escape Room');
 
     if (!inGame) return;
     const query =
       mode === 'solo'
-        ? `?scenario=${scenario}&mode=solo&role=${role}`
-        : `?scenario=${scenario}&room=${encodeURIComponent(roomCode)}&role=${role}`;
+        ? `?scenario=${scenario}&mode=solo&role=${role}&lang=${lang}`
+        : `?scenario=${scenario}&room=${encodeURIComponent(roomCode)}&role=${role}&lang=${lang}`;
     if (window.location.search !== query) {
       window.history.replaceState({}, '', `${window.location.pathname}${query}`);
     }
-  }, [inGame, scenario, mode, role, roomCode]);
+  }, [inGame, scenario, mode, role, roomCode, lang, t]);
 
   useEffect(() => {
     if (!inGame || !ambientOn) {
@@ -760,9 +766,13 @@ export function App() {
 
   const handleRemoteKnock = useCallback(
     (by: PlayerRole) => {
-      triggerKnockBanner(`✊ SPIELER ${by === 'p1' ? '1' : '2'} KLOPFT AN DIE WAND!`);
+      triggerKnockBanner(
+        lang === 'en'
+          ? `✊ PLAYER ${by === 'p1' ? '1' : '2'} KNOCKED ON THE WALL!`
+          : `✊ SPIELER ${by === 'p1' ? '1' : '2'} KLOPFT AN DIE WAND!`
+      );
     },
-    [triggerKnockBanner]
+    [triggerKnockBanner, lang]
   );
 
   useEffect(() => {
@@ -864,7 +874,7 @@ export function App() {
 
   const copyInviteLink = () => {
     const partnerRole: PlayerRole = role === 'p1' ? 'p2' : 'p1';
-    const inviteUrl = `${window.location.origin}${window.location.pathname}?scenario=${scenario}&room=${roomCode}&role=${partnerRole}`;
+    const inviteUrl = `${window.location.origin}${window.location.pathname}?scenario=${scenario}&room=${roomCode}&role=${partnerRole}&lang=${lang}`;
     navigator.clipboard?.writeText(inviteUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
@@ -879,7 +889,7 @@ export function App() {
 
   const handleKnock = () => {
     if (mode === 'online' && syncRef.current) syncRef.current.broadcastKnock();
-    triggerKnockBanner('✊ KLOPF-SIGNAL AN PARTNER GESENDET!');
+    triggerKnockBanner(t('✊ KLOPF-SIGNAL AN PARTNER GESENDET!', '✊ KNOCK SIGNAL SENT TO PARTNER!'));
   };
 
   const handleResetNotes = () => {
@@ -897,57 +907,67 @@ export function App() {
     );
   }
 
+  const chapterEnMeta: Record<ChapterScenarioId, { logo: string; p1: string; p2: string }> = {
+    express: { logo: 'EXPRESS 1928', p1: 'SLEEPER CAR (P1)', p2: 'BAGGAGE CAR (P2)' },
+    sternwarte: { logo: 'OBSERVATORY X', p1: 'DOME (P1)', p2: 'ARCHIVE (P2)' },
+    orbital: { logo: 'ORBITAL-4', p1: 'BRIDGE (P1)', p2: 'SOLAR DECK (P2)' },
+  };
+
   const roomMeta = isChapterScenario(scenario)
     ? {
-        logo: CHAPTER_CONFIGS[scenario].title,
-        p1: CHAPTER_CONFIGS[scenario].p1Name.toUpperCase(),
-        p2: CHAPTER_CONFIGS[scenario].p2Name.toUpperCase(),
-        hintTitle: `${CHAPTER_CONFIGS[scenario].title} · SYSTEM-HINWEISE (1–8)`,
-        hints: CHAPTER_CONFIGS[scenario].hints,
-        topicLabels: CHAPTER_CONFIGS[scenario].topicLabels,
+        logo: lang === 'en' ? chapterEnMeta[scenario].logo : CHAPTER_CONFIGS[scenario].title,
+        p1: lang === 'en' ? chapterEnMeta[scenario].p1 : CHAPTER_CONFIGS[scenario].p1Name.toUpperCase(),
+        p2: lang === 'en' ? chapterEnMeta[scenario].p2 : CHAPTER_CONFIGS[scenario].p2Name.toUpperCase(),
+        hintTitle:
+          lang === 'en'
+            ? `${chapterEnMeta[scenario].logo} · SYSTEM HINTS (1–8)`
+            : `${CHAPTER_CONFIGS[scenario].title} · SYSTEM-HINWEISE (1–8)`,
+        hints: lang === 'en' ? HINTS_EN[scenario] : CHAPTER_CONFIGS[scenario].hints,
+        topicLabels: lang === 'en' ? TOPIC_LABELS_EN[scenario] : CHAPTER_CONFIGS[scenario].topicLabels,
       }
     : scenario === 'abyss'
       ? {
           logo: 'ABYSS-9',
-          p1: 'BRÜCKE (S1)',
-          p2: 'MASCHINENRAUM (S2)',
-          hintTitle: 'ABYSS-9 · SYSTEM-HINWEISE (1–8)',
-          hints: ABYSS_HINTS,
-          topicLabels: ABYSS_TOPIC_LABELS,
+          p1: t('BRÜCKE (S1)', 'BRIDGE (P1)'),
+          p2: t('MASCHINENRAUM (S2)', 'ENGINE ROOM (P2)'),
+          hintTitle: t('ABYSS-9 · SYSTEM-HINWEISE (1–8)', 'ABYSS-9 · SYSTEM HINTS (1–8)'),
+          hints: lang === 'en' ? HINTS_EN.abyss : ABYSS_HINTS,
+          topicLabels: lang === 'en' ? TOPIC_LABELS_EN.abyss : ABYSS_TOPIC_LABELS,
         }
       : scenario === 'nocturne'
         ? {
             logo: 'VILLA NOCTURNE',
-            p1: 'TISCH WEST (S1)',
-            p2: 'TISCH OST (S2)',
-            hintTitle: 'NOCTURNE · SIEGEL-HINWEISE',
-            hints: NOCTURNE_HINTS,
-            topicLabels: ['📯 Safe', '🦉 Glyphen', '❖ Matrix', '✒ Chiffre'],
+            p1: t('TISCH WEST (S1)', 'WEST DESK (P1)'),
+            p2: t('TISCH OST (S2)', 'EAST DESK (P2)'),
+            hintTitle: t('NOCTURNE · SIEGEL-HINWEISE', 'NOCTURNE · SEAL HINTS'),
+            hints: lang === 'en' ? HINTS_EN.nocturne : NOCTURNE_HINTS,
+            topicLabels:
+              lang === 'en' ? TOPIC_LABELS_EN.nocturne : ['📯 Safe', '🦉 Glyphen', '❖ Matrix', '✒ Chiffre'],
           }
         : scenario === 'lab13'
           ? {
-              logo: 'LABOR 13',
-              p1: 'KAMMER A (S1)',
-              p2: 'KAMMER B (S2)',
-              hintTitle: 'FORENSIK-HANDBUCH · HINWEISE',
-              hints: LAB13_HINTS,
+              logo: t('LABOR 13', 'LAB 13'),
+              p1: t('KAMMER A (S1)', 'CHAMBER A (P1)'),
+              p2: t('KAMMER B (S2)', 'CHAMBER B (P2)'),
+              hintTitle: t('FORENSIK-HANDBUCH · HINWEISE', 'FORENSICS MANUAL · HINTS'),
+              hints: lang === 'en' ? HINTS_EN.lab13 : LAB13_HINTS,
               topicLabels: undefined,
             }
           : scenario === 'chronos'
             ? {
                 logo: 'ATELIER CHRONOS',
-                p1: 'WERKBANK A (S1)',
-                p2: 'WERKBANK B (S2)',
-                hintTitle: 'MEISTER-NOTIZBUCH · HINWEISE',
-                hints: CHRONOS_HINTS,
+                p1: t('WERKBANK A (S1)', 'WORKBENCH A (P1)'),
+                p2: t('WERKBANK B (S2)', 'WORKBENCH B (P2)'),
+                hintTitle: t('MEISTER-NOTIZBUCH · HINWEISE', "MASTER'S NOTEBOOK · HINTS"),
+                hints: lang === 'en' ? HINTS_EN.chronos : CHRONOS_HINTS,
                 topicLabels: undefined,
               }
             : {
-                logo: 'SEKTOR 07',
-                p1: 'LEITSTAND A (S1)',
-                p2: 'LEITSTAND B (S2)',
-                hintTitle: 'FUNK-HANDBUCH · HINWEISE',
-                hints: HINTS,
+                logo: t('SEKTOR 07', 'SECTOR 07'),
+                p1: t('LEITSTAND A (S1)', 'DESK A (P1)'),
+                p2: t('LEITSTAND B (S2)', 'DESK B (P2)'),
+                hintTitle: t('FUNK-HANDBUCH · HINWEISE', 'RADIO MANUAL · HINTS'),
+                hints: lang === 'en' ? HINTS_EN.sektor07 : HINTS,
                 topicLabels: undefined,
               };
 
@@ -1017,7 +1037,7 @@ export function App() {
                 type="button"
                 className="swap-icon-btn"
                 onClick={() => setRole((r) => (r === 'p1' ? 'p2' : 'p1'))}
-                title="Zwischen Spieler 1 und Spieler 2 wechseln"
+                title={t('Zwischen Spieler 1 und Spieler 2 wechseln', 'Switch between Player 1 and Player 2')}
               >
                 <ArrowLeftRight size={15} />
               </button>
@@ -1033,20 +1053,22 @@ export function App() {
             <div className="online-bar">
               <span className="role-chip">
                 {role === 'p1'
-                  ? `S1 · ${roomMeta.p1.replace(' (S1)', '')}`
-                  : `S2 · ${roomMeta.p2.replace(' (S2)', '')}`}
+                  ? `${t('S1', 'P1')} · ${roomMeta.p1.replace(/ \((S1|P1)\)/, '')}`
+                  : `${t('S2', 'P2')} · ${roomMeta.p2.replace(/ \((S2|P2)\)/, '')}`}
               </span>
-              <span className="room-code-chip">RAUM: {roomCode}</span>
+              <span className="room-code-chip">
+                {t('RAUM', 'ROOM')}: {roomCode}
+              </span>
               <button
                 type="button"
                 className="copy-link-btn"
                 onClick={copyInviteLink}
-                title="Einladungslink für Partner kopieren"
+                title={t('Einladungslink für Partner kopieren', 'Copy invite link for partner')}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'KOPIERT!' : 'LINK'}</span>
+                <span>{copied ? t('KOPIERT!', 'COPIED!') : 'LINK'}</span>
               </button>
-              <span className={`conn-badge status-${connStatus}`} title={connDetail || 'Verbindungsstatus'}>
+              <span className={`conn-badge status-${connStatus}`} title={connDetail || t('Verbindungsstatus', 'Connection status')}>
                 {connStatus === 'connected' || connStatus === 'local-tab' ? <Wifi size={14} /> : <WifiOff size={14} />}
                 <span>
                   {connStatus === 'connected'
@@ -1054,49 +1076,66 @@ export function App() {
                     : connStatus === 'local-tab'
                       ? 'TAB-SYNC'
                       : connStatus === 'waiting'
-                        ? 'WARTE…'
+                        ? t('WARTE…', 'WAIT…')
                         : connStatus === 'connecting'
-                          ? 'VERBINDE…'
-                          : 'LOKAL'}
+                          ? t('VERBINDE…', 'CONNECT…')
+                          : t('LOKAL', 'LOCAL')}
                 </span>
               </span>
-              {partnerActiveRecently && <span className="partner-ping">⚡ AKTIV</span>}
+              {partnerActiveRecently && <span className="partner-ping">{t('⚡ AKTIV', '⚡ ACTIVE')}</span>}
             </div>
           )}
         </div>
 
         <div className="hud-right">
           <div className="hud-timer">{formatClock(elapsedMs)}</div>
-          <button type="button" className="hud-btn" onClick={handleKnock} title="Klopf-Signal an den Partner schicken">
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={handleKnock}
+            title={t('Klopf-Signal an den Partner schicken', 'Send knock signal to your partner')}
+          >
             <BellRing size={14} />
-            <span>KLOPFEN</span>
+            <span>{t('KLOPFEN', 'KNOCK')}</span>
           </button>
           <button
             type="button"
             className={`hud-btn ${showScratchpad ? 'is-toggled' : ''}`}
             onClick={() => setShowScratchpad((s) => !s)}
-            title="Persönlichen Notizblock ein-/ausklappen"
+            title={t('Persönlichen Notizblock ein-/ausklappen', 'Toggle personal notepad')}
           >
             <StickyNote size={14} />
-            <span>NOTIZEN</span>
+            <span>{t('NOTIZEN', 'NOTES')}</span>
           </button>
           <button
             type="button"
             className="hud-btn icon-only"
             onClick={handleResetNotes}
-            title="Verschobene Zettel & Klappen aufräumen"
+            title={t('Verschobene Zettel & Klappen aufräumen', 'Reset dragged notes & panels')}
           >
             <LayoutGrid size={15} />
           </button>
           <button type="button" className="hud-btn hint-btn" onClick={() => setShowHints(true)}>
             <Lightbulb size={14} />
-            <span>TIPPS</span>
+            <span>{t('TIPPS', 'HINTS')}</span>
+          </button>
+          <button
+            type="button"
+            className="hud-btn hud-lang-btn"
+            onClick={toggleLang}
+            title={t('Sprache wechseln (DE / EN)', 'Switch language (EN / DE)')}
+          >
+            {lang.toUpperCase()}
           </button>
           <button
             type="button"
             className={`hud-btn icon-only ${ambientOn ? 'is-toggled' : ''}`}
             onClick={toggleAmbient}
-            title={ambientOn ? 'Hintergrund-Ambiente ausschalten' : 'Hintergrund-Ambiente einschalten'}
+            title={
+              ambientOn
+                ? t('Hintergrund-Ambiente ausschalten', 'Turn off ambient audio')
+                : t('Hintergrund-Ambiente einschalten', 'Turn on ambient audio')
+            }
           >
             <Radio size={15} />
           </button>
@@ -1104,11 +1143,16 @@ export function App() {
             type="button"
             className="hud-btn icon-only"
             onClick={toggleMute}
-            title={muted ? 'Ton einschalten' : 'Stumm schalten'}
+            title={muted ? t('Ton einschalten', 'Unmute audio') : t('Stumm schalten', 'Mute audio')}
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
-          <button type="button" className="hud-btn icon-only" onClick={handleLeaveLobby} title="Zur Lobby">
+          <button
+            type="button"
+            className="hud-btn icon-only"
+            onClick={handleLeaveLobby}
+            title={t('Zur Lobby', 'Back to Lobby')}
+          >
             <LogOut size={15} />
           </button>
         </div>
@@ -1142,7 +1186,7 @@ export function App() {
                     letterSpacing: '0.16em',
                   }}
                 >
-                  LADE RAUM-SYSTEME…
+                  {t('LADE RAUM-SYSTEME…', 'LOADING ROOM SYSTEMS…')}
                 </div>
               }
             >

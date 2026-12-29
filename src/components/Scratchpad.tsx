@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Trash2, X, StickyNote } from 'lucide-react';
+import { useLang } from '../i18n/lang';
 
 interface ScratchpadProps {
   storageKey: string;
@@ -7,6 +8,7 @@ interface ScratchpadProps {
 }
 
 export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) => {
+  const { t } = useLang();
   const [text, setText] = useState<string>(() => {
     try {
       return window.sessionStorage.getItem(storageKey) ?? '';
@@ -24,18 +26,18 @@ export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) =
   }, [storageKey, text]);
 
   return (
-    <aside className="scratchpad-drawer" aria-label="Persönlicher Notizblock">
+    <aside className="scratchpad-drawer" aria-label={t('Persönlicher Notizblock', 'Personal Notepad')}>
       <div className="scratchpad-header">
         <div className="scratchpad-title">
           <StickyNote size={15} color="#fbbf24" />
-          <span>NOTIZBLOCK</span>
+          <span>{t('NOTIZBLOCK', 'NOTEPAD')}</span>
         </div>
         <div className="scratchpad-actions">
           <button
             type="button"
             className="scratch-icon-btn"
             onClick={() => setText('')}
-            title="Notizen leeren"
+            title={t('Notizen leeren', 'Clear notes')}
           >
             <Trash2 size={14} />
           </button>
@@ -43,7 +45,7 @@ export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) =
             type="button"
             className="scratch-icon-btn"
             onClick={onClose}
-            title="Schließen"
+            title={t('Schließen', 'Close')}
           >
             <X size={15} />
           </button>
@@ -53,7 +55,10 @@ export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) =
         className="scratchpad-textarea"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Eigene Notizen, Codes, Zuordnungen (z.B. I=Gelb, 04:30=Sonne, PIN 7394)…"
+        placeholder={t(
+          'Eigene Notizen, Codes, Zuordnungen (z.B. I=Gelb, 04:30=Sonne, PIN 7394)…',
+          'Your notes, codes, equations (e.g. I=Yellow, 04:30=Sun, PIN 7394)…'
+        )}
       />
     </aside>
   );

@@ -12,6 +12,23 @@ import { getActiveBellIndex, getGearAngles } from './engine';
 import { ChronosSymbol } from './ChronosSymbols';
 import { ChronosAction, ChronosState } from './types';
 import { VaultKeyButton } from './VaultKeyButton';
+import { useLang } from '../i18n/lang';
+
+const CARD_EN: Record<string, { rank: string; name: string }> = {
+  'heart-ace': { rank: 'A', name: 'Ace of Hearts' },
+  'diamond-king': { rank: 'K', name: 'King of Diamonds' },
+  'spade-queen': { rank: 'Q', name: 'Queen of Spades' },
+  'club-jack': { rank: 'J', name: 'Jack of Clubs' },
+};
+
+const PLAQUE_NAME_EN: Record<string, string> = {
+  hammer: 'HAMMER',
+  feather: 'FEATHER',
+  hourglass: 'HOURGLASS',
+  compass: 'COMPASS',
+  lantern: 'LANTERN',
+  crown: 'CROWN',
+};
 
 interface Player1WorkshopProps {
   state: ChronosState;
@@ -28,6 +45,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
   resetSignal,
   dispatch,
 }) => {
+  const { lang, t } = useLang();
   const [isComboError, setIsComboError] = useState(false);
   const [isBellError, setIsBellError] = useState(false);
   const [isTrapFlash, setIsTrapFlash] = useState(false);
@@ -83,7 +101,9 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
   return (
     <div className="console-stage chronos-stage chronos-p1">
       <div className="wood-vignette" />
-      <div className="chronos-desk-badge">WERKBANK A · UHRWERK &amp; MECHANIK</div>
+      <div className="chronos-desk-badge">
+        {t('WERKBANK A · UHRWERK & MECHANIK', 'WORKBENCH A · CLOCKWORK & MECHANICS')}
+      </div>
 
       {/* =========================================================
           PANEL 1 (TOP LEFT): 4-STELLIGES MESSING-ZAHLENSCHLOSS
@@ -95,7 +115,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         <div className="brass-rivet br" />
 
         <div className="brass-title-bar">
-          <span>MESSING-SCHATULLE · ZAHLENWALZEN</span>
+          <span>{t('MESSING-SCHATULLE · ZAHLENWALZEN', 'BRASS CASKET · NUMBER WHEELS')}</span>
           <span className={`mini-led ${state.comboSolved ? 'led-green' : 'led-amber pulse'}`} />
         </div>
 
@@ -108,7 +128,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
                   className="wheel-step-btn"
                   disabled={state.comboSolved}
                   onClick={() => dispatch({ type: 'STEP_COMBO_DIGIT', index: idx, delta: 1, by: 'p1' })}
-                  aria-label={`Walze ${idx + 1} erhöhen`}
+                  aria-label={t(`Walze ${idx + 1} erhöhen`, `Increase wheel ${idx + 1}`)}
                 >
                   <ChevronUp size={18} />
                 </button>
@@ -118,7 +138,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
                   className="wheel-step-btn"
                   disabled={state.comboSolved}
                   onClick={() => dispatch({ type: 'STEP_COMBO_DIGIT', index: idx, delta: -1, by: 'p1' })}
-                  aria-label={`Walze ${idx + 1} verringern`}
+                  aria-label={t(`Walze ${idx + 1} verringern`, `Decrease wheel ${idx + 1}`)}
                 >
                   <ChevronDown size={18} />
                 </button>
@@ -133,16 +153,19 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
               disabled={state.comboSolved}
               onClick={() => dispatch({ type: 'SUBMIT_COMBO', by: 'p1' })}
             >
-              {state.comboSolved ? 'SCHATULLE OFFEN ✓' : 'SCHLOSS PRÜFEN'}
+              {state.comboSolved ? t('SCHATULLE OFFEN ✓', 'CASKET OPEN ✓') : t('SCHLOSS PRÜFEN', 'TEST LOCK')}
             </button>
             <div className={`chronos-status-strip ${isComboError ? 'is-error' : ''}`}>
               {state.comboSolved
                 ? allBellsLocked
-                  ? 'UHRWERK & LABYRINTH ENTSICHERT ✓'
-                  : 'ASTRO-UHR & GETRIEBE FREIGESCHALTET'
+                  ? t('UHRWERK & LABYRINTH ENTSICHERT ✓', 'CLOCKWORK & LABYRINTH UNLOCKED ✓')
+                  : t('ASTRO-UHR & GETRIEBE FREIGESCHALTET', 'ASTRO CLOCK & GEARS UNLOCKED')
                 : isComboError
-                  ? 'BLOCKIERT! KONTROLL-ANZEIGE AUF B PRÜFEN'
-                  : '4 Ziffern aus Postkarte & Spielkarten einstellen'}
+                  ? t('BLOCKIERT! KONTROLL-ANZEIGE AUF B PRÜFEN', 'JAMMED! CHECK INDICATOR BULBS ON B')
+                  : t(
+                      '4 Ziffern aus Postkarte & Spielkarten einstellen',
+                      'Set 4 digits from postcard & playing cards'
+                    )}
             </div>
           </div>
         </div>
@@ -158,7 +181,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         <div className="brass-rivet br" />
 
         <div className="brass-title-bar">
-          <span>ZAHNRAD-GETRIEBE (LIVE-UHR)</span>
+          <span>{t('ZAHNRAD-GETRIEBE (LIVE-UHR)', 'GEAR TRAIN (LIVE CLOCK)')}</span>
           <div className="channel-leds">
             {CLOCK_BELLS.map((b, idx) => (
               <span key={b.label} className={`ch-pill ${state.lockedBells[idx] ? 'is-locked' : ''}`}>
@@ -203,7 +226,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
                   <polygon points="0,-46 -7,-33 7,-33" fill="#dc2626" stroke="#fff" strokeWidth="1.2" />
                 </g>
               </svg>
-              <span className="gear-caption">STUNDEN-RAD</span>
+              <span className="gear-caption">{t('STUNDEN-RAD', 'HOUR GEAR')}</span>
             </div>
 
             {/* Right Gear: Minute */}
@@ -239,7 +262,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
                   <polygon points="0,-42 -7,-29 7,-29" fill="#dc2626" stroke="#fff" strokeWidth="1.2" />
                 </g>
               </svg>
-              <span className="gear-caption">MINUTEN-RAD</span>
+              <span className="gear-caption">{t('MINUTEN-RAD', 'MINUTE GEAR')}</span>
             </div>
           </div>
 
@@ -253,19 +276,22 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
               onClick={() => dispatch({ type: 'LOCK_BELL', by: 'p1' })}
             >
               {allBellsLocked
-                ? '3/3 GLOCKEN ✓'
-                : `GLOCKE ${['I', 'II', 'III'][activeBellIdx ?? 0]} ARRETIEREN`}
+                ? t('3/3 GLOCKEN ✓', '3/3 BELLS ✓')
+                : t(
+                    `GLOCKE ${['I', 'II', 'III'][activeBellIdx ?? 0]} ARRETIEREN`,
+                    `ENGAGE BELL ${['I', 'II', 'III'][activeBellIdx ?? 0]}`
+                  )}
             </button>
             <div className={`chronos-status-strip ${isBellError ? 'is-error' : ''}`}>
               {!state.comboSolved
-                ? 'Erst Messing-Schatulle öffnen'
+                ? t('Erst Messing-Schatulle öffnen', 'Open the brass casket first')
                 : allBellsLocked
-                  ? 'Alle Glocken erklingen auf B · Labyrinth frei!'
+                  ? t('Alle Glocken erklingen auf B · Labyrinth frei!', 'All bells chiming on B · Labyrinth unlocked!')
                   : isBellError
-                    ? 'Beide roten Kerben müssen exakt oben stehen!'
+                    ? t('Beide roten Kerben müssen exakt oben stehen!', 'Both red notches must align at the top!')
                     : gears.bothAligned
-                      ? 'PERFEKT AUSGERICHTET – JETZT ARRETIEREN!'
-                      : 'Rote Kerben über Astro-Uhr (B) nach oben drehen'}
+                      ? t('PERFEKT AUSGERICHTET – JETZT ARRETIEREN!', 'PERFECTLY ALIGNED – ENGAGE NOW!')
+                      : t('Rote Kerben über Astro-Uhr (B) nach oben drehen', 'Align red notches to top via Astro Clock (B)')}
             </div>
           </div>
         </div>
@@ -281,7 +307,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         <div className="brass-rivet br" />
 
         <div className="brass-title-bar">
-          <span>GEHEIMFACH · PLÄTTCHEN</span>
+          <span>{t('GEHEIMFACH · PLÄTTCHEN', 'SECRET DRAWER · PLAQUES')}</span>
           <span className={`mini-led ${state.mazeSolved ? 'led-green' : 'led-red'}`} />
         </div>
 
@@ -289,24 +315,31 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
           <div className="chronos-vault-closed">
             <div className="ornate-crest">⚙</div>
             <div className="vault-locked-msg">
-              VERSIEGELT
-              <small>4×4-UHRWERK-LABYRINTH LÖSEN</small>
+              {t('VERSIEGELT', 'SEALED')}
+              <small>{t('4×4-UHRWERK-LABYRINTH LÖSEN', 'SOLVE THE 4×4 CLOCKWORK LABYRINTH')}</small>
             </div>
           </div>
         ) : (
           <div className="chronos-vault-open">
             <div className="vault-rules-plate chronos-rules-box">
-              <strong>DECKEL-GRAVUR (REGELN 1–3):</strong>
-              <span>• „Die Krone steht ganz am Anfang (1).“</span>
-              <span>• „Die Laterne steht ganz am Ende (6).“</span>
-              <span>• „Der Kompass sitzt direkt vor der Laterne.“</span>
+              <strong>{t('DECKEL-GRAVUR (REGELN 1–3):', 'LID ENGRAVING (RULES 1–3):')}</strong>
+              <span>{t('• „Die Krone steht ganz am Anfang (1).“', '• "The Crown stands at the very start (1)."')}</span>
+              <span>{t('• „Die Laterne steht ganz am Ende (6).“', '• "The Lantern stands at the very end (6)."')}</span>
+              <span>
+                {t(
+                  '• „Der Kompass sitzt direkt vor der Laterne.“',
+                  '• "The Compass sits directly before the Lantern."'
+                )}
+              </span>
             </div>
             <div className="plaque-rack">
               {BRASS_PLAQUES.filter((p) => !p.hiddenUnderReceipt).map((plaque) => (
                 <div key={plaque.id} className="brass-plaque-card">
                   <ChronosSymbol id={plaque.symbolId} size={22} color="#2c190a" />
                   <div className="plaque-roman">{plaque.roman}</div>
-                  <div className="plaque-name">{plaque.name}</div>
+                  <div className="plaque-name">
+                    {lang === 'en' ? (PLAQUE_NAME_EN[plaque.symbolId] ?? plaque.name) : plaque.name}
+                  </div>
                 </div>
               ))}
             </div>
@@ -324,9 +357,9 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         <div className="brass-rivet br" />
 
         <div className="brass-title-bar">
-          <span>4×4-UHRWERK-LABYRINTH (A1–D4)</span>
+          <span>{t('4×4-UHRWERK-LABYRINTH (A1–D4)', '4×4 CLOCKWORK LABYRINTH (A1–D4)')}</span>
           <span className="seal-counter-pill">
-            SIEGEL: {state.collectedSeals}/3
+            {t('SIEGEL', 'SEALS')}: {state.collectedSeals}/3
           </span>
         </div>
 
@@ -335,8 +368,14 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
             <div className="shutter-slats" />
             <div className="shutter-label">
               {!state.comboSolved
-                ? 'VERSCHLOSSEN · ERST SCHATULLE & GLOCKEN LÖSEN'
-                : `VERSCHLOSSEN · ALLE 3 GLOCKEN ARRETIEREN (${lockedBellCount}/3)`}
+                ? t(
+                    'VERSCHLOSSEN · ERST SCHATULLE & GLOCKEN LÖSEN',
+                    'SEALED · SOLVE CASKET & BELLS FIRST'
+                  )
+                : t(
+                    `VERSCHLOSSEN · ALLE 3 GLOCKEN ARRETIEREN (${lockedBellCount}/3)`,
+                    `SEALED · ENGAGE ALL 3 BELLS (${lockedBellCount}/3)`
+                  )}
             </div>
           </div>
         ) : (
@@ -360,7 +399,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
                     >
                       <span className="maze-coord">{coord}</span>
                       {isHere && <span className="maze-pawn" />}
-                      {isGoal && !isHere && <span className="maze-goal-tag">ZIEL</span>}
+                      {isGoal && !isHere && <span className="maze-goal-tag">{t('ZIEL', 'GOAL')}</span>}
                     </button>
                   );
                 })
@@ -369,12 +408,24 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
 
             <div className={`chronos-status-strip ${isTrapFlash ? 'is-error' : ''}`}>
               {state.mazeSolved
-                ? 'LABYRINTH GELÖST ✓ · GEHEIMFACH & CODESCHLOSS OFFEN!'
+                ? t(
+                    'LABYRINTH GELÖST ✓ · GEHEIMFACH & CODESCHLOSS OFFEN!',
+                    'LABYRINTH SOLVED ✓ · DRAWER & CODE LOCK OPEN!'
+                  )
                 : isTrapFlash
-                  ? 'FALLE AUSGELÖST! ZURÜCK AUF START (A1) & SIEGEL RESET'
+                  ? t(
+                      'FALLE AUSGELÖST! ZURÜCK AUF START (A1) & SIEGEL RESET',
+                      'TRAP TRIGGERED! RESET TO START (A1) & SEALS CLEARED'
+                    )
                   : state.collectedSeals === 3
-                    ? 'ALLE 3 SIEGEL GESAMMELT! JETZT ZUM ZIEL (D4) NAVIGIEREN'
-                    : `Position: ${MAZE_COLS[state.mazePos.x]}${MAZE_ROWS[state.mazePos.y]} · Benachbartes Feld klicken`}
+                    ? t(
+                        'ALLE 3 SIEGEL GESAMMELT! JETZT ZUM ZIEL (D4) NAVIGIEREN',
+                        'ALL 3 SEALS COLLECTED! NOW NAVIGATE TO GOAL (D4)'
+                      )
+                    : t(
+                        `Position: ${MAZE_COLS[state.mazePos.x]}${MAZE_ROWS[state.mazePos.y]} · Benachbartes Feld klicken`,
+                        `Position: ${MAZE_COLS[state.mazePos.x]}${MAZE_ROWS[state.mazePos.y]} · Click an adjacent tile`
+                      )}
             </div>
           </div>
         )}
@@ -403,14 +454,16 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
             style={{ transform: `rotate(${(i - 1.5) * 2.5}deg)` }}
           >
             <div className="card-corner top">
-              <span>{card.rank}</span>
+              <span>{lang === 'en' ? (CARD_EN[card.id]?.rank ?? card.rank) : card.rank}</span>
               <span>{card.suit}</span>
             </div>
             <div className="card-center-suit">{card.suit}</div>
-            <div className="card-brass-num" title="Eingestanzte Messing-Ziffer">
+            <div className="card-brass-num" title={t('Eingestanzte Messing-Ziffer', 'Stamped brass digit')}>
               {card.brassDigit}
             </div>
-            <div className="card-name-tiny">{card.name}</div>
+            <div className="card-name-tiny">
+              {lang === 'en' ? (CARD_EN[card.id]?.name ?? card.name) : card.name}
+            </div>
           </div>
         ))}
       </div>
@@ -423,7 +476,7 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
           <div className="tape-strip" />
           <ChronosSymbol id="crown" size={28} color="#2c190a" />
           <div className="plaque-roman">XVIII</div>
-          <div className="plaque-name">KRONE</div>
+          <div className="plaque-name">{t('KRONE', 'CROWN')}</div>
         </div>
       </div>
 
@@ -442,12 +495,14 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         onFocus={() => bringToFront('postcardLeft')}
       >
         <div className="postcard-torn torn-right" style={{ width: 344 }}>
-          <div className="postcard-stamp-header">POSTKARTE · MEISTER VALERIUS (1/2)</div>
+          <div className="postcard-stamp-header">
+            {t('POSTKARTE · MEISTER VALERIUS (1/2)', 'POSTCARD · MASTER VALERIUS (1/2)')}
+          </div>
           <ol className="postcard-lines">
-            <li>Zuerst kommt immer das …</li>
-            <li>Danach die höchste …</li>
-            <li>An dritter Stelle folgt der …</li>
-            <li>Zum Schluss nimm den Rest, aber …</li>
+            <li>{t('Zuerst kommt immer das …', 'First always comes the …')}</li>
+            <li>{t('Danach die höchste …', 'Next, the highest …')}</li>
+            <li>{t('An dritter Stelle folgt der …', 'In third place comes the …')}</li>
+            <li>{t('Zum Schluss nimm den Rest, aber …', 'Finally take the remaining card, but …')}</li>
           </ol>
         </div>
       </DraggableProp>
@@ -464,11 +519,21 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
       >
         <div className="paper-cream" style={{ width: 152 }}>
           <div className="note-pin" />
-          <div className="note-title">LABYRINTH-NOTIZ</div>
+          <div className="note-title">{t('LABYRINTH-NOTIZ', 'LABYRINTH NOTE')}</div>
           <p className="mini-hand-note">
-            Nur 1 Feld waagerecht oder senkrecht!
-            <br />
-            Die 3 Siegel in Glocken-Reihenfolge (I → II → III) einsammeln, dann auf <strong>D4</strong>.
+            {lang === 'en' ? (
+              <>
+                Move only 1 tile horizontally or vertically!
+                <br />
+                Collect the 3 seals in Bell order (I → II → III), then step onto <strong>D4</strong>.
+              </>
+            ) : (
+              <>
+                Nur 1 Feld waagerecht oder senkrecht!
+                <br />
+                Die 3 Siegel in Glocken-Reihenfolge (I → II → III) einsammeln, dann auf <strong>D4</strong>.
+              </>
+            )}
           </p>
         </div>
       </DraggableProp>
@@ -482,18 +547,31 @@ export const Player1Workshop: React.FC<Player1WorkshopProps> = ({
         zIndex={zMap.receiptCover}
         resetSignal={resetSignal}
         onFocus={() => bringToFront('receiptCover')}
-        title="Quittung 1894"
+        title={t('Quittung 1894', 'Receipt 1894')}
       >
         <div className="vintage-receipt" style={{ width: 196, minHeight: 154 }}>
           <div className="sticky-tape" />
-          <div className="receipt-head">QUITTUNG · ANNO 1894</div>
+          <div className="receipt-head">{t('QUITTUNG · ANNO 1894', 'RECEIPT · ANNO 1894')}</div>
           <div className="receipt-body">
-            1× Uhrfeder Messing … 12 M
-            <br />
-            1× Rubinlager ……… 8 M
-            <br />
-            <br />
-            <em>P.S.: Das 6. Plättchen passte nicht mehr ins Geheimfach – liegt hier am Rand…</em>
+            {lang === 'en' ? (
+              <>
+                1× Brass Mainspring … 12 M
+                <br />
+                1× Ruby Bearing ……… 8 M
+                <br />
+                <br />
+                <em>P.S.: The 6th plaque wouldn’t fit in the secret drawer – tucked near the edge here…</em>
+              </>
+            ) : (
+              <>
+                1× Uhrfeder Messing … 12 M
+                <br />
+                1× Rubinlager ……… 8 M
+                <br />
+                <br />
+                <em>P.S.: Das 6. Plättchen passte nicht mehr ins Geheimfach – liegt hier am Rand…</em>
+              </>
+            )}
           </div>
         </div>
       </DraggableProp>

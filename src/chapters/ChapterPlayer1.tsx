@@ -8,8 +8,10 @@ import {
   Delete,
   RotateCw,
 } from 'lucide-react';
+import { useLang } from '../i18n/lang';
 import { allSevenChapterSolved, CHAPTER_CONFIGS } from './chapterEngine';
 import { ChapterFinaleButton } from './ChapterFinaleButton';
+import { getLocalizedChapterConfig, translateOptionLabel } from './chaptersEn';
 import { ChapterAction, ChapterState, ChapterView } from './chapterTypes';
 
 interface ChapterPlayer1Props {
@@ -24,6 +26,11 @@ const QWERTZ_ROWS = [
   ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Y', 'X', 'C', 'V', 'B', 'N', 'M'],
+];
+const QWERTY_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
 ];
 const POLYBIUS_ROWS = [
   ['A', 'B', 'C', 'D', 'E'],
@@ -47,7 +54,9 @@ function getRotatedHoles(base: [number, number][], rot: 0 | 90 | 180 | 270): Set
 }
 
 export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, dispatch }) => {
-  const cfg = CHAPTER_CONFIGS[state.scenario];
+  const { lang, t } = useLang();
+  const cfg = getLocalizedChapterConfig(CHAPTER_CONFIGS[state.scenario], lang);
+  const keyRows = lang === 'en' ? QWERTY_ROWS : QWERTZ_ROWS;
   const [view, setView] = useState<ChapterView>(1);
   const [err3, setErr3] = useState(false);
   const [err4, setErr4] = useState(false);
@@ -110,7 +119,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
   const centerLockInput = centerLockIsSys4 ? state.sys4Word : state.sys5Word;
   const centerLockTarget = centerLockIsSys4 ? cfg.sys4.targetWord : cfg.sys5.targetWord;
   const centerLockTitle = centerLockIsSys4
-    ? `${cfg.sys4.titleP1.split('(')[0].trim()} · CODEWORT (SYSTEM 4)`
+    ? `${cfg.sys4.titleP1.split('(')[0].trim()} · ${t('CODEWORT', 'CODEWORD')} (SYSTEM 4)`
     : cfg.sys5.titleLock;
   const centerLockReward = centerLockIsSys4 ? cfg.sys4.rewardText : cfg.sys5.rewardText;
   const centerLockErr = centerLockIsSys4 ? err4 : err5;
@@ -172,19 +181,19 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
               <span>{cfg.sys6.titleMap}</span>
               <span className="abyss-pill">
                 {state.sys6Solved
-                  ? 'ZIEL ERREICHT ✓'
+                  ? t('ZIEL ERREICHT ✓', 'TARGET REACHED ✓')
                   : navActive
-                    ? `POS: ${COLS[state.navPos.x]}${ROWS[state.navPos.y]} · PUNKTE: ${state.waypointsCollected}/3`
+                    ? `POS: ${COLS[state.navPos.x]}${ROWS[state.navPos.y]} · ${t('PUNKTE', 'POINTS')}: ${state.waypointsCollected}/3`
                     : 'OFFLINE'}
               </span>
             </div>
             {!navActive ? (
               <div className="abyss-offline-box">
-                <strong>KARTE INAKTIV</strong>
+                <strong>{t('KARTE INAKTIV', 'MAP INACTIVE')}</strong>
                 <span>
                   {cfg.id === 'express'
-                    ? 'Benötigt Lochkarte (4) & Brems-Freigabe (5)'
-                    : 'Benötigt Hauptsystem (2) & Codewort (5)'}
+                    ? t('Benötigt Lochkarte (4) & Brems-Freigabe (5)', 'Requires Punch Card (4) & Brake Release (5)')
+                    : t('Benötigt Hauptsystem (2) & Codewort (5)', 'Requires Main System (2) & Codeword (5)')}
                 </span>
               </div>
             ) : (
@@ -214,10 +223,13 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                 </div>
                 <div className={`abyss-strip ${hitNav ? 'is-error' : ''}`}>
                   {state.sys6Solved
-                    ? 'ROUTE VOLLSTÄNDIG ABGEFAHREN ✓'
+                    ? t('ROUTE VOLLSTÄNDIG ABGEFAHREN ✓', 'ROUTE FULLY COMPLETED ✓')
                     : hitNav
-                      ? `HINDERNIS! ZURÜCK AUF START ${cfg.sys6.startCoord}`
-                      : `Steuerung & Ziel-Koordinaten liegen bei ${cfg.p2Name} (Wand 1)`}
+                      ? `${t('HINDERNIS! ZURÜCK AUF START', 'OBSTACLE! BACK TO START')} ${cfg.sys6.startCoord}`
+                      : t(
+                          `Steuerung & Ziel-Koordinaten liegen bei ${cfg.p2Name} (Wand 1)`,
+                          `Controls & target coordinates are at ${cfg.p2Name} (Wall 1)`
+                        )}
                 </div>
               </div>
             )}
@@ -250,7 +262,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                     ))}
                   </div>
                   <div className="abyss-engraving">
-                    <strong>VORSCHRIFT:</strong>
+                    <strong>{t('VORSCHRIFT:', 'RULE:')}</strong>
                     <p>{cfg.sys1.ruleTextP1}</p>
                   </div>
                 </>
@@ -313,13 +325,13 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                     ))}
                   </div>
                   <div className="abyss-engraving">
-                    <strong>BEDINGUNG:</strong>
+                    <strong>{t('BEDINGUNG:', 'CONDITION:')}</strong>
                     <p>{cfg.sys2.conditionText}</p>
                   </div>
                 </>
               ) : (
                 <div className="binary-target-box">
-                  <span>ZIEL-DEZIMALWERT (6-BIT)</span>
+                  <span>{t('ZIEL-DEZIMALWERT (6-BIT)', 'TARGET DECIMAL (6-BIT)')}</span>
                   <strong>{cfg.sys2.targetDecimal}</strong>
                   <p>{cfg.sys2.ruleTextP1}</p>
                 </div>
@@ -354,11 +366,11 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                   disabled={centerLockSolved || centerLockInput.length < centerLockTarget.length}
                   onClick={() => dispatch({ type: centerLockIsSys4 ? 'SYS4_SUBMIT' : 'SYS5_SUBMIT', by: 'p1' })}
                 >
-                  {centerLockSolved ? 'OK ✓' : 'PRÜFEN'}
+                  {centerLockSolved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
                 </button>
               </div>
               <div className="abyss-qwertz">
-                {QWERTZ_ROWS.map((row, idx) => (
+                {keyRows.map((row, idx) => (
                   <div key={idx} className="qwertz-row">
                     {row.map((ch) => (
                       <button
@@ -387,7 +399,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
           {/* Meta Computer (System 8) */}
           <section className="abyss-panel" style={{ left: 692, top: 66, width: 534, height: 392 }}>
             <div className="abyss-title-bar">
-              <span>META-COMPUTER · FINALCODE (SYSTEM 8)</span>
+              <span>{t('META-COMPUTER · FINALCODE (SYSTEM 8)', 'META-COMPUTER · FINAL CODE (SYSTEM 8)')}</span>
               <span className={`mini-led ${state.sys8Solved ? 'led-green' : sevenReady ? 'led-amber pulse' : 'led-red'}`} />
             </div>
             <div className={`meta-computer-body ${errMeta ? 'shake-error' : ''}`}>
@@ -492,7 +504,9 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                       >
                         <ChevronUp size={15} />
                       </button>
-                      <div className={`es-val ${state.sys3Solved ? 'is-solved' : ''}`}>{val}</div>
+                      <div className={`es-val ${state.sys3Solved ? 'is-solved' : ''}`}>
+                        {translateOptionLabel(val, lang)}
+                      </div>
                       <button
                         type="button"
                         className="wheel-step-btn"
@@ -510,7 +524,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                   disabled={state.sys3Solved}
                   onClick={() => dispatch({ type: 'SYS3_SUBMIT', by: 'p1' })}
                 >
-                  {state.sys3Solved ? cfg.sys3.rewardText : 'MANIFEST PRÜFEN'}
+                  {state.sys3Solved ? cfg.sys3.rewardText : t('MANIFEST PRÜFEN', 'CHECK MANIFEST')}
                 </button>
               </div>
             ) : (
@@ -565,7 +579,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
           {/* Top-Right: Pulse Safe (Sternwarte/Orbital) OR Express Postschlitz Info */}
           <section className="abyss-panel" style={{ left: 666, top: 66, width: 560, height: 242 }}>
             <div className="abyss-title-bar">
-              <span>{cfg.sys3.kind === 'pulse-safe' ? cfg.sys3.safeTitle : 'SCHLAFWAGEN · NOTIZFACH'}</span>
+              <span>{cfg.sys3.kind === 'pulse-safe' ? cfg.sys3.safeTitle : t('SCHLAFWAGEN · NOTIZFACH', 'SLEEPER CAR · NOTE TRAY')}</span>
               <span className={`mini-led ${state.sys3Solved ? 'led-green' : 'led-red'}`} />
             </div>
             {cfg.sys3.kind === 'pulse-safe' ? (
@@ -590,7 +604,7 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                     disabled={state.sys3Solved || state.sys3Digits.length < 4}
                     onClick={() => dispatch({ type: 'SYS3_SUBMIT', by: 'p1' })}
                   >
-                    {state.sys3Solved ? 'OFFEN ✓' : 'ÖFFNEN'}
+                    {state.sys3Solved ? t('OFFEN ✓', 'OPEN ✓') : t('ÖFFNEN', 'OPEN')}
                   </button>
                 </div>
                 <div className="log-numpad-row">
@@ -611,11 +625,17 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
             ) : (
               <div className="abyss-plate-body">
                 <div className="abyss-engraving">
-                  <strong>EXPRESS-ARCHIV:</strong>
+                  <strong>{t('EXPRESS-ARCHIV:', 'EXPRESS ARCHIVE:')}</strong>
                   <p>
                     {state.sys3Solved
-                      ? 'Das Passagier-Manifest wurde bestätigt! Die 3×5-Buchstaben-Tabelle darunter ist jetzt offen – lasst euch die Schaffner-Lochkarte per Postschlitz senden!'
-                      : 'Löse zuerst das Passagier-Manifest links, um die versteckte 3×5-Lochzangen-Tabelle freizulegen.'}
+                      ? t(
+                          'Das Passagier-Manifest wurde bestätigt! Die 3×5-Buchstaben-Tabelle darunter ist jetzt offen – lasst euch die Schaffner-Lochkarte per Postschlitz senden!',
+                          'The passenger manifest is confirmed! The 3×5 letter table below is now open — have the conductor punch card sent through the mail slot!'
+                        )
+                      : t(
+                          'Löse zuerst das Passagier-Manifest links, um die versteckte 3×5-Lochzangen-Tabelle freizulegen.',
+                          'Solve the passenger manifest on the left first to reveal the hidden 3×5 punch-ticket table.'
+                        )}
                   </p>
                 </div>
               </div>
@@ -629,16 +649,16 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
               <span className="abyss-pill">
                 {state.sys4ItemLoc === 'p1'
                   ? cfg.sys4.kind === 'cardan-4x4'
-                    ? `MASKE: ${state.sys4Rotation}°`
-                    : 'LOCHKARTE AKTIV ✓'
-                  : 'KEINE MASKE'}
+                    ? `${t('MASKE', 'MASK')}: ${state.sys4Rotation}°`
+                    : t('LOCHKARTE AKTIV ✓', 'PUNCH CARD ACTIVE ✓')
+                  : t('KEINE MASKE', 'NO MASK')}
               </span>
             </div>
 
             {!state.sys3Solved ? (
               <div className="abyss-offline-box">
-                <strong>TABELLE VERSCHLOSSEN</strong>
-                <span>Erst System 3 lösen</span>
+                <strong>{t('TABELLE VERSCHLOSSEN', 'TABLE LOCKED')}</strong>
+                <span>{t('Erst System 3 lösen', 'Solve System 3 first')}</span>
               </div>
             ) : cfg.sys4.kind === 'punch-ticket' ? (
               <div className="punch-table-body">
@@ -660,8 +680,14 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                 </div>
                 <div className="abyss-strip">
                   {state.sys4ItemLoc === 'p1'
-                    ? 'Lies die 5 gelochten Buchstaben von links nach rechts → Eingabe auf Schlafwagen Mitte!'
-                    : `Warte auf ${cfg.sys4.transferName} aus dem Gepäckwagen (Wand 3)!`}
+                    ? t(
+                        'Lies die 5 gelochten Buchstaben von links nach rechts → Eingabe auf Schlafwagen Mitte!',
+                        'Read the 5 punched letters from left to right → enter on Sleeper Car Center!'
+                      )
+                    : t(
+                        `Warte auf ${cfg.sys4.transferName} aus dem Gepäckwagen (Wand 3)!`,
+                        `Waiting for ${cfg.sys4.transferName} from Baggage Car (Wall 3)!`
+                      )}
                 </div>
               </div>
             ) : (
@@ -693,23 +719,31 @@ export const ChapterPlayer1: React.FC<ChapterPlayer1Props> = ({ state, isSolo, d
                         className="industrial-btn amber-btn full-w"
                         onClick={() => dispatch({ type: 'SYS4_ROTATE', by: 'p1' })}
                       >
-                        <RotateCw size={15} /> 90° DREHEN ({state.sys4Rotation}°)
+                        <RotateCw size={15} /> {t('90° DREHEN', 'ROTATE 90°')} ({state.sys4Rotation}°)
                       </button>
                       <p className="cardan-note">
-                        Drehe die Maske, bis die 4 sichtbaren Buchstaben ein klares Wort ergeben (Eingabe bei {cfg.p2Name} Wand 3)!
+                        {t(
+                          `Drehe die Maske, bis die 4 sichtbaren Buchstaben ein klares Wort ergeben (Eingabe bei ${cfg.p2Name} Wand 3)!`,
+                          `Rotate the mask until the 4 visible letters form a clear word (enter at ${cfg.p2Name} Wall 3)!`
+                        )}
                       </p>
                       <button
                         type="button"
                         className="industrial-btn slate-btn sm-btn full-w"
                         onClick={() => dispatch({ type: 'SYS4_SEND', from: 'p1' })}
                       >
-                        <ArrowRightLeft size={13} /> ZURÜCK SENDEN
+                        <ArrowRightLeft size={13} /> {t('ZURÜCK SENDEN', 'SEND BACK')}
                       </button>
                     </>
                   ) : (
                     <div className="cardan-wait">
-                      <strong>4×4-BUCHSTABENFELD</strong>
-                      <p>Warte auf {cfg.sys4.transferName} von {cfg.p2Name} (Wand 3)!</p>
+                      <strong>{t('4×4-BUCHSTABENFELD', '4×4 LETTER GRID')}</strong>
+                      <p>
+                        {t(
+                          `Warte auf ${cfg.sys4.transferName} von ${cfg.p2Name} (Wand 3)!`,
+                          `Waiting for ${cfg.sys4.transferName} from ${cfg.p2Name} (Wall 3)!`
+                        )}
+                      </p>
                     </div>
                   )}
                 </div>

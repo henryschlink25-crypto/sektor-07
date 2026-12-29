@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { bunkerAudio } from '../game/audio';
+import { useLang } from '../i18n/lang';
 import {
   allSevenChapterSolved,
   CHAPTER_CONFIGS,
@@ -19,6 +20,7 @@ import {
   evalCoupledEquation,
 } from './chapterEngine';
 import { ChapterFinaleButton } from './ChapterFinaleButton';
+import { getLocalizedChapterConfig } from './chaptersEn';
 import { ChapterAction, ChapterState, ChapterView } from './chapterTypes';
 
 interface ChapterPlayer2Props {
@@ -32,10 +34,17 @@ const QWERTZ_ROWS = [
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Y', 'X', 'C', 'V', 'B', 'N', 'M'],
 ];
+const QWERTY_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+];
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, dispatch }) => {
-  const cfg = CHAPTER_CONFIGS[state.scenario];
+  const { lang, t } = useLang();
+  const cfg = getLocalizedChapterConfig(CHAPTER_CONFIGS[state.scenario], lang);
+  const keyRows = lang === 'en' ? QWERTY_ROWS : QWERTZ_ROWS;
   const [view, setView] = useState<ChapterView>(1);
   const [err1, setErr1] = useState(false);
   const [err2, setErr2] = useState(false);
@@ -204,7 +213,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                     disabled={state.sys2Solved}
                     onClick={() => dispatch({ type: 'SYS2_SUBMIT', by: 'p2' })}
                   >
-                    {state.sys2Solved ? cfg.sys2.rewardText : 'WEICHEN SPERREN'}
+                    {state.sys2Solved ? cfg.sys2.rewardText : t('WEICHEN SPERREN', 'LOCK SWITCHES')}
                   </button>
                 </div>
               </section>
@@ -260,7 +269,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                     disabled={state.sys7Solved}
                     onClick={() => dispatch({ type: 'SYS7_SUBMIT', by: 'p2' })}
                   >
-                    {state.sys7Solved ? 'KESSEL STABIL ✓' : 'KESSEL-DRUCK PRÜFEN'}
+                    {state.sys7Solved ? t('KESSEL STABIL ✓', 'BOILER STABLE ✓') : t('KESSEL-DRUCK PRÜFEN', 'CHECK BOILER PRESSURE')}
                   </button>
                 </div>
               </section>
@@ -320,7 +329,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                   disabled={state.sys1Solved}
                   onClick={() => dispatch({ type: 'SYS1_SUBMIT', by: 'p2' })}
                 >
-                  {state.sys1Solved ? cfg.sys1.rewardText : 'WERTE SPERREN'}
+                  {state.sys1Solved ? cfg.sys1.rewardText : t('WERTE SPERREN', 'LOCK VALUES')}
                 </button>
               </div>
             </section>
@@ -331,27 +340,34 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
             <div className="abyss-title-bar">
               <span>{cfg.sys6.titleSteer}</span>
               <span className="abyss-pill">
-                {state.sys6Solved ? 'ZIEL ✓' : `PUNKTE: ${state.waypointsCollected}/3`}
+                {state.sys6Solved ? t('ZIEL ✓', 'GOAL ✓') : `${t('PUNKTE', 'POINTS')}: ${state.waypointsCollected}/3`}
               </span>
             </div>
             <div className="rudder-body">
               <div className="buoy-orders-card">
-                <strong>ZIEL-REIHENFOLGE (START: {cfg.sys6.startCoord}):</strong>
+                <strong>
+                  {t(`ZIEL-REIHENFOLGE (START: ${cfg.sys6.startCoord}):`, `TARGET ORDER (START: ${cfg.sys6.startCoord}):`)}
+                </strong>
                 <div className="buoy-steps">
                   {cfg.sys6.waypointLabels.map((lbl, idx) => {
                     const done = idx < 3 ? state.waypointsCollected > idx : state.sys6Solved;
                     return <span key={lbl} className={done ? 'is-done' : ''}>{lbl}</span>;
                   })}
                 </div>
-                <small>Hindernisse sind nur bei {cfg.p1Name} (Wand 1) sichtbar!</small>
+                <small>
+                  {t(
+                    `Hindernisse sind nur bei ${cfg.p1Name} (Wand 1) sichtbar!`,
+                    `Obstacles are only visible at ${cfg.p1Name} (Wall 1)!`
+                  )}
+                </small>
               </div>
               {!navActive ? (
                 <div className="abyss-offline-box compact">
-                  <strong>STEUERUNG GESPERRT</strong>
+                  <strong>{t('STEUERUNG GESPERRT', 'CONTROLS LOCKED')}</strong>
                   <span>
                     {cfg.id === 'express'
-                      ? 'Benötigt Freigabe aus System 4 & 5'
-                      : 'Benötigt Freigabe aus System 2 & 5'}
+                      ? t('Benötigt Freigabe aus System 4 & 5', 'Requires clearance from System 4 & 5')
+                      : t('Benötigt Freigabe aus System 2 & 5', 'Requires clearance from System 2 & 5')}
                   </span>
                 </div>
               ) : (
@@ -378,7 +394,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       className="rudder-reset-btn"
                       disabled={state.sys6Solved}
                       onClick={() => dispatch({ type: 'SYS6_RESET', by: 'p2' })}
-                      title="Zurück auf Start"
+                      title={t('Zurück auf Start', 'Reset to Start')}
                     >
                       <RotateCcw size={18} />
                     </button>
@@ -388,7 +404,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       disabled={state.sys6Solved}
                       onClick={() => dispatch({ type: 'SYS6_STEER', dx: 1, dy: 0, by: 'p2' })}
                     >
-                      <ArrowRight size={24} /> O
+                      <ArrowRight size={24} /> {t('O', 'E')}
                     </button>
                   </div>
                   <button
@@ -421,8 +437,8 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 </div>
                 {!state.sys2Solved ? (
                   <div className="abyss-offline-box compact">
-                    <strong>TELEGRAPH STUMM</strong>
-                    <span>Erst Weichen-Stellwerk (Wand 1) sperren</span>
+                    <strong>{t('TELEGRAPH STUMM', 'TELEGRAPH SILENT')}</strong>
+                    <span>{t('Erst Weichen-Stellwerk (Wand 1) sperren', 'Lock Track Switches (Wall 1) first')}</span>
                   </div>
                 ) : (
                   <div className="cipher-clue-display compact">
@@ -459,11 +475,11 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       disabled={state.sys5Solved || state.sys5Word.length < cfg.sys5.targetWord.length}
                       onClick={() => dispatch({ type: 'SYS5_SUBMIT', by: 'p2' })}
                     >
-                      {state.sys5Solved ? 'OK ✓' : 'PRÜFEN'}
+                      {state.sys5Solved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
                     </button>
                   </div>
                   <div className="abyss-qwertz">
-                    {QWERTZ_ROWS.map((row, idx) => (
+                    {keyRows.map((row, idx) => (
                       <div key={idx} className="qwertz-row">
                         {row.map((ch) => (
                           <button
@@ -490,7 +506,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 <div className="abyss-title-bar">
                   <span>{cfg.sys2.titleP2}</span>
                   {cfg.sys2.kind === 'binary-6' && (
-                    <span className="abyss-pill">DEZIMAL: {evalBinary6(state.sys2Bools)}</span>
+                    <span className="abyss-pill">{t('DEZIMAL', 'DECIMAL')}: {evalBinary6(state.sys2Bools)}</span>
                   )}
                 </div>
                 <div className={`reactor-body ${err2 ? 'shake-error' : ''}`}>
@@ -524,7 +540,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                     disabled={state.sys2Solved}
                     onClick={() => dispatch({ type: 'SYS2_SUBMIT', by: 'p2' })}
                   >
-                    {state.sys2Solved ? cfg.sys2.rewardText : 'SCHALTUNG AKTIVIEREN'}
+                    {state.sys2Solved ? cfg.sys2.rewardText : t('SCHALTUNG AKTIVIEREN', 'ACTIVATE CIRCUIT')}
                   </button>
                 </div>
               </section>
@@ -538,8 +554,8 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                   </div>
                   {!state.sys2Solved ? (
                     <div className="abyss-offline-box compact">
-                      <strong>SIGNAL INAKTIV</strong>
-                      <span>Erst System 2 (oben) aktivieren</span>
+                      <strong>{t('SIGNAL INAKTIV', 'SIGNAL INACTIVE')}</strong>
+                      <span>{t('Erst System 2 (oben) aktivieren', 'Activate System 2 (above) first')}</span>
                     </div>
                   ) : (
                     <div className="hydrophone-body">
@@ -548,10 +564,18 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                         <div className="morse-lamp-info">
                           <strong>
                             {playingPulseIdx !== null
-                              ? `IMPULS-GRUPPE ${playingPulseIdx + 1} / 4 LÄUFT…`
-                              : 'BEREIT ZUM ZÄHLEN'}
+                              ? t(
+                                  `IMPULS-GRUPPE ${playingPulseIdx + 1} / 4 LÄUFT…`,
+                                  `PULSE GROUP ${playingPulseIdx + 1} / 4 PLAYING…`
+                                )
+                              : t('BEREIT ZUM ZÄHLEN', 'READY TO COUNT')}
                           </strong>
-                          <span>Zählt die Licht-/Ton-Impulse jeder Gruppe → Katalog/Log bei {cfg.p1Name} (Wand 3)</span>
+                          <span>
+                            {t(
+                              `Zählt die Licht-/Ton-Impulse jeder Gruppe → Katalog/Log bei ${cfg.p1Name} (Wand 3)`,
+                              `Count the light/sound pulses of each group → Catalog/Log at ${cfg.p1Name} (Wall 3)`
+                            )}
+                          </span>
                         </div>
                       </div>
                       <div className="morse-btn-grid">
@@ -562,7 +586,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                             className={`industrial-btn cyan-btn ${playingPulseIdx === idx ? 'pulse-glow' : ''}`}
                             onClick={() => playPulseGroup(idx, cnt)}
                           >
-                            <Volume2 size={15} /> GRUPPE {idx + 1}
+                            <Volume2 size={15} /> {t('GRUPPE', 'GROUP')} {idx + 1}
                           </button>
                         ))}
                       </div>
@@ -576,12 +600,17 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
           {/* Meta Formula Plaque (System 8) */}
           <section className="abyss-panel" style={{ left: 692, top: 66, width: 534, height: 392 }}>
             <div className="abyss-title-bar">
-              <span>META-FORMEL · FINALCODE (SYSTEM 8)</span>
+              <span>{t('META-FORMEL · FINALCODE (SYSTEM 8)', 'META-FORMULA · FINAL CODE (SYSTEM 8)')}</span>
               <span className={`mini-led ${sevenReady ? 'led-green' : 'led-amber'}`} />
             </div>
             <div className="meta-formula-body">
               <div className="formula-card">
-                <strong>6-STELLIGER CODE (EINGABE BEI {cfg.p1Name} MITTE):</strong>
+                <strong>
+                  {t(
+                    `6-STELLIGER CODE (EINGABE BEI ${cfg.p1Name} MITTE):`,
+                    `6-DIGIT CODE (ENTER AT ${cfg.p1Name} CENTER):`
+                  )}
+                </strong>
                 {cfg.sys8.formulaRows.map((row) => (
                   <div key={row.digits} className="formula-row">
                     <span>{row.digits}:</span>
@@ -631,7 +660,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 </div>
                 <div className={`log-safe-body ${err1 ? 'shake-error' : ''}`}>
                   <div className="abyss-engraving">
-                    <strong>SCHAFFNER-ANWEISUNG:</strong>
+                    <strong>{t('SCHAFFNER-ANWEISUNG:', 'CONDUCTOR INSTRUCTION:')}</strong>
                     <p>{cfg.sys1.ruleTextP2}</p>
                   </div>
                   <div className="pin-display-row">
@@ -656,7 +685,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       disabled={state.sys1Solved || state.sys1Digits.length < 4}
                       onClick={() => dispatch({ type: 'SYS1_SUBMIT', by: 'p2' })}
                     >
-                      {state.sys1Solved ? 'OFFEN ✓' : 'ÖFFNEN'}
+                      {state.sys1Solved ? t('OFFEN ✓', 'OPEN ✓') : t('ÖFFNEN', 'OPEN')}
                     </button>
                   </div>
                   <div className="log-numpad-row">
@@ -697,27 +726,42 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 <div className="abyss-plate-body center-stack">
                   {state.sys4ItemLoc === 'locked' ? (
                     <div className="abyss-offline-box">
-                      <strong>KOFFER NOCH ZU</strong>
-                      <span>Öffne zuerst das Koffer-Zahlenschloss (System 1 links)</span>
+                      <strong>{t('KOFFER NOCH ZU', 'SUITCASE STILL LOCKED')}</strong>
+                      <span>
+                        {t(
+                          'Öffne zuerst das Koffer-Zahlenschloss (System 1 links)',
+                          'Open the suitcase combination lock first (System 1 on the left)'
+                        )}
+                      </span>
                     </div>
                   ) : state.sys4ItemLoc === 'p2' ? (
                     <div className="transfer-ready-card">
-                      <strong>{cfg.sys4.transferName} gefunden!</strong>
+                      <strong>{t(`${cfg.sys4.transferName} gefunden!`, `${cfg.sys4.transferName} found!`)}</strong>
                       <p>
-                        Schiebe die gelochte Karte durch den Postschlitz in den Schlafwagen (Wand 3), um das 5-Buchstaben-Wort abzulesen!
+                        {t(
+                          'Schiebe die gelochte Karte durch den Postschlitz in den Schlafwagen (Wand 3), um das 5-Buchstaben-Wort abzulesen!',
+                          'Slide the punched card through the mail slot into the Sleeper Car (Wall 3) to read the 5-letter word!'
+                        )}
                       </p>
                       <button
                         type="button"
                         className="industrial-btn cyan-btn"
                         onClick={() => dispatch({ type: 'SYS4_SEND', from: 'p2' })}
                       >
-                        <ArrowRightLeft size={16} /> PER POSTSCHLITZ → SCHLAFWAGEN
+                        <ArrowRightLeft size={16} /> {t('PER POSTSCHLITZ → SCHLAFWAGEN', 'VIA MAIL SLOT → SLEEPER CAR')}
                       </button>
                     </div>
                   ) : (
                     <div className="transfer-ready-card is-sent">
-                      <strong>{cfg.sys4.transferName} im Schlafwagen ✓</strong>
-                      <p>Spieler 1 kann die Lochkarte jetzt auf die 3×5-Buchstaben-Tabelle legen!</p>
+                      <strong>
+                        {t(`${cfg.sys4.transferName} im Schlafwagen ✓`, `${cfg.sys4.transferName} in Sleeper Car ✓`)}
+                      </strong>
+                      <p>
+                        {t(
+                          'Spieler 1 kann die Lochkarte jetzt auf die 3×5-Buchstaben-Tabelle legen!',
+                          'Player 1 can now place the punch card onto the 3×5 letter table!'
+                        )}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -734,20 +778,26 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 <div className={`kiel-panel-body ${err4 ? 'shake-error' : ''}`}>
                   <div className="rohrpost-bar">
                     {state.sys4ItemLoc === 'locked' ? (
-                      <span>Fach verriegelt (erst System 1 lösen)</span>
+                      <span>{t('Fach verriegelt (erst System 1 lösen)', 'Compartment locked (solve System 1 first)')}</span>
                     ) : state.sys4ItemLoc === 'p2' ? (
                       <>
-                        <span>{cfg.sys4.transferName} bereit!</span>
+                        <span>{t(`${cfg.sys4.transferName} bereit!`, `${cfg.sys4.transferName} ready!`)}</span>
                         <button
                           type="button"
                           className="industrial-btn cyan-btn sm-btn"
                           onClick={() => dispatch({ type: 'SYS4_SEND', from: 'p2' })}
                         >
-                          <ArrowRightLeft size={13} /> → AN {cfg.p1Name.split(' ')[0]} SENDEN
+                          <ArrowRightLeft size={13} />{' '}
+                          {t(
+                            `→ AN ${cfg.p1Name.replace(/\s*\(.*\)$/, '')} SENDEN`,
+                            `→ SEND TO ${cfg.p1Name.replace(/\s*\(.*\)$/, '')}`
+                          )}
                         </button>
                       </>
                     ) : (
-                      <span className="rohr-sent">{cfg.sys4.transferName} bei {cfg.p1Name} ✓</span>
+                      <span className="rohr-sent">
+                        {t(`${cfg.sys4.transferName} bei ${cfg.p1Name} ✓`, `${cfg.sys4.transferName} at ${cfg.p1Name} ✓`)}
+                      </span>
                     )}
                   </div>
 
@@ -771,12 +821,12 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       disabled={state.sys4Solved || state.sys4Word.length < cfg.sys4.targetWord.length}
                       onClick={() => dispatch({ type: 'SYS4_SUBMIT', by: 'p2' })}
                     >
-                      {state.sys4Solved ? 'OK ✓' : 'PRÜFEN'}
+                      {state.sys4Solved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
                     </button>
                   </div>
 
                   <div className="abyss-qwertz">
-                    {QWERTZ_ROWS.map((row, idx) => (
+                    {keyRows.map((row, idx) => (
                       <div key={idx} className="qwertz-row">
                         {row.map((ch) => (
                           <button
@@ -804,8 +854,8 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                 </div>
                 {!state.sys4Solved ? (
                   <div className="abyss-offline-box compact">
-                    <strong>TAFEL VERRIEGELT</strong>
-                    <span>Erst Codewort (System 4 oben) eingeben</span>
+                    <strong>{t('TAFEL VERRIEGELT', 'TABLE LOCKED')}</strong>
+                    <span>{t('Erst Codewort (System 4 oben) eingeben', 'Enter codeword (System 4 above) first')}</span>
                   </div>
                 ) : (
                   <div className="cipher-strip-panel">
@@ -824,7 +874,10 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       })}
                     </div>
                     <div className="abyss-strip">
-                      Oben: Geheim-Buchstabe · Unten: Klartext-Buchstabe
+                      {t(
+                        'Oben: Geheim-Buchstabe · Unten: Klartext-Buchstabe',
+                        'Top: Cipher Letter · Bottom: Plaintext Letter'
+                      )}
                     </div>
                   </div>
                 )}
@@ -878,7 +931,10 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                     </div>
 
                     <div className="abyss-strip">
-                      Klicke ein Modul an, um es zwischen {cfg.sys7.leftLabel} und {cfg.sys7.rightLabel} zu wechseln.
+                      {t(
+                        `Klicke ein Modul an, um es zwischen ${cfg.sys7.leftLabel} und ${cfg.sys7.rightLabel} zu wechseln.`,
+                        `Click a module to move it between ${cfg.sys7.leftLabel} and ${cfg.sys7.rightLabel}.`
+                      )}
                     </div>
 
                     <button
@@ -887,7 +943,7 @@ export const ChapterPlayer2: React.FC<ChapterPlayer2Props> = ({ state, isSolo, d
                       disabled={state.sys7Solved}
                       onClick={() => dispatch({ type: 'SYS7_SUBMIT', by: 'p2' })}
                     >
-                      {state.sys7Solved ? 'BALANCE STABIL ✓' : 'BALANCE SPERREN'}
+                      {state.sys7Solved ? t('BALANCE STABIL ✓', 'BALANCE STABLE ✓') : t('BALANCE SPERREN', 'LOCK BALANCE')}
                     </button>
                   </div>
                 </section>

@@ -2,12 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { Delete, Sparkles, Thermometer } from 'lucide-react';
 import { DraggableProp } from '../components/DraggableProp';
 import { bunkerAudio } from '../game/audio';
+import { useLang } from '../i18n/lang';
 import { AirlockPanel } from './AirlockPanel';
 import { LAB_CODE_KEYS, LAB_SEQ_SYMBOLS, LAB_TARGET_SEQUENCE } from './constants';
 import { DeconButton } from './DeconButton';
 import { ItemInspectorModal } from './ItemInspectorModal';
 import { Lab13Symbol } from './Lab13Symbols';
-import { Lab13Action, Lab13State, LabItemId } from './types';
+import { Lab13Action, Lab13State, LabItemId, SeqSymbolId } from './types';
+
+const SEQ_SYMBOL_LABELS_EN: Record<SeqSymbolId, string> = {
+  dna: 'DNA',
+  biohazard: 'BIOHAZARD',
+  molecule: 'MOLECULE',
+  shield: 'SHIELD',
+  atom: 'ATOM',
+  pipette: 'PIPETTE',
+};
 
 interface Player2LabProps {
   state: Lab13State;
@@ -26,6 +36,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
   modalOpen,
   dispatch,
 }) => {
+  const { lang, t } = useLang();
   const [uvOn, setUvOn] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem('lab13-uv-on') === '1';
@@ -123,7 +134,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
       onPointerMove={handleStagePointerMove}
     >
       <div className="lab-grid-bg" />
-      <div className="lab-desk-badge">KAMMER B · UV-ANALYSE &amp; DEKONTAMINATION</div>
+      <div className="lab-desk-badge">{t('KAMMER B · UV-ANALYSE & DEKONTAMINATION', 'CHAMBER B · UV ANALYSIS & DECONTAMINATION')}</div>
 
       {/* Live UV Cursor Halo across the entire Kammer B Desk! */}
       {uvOn && (
@@ -141,7 +152,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 28, top: 36, width: 396, height: 152 }}>
         <div className="lab-title-bar">
-          <span>UV-LAMPE &amp; THERMOSTAT</span>
+          <span>{t('UV-LAMPE & THERMOSTAT', 'UV LAMP & THERMOSTAT')}</span>
           <span className={`mini-led ${uvOn ? 'led-uv pulse' : 'led-amber'}`} />
         </div>
 
@@ -153,10 +164,12 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
               onClick={toggleUv}
             >
               <Sparkles size={16} />
-              <span>UV-LAMPE: {uvOn ? 'AN' : 'AUS'}</span>
+              <span>{t('UV-LAMPE', 'UV LAMP')}: {uvOn ? t('AN', 'ON') : t('AUS', 'OFF')}</span>
             </button>
             <small>
-              {uvOn ? 'Maus über Wände & Objekte bewegen!' : 'Aktivieren für unsichtbare UV-Tinte'}
+              {uvOn
+                ? t('Maus über Wände & Objekte bewegen!', 'Move mouse over walls & objects!')
+                : t('Aktivieren für unsichtbare UV-Tinte', 'Enable to reveal invisible UV ink')}
             </small>
           </div>
 
@@ -193,14 +206,19 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 28, top: 204, width: 396, height: 242 }}>
         <div className="lab-title-bar">
-          <span>UV-WANDTAFEL · PATHOGEN-SEQUENZ</span>
+          <span>{t('UV-WANDTAFEL · PATHOGEN-SEQUENZ', 'UV WALL BOARD · PATHOGEN SEQUENCE')}</span>
           <span className={`mini-led ${uvOn ? 'led-uv' : 'led-red'}`} />
         </div>
 
         <div className="uv-wall-surface">
           <div className="uv-wall-blank-msg">
-            MATTE GLASFLÄCHE
-            <small>Unter normalem Licht nichts sichtbar… (UV-Lampe an &amp; drüberfahren!)</small>
+            {t('MATTE GLASFLÄCHE', 'FROSTED GLASS PANEL')}
+            <small>
+              {t(
+                'Unter normalem Licht nichts sichtbar… (UV-Lampe an & drüberfahren!)',
+                'Nothing visible under normal light… (Turn on UV lamp & scan!)'
+              )}
+            </small>
           </div>
 
           {/* Real Cursor-Masked UV Ink Layer! */}
@@ -211,10 +229,13 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                 clipPath: `circle(115px at ${uvWallX}px ${uvWallY - 34}px)`,
               }}
             >
-              <div className="uv-wall-title">UV-SEQUENZ FÜR FILTER-TERMINAL (A):</div>
+              <div className="uv-wall-title">
+                {t('UV-SEQUENZ FÜR FILTER-TERMINAL (A):', 'UV SEQUENCE FOR FILTER TERMINAL (A):')}
+              </div>
               <div className="uv-seq-cards">
                 {LAB_TARGET_SEQUENCE.map((symId, idx) => {
-                  const label = LAB_SEQ_SYMBOLS.find((s) => s.id === symId)?.label ?? symId;
+                  const deLabel = LAB_SEQ_SYMBOLS.find((s) => s.id === symId)?.label ?? symId;
+                  const label = lang === 'en' ? SEQ_SYMBOL_LABELS_EN[symId] : deLabel;
                   return (
                     <div key={symId} className="uv-seq-item">
                       <span className="uv-seq-num">{idx + 1}.</span>
@@ -234,13 +255,13 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 28, top: 462, width: 396, height: 226 }}>
         <div className="lab-title-bar">
-          <span>UV-GLASPLATTE · HELIX-NOTIZEN</span>
+          <span>{t('UV-GLASPLATTE · HELIX-NOTIZEN', 'UV GLASS PLATE · HELIX NOTES')}</span>
         </div>
 
         <div className="uv-wall-surface uv-rules-surface">
           <div className="uv-wall-blank-msg">
-            GLASPLATTE B-13
-            <small>Mit UV-Lampe ableuchten!</small>
+            {t('GLASPLATTE B-13', 'GLASS PLATE B-13')}
+            <small>{t('Mit UV-Lampe ableuchten!', 'Scan with UV lamp!')}</small>
           </div>
 
           {uvOn && (
@@ -250,9 +271,20 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                 clipPath: `circle(125px at ${uvRulesX}px ${uvRulesY - 34}px)`,
               }}
             >
-              <div className="uv-wall-title">HELIX-REIHENFOLGE (REGELN 4–5):</div>
-              <p>• Regel 4: Der <strong>Kristall</strong> folgt direkt auf die <strong>Flamme</strong> (Pos. 4).</p>
-              <p>• Regel 5: Das <strong>Blatt</strong> steht zwischen <strong>Tropfen</strong> und <strong>Flamme</strong> (Pos. 2).</p>
+              <div className="uv-wall-title">
+                {t('HELIX-REIHENFOLGE (REGELN 4–5):', 'HELIX SEQUENCE (RULES 4–5):')}
+              </div>
+              {lang === 'en' ? (
+                <>
+                  <p>• Rule 4: The <strong>Crystal</strong> immediately follows the <strong>Flame</strong> (Pos. 4).</p>
+                  <p>• Rule 5: The <strong>Leaf</strong> sits between <strong>Drop</strong> and <strong>Flame</strong> (Pos. 2).</p>
+                </>
+              ) : (
+                <>
+                  <p>• Regel 4: Der <strong>Kristall</strong> folgt direkt auf die <strong>Flamme</strong> (Pos. 4).</p>
+                  <p>• Regel 5: Das <strong>Blatt</strong> steht zwischen <strong>Tropfen</strong> und <strong>Flamme</strong> (Pos. 2).</p>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -263,7 +295,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 446, top: 36, width: 416, height: 300 }}>
         <div className="lab-title-bar">
-          <span>MATERIAL-SCHLEUSE (A ↔ B)</span>
+          <span>{t('MATERIAL-SCHLEUSE (A ↔ B)', 'MATERIAL AIRLOCK (A ↔ B)')}</span>
           <span className="mini-led led-green" />
         </div>
         <AirlockPanel
@@ -279,7 +311,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 446, top: 356, width: 416, height: 332 }}>
         <div className="lab-title-bar">
-          <span>QUARANTÄNE-TRESOR · CODEWORT</span>
+          <span>{t('QUARANTÄNE-TRESOR · CODEWORT', 'QUARANTINE VAULT · CODEWORD')}</span>
           <span
             className={`mini-led ${
               state.codeSolved ? 'led-green' : state.sequenceSolved ? 'led-amber pulse' : 'led-red'
@@ -290,7 +322,9 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
         {!state.sequenceSolved ? (
           <div className="shutter-closed lab-shutter">
             <div className="shutter-slats" />
-            <div className="shutter-label">GESPERRT · PATHOGEN-FILTER (KAMMER A) AKTIVIEREN</div>
+            <div className="shutter-label">
+              {t('GESPERRT · PATHOGEN-FILTER (KAMMER A) AKTIVIEREN', 'LOCKED · ACTIVATE PATHOGEN FILTER (CHAMBER A)')}
+            </div>
           </div>
         ) : (
           <div className={`copper-lock-frame lab-code-wrap ${isCodeError ? 'shake-error' : ''}`}>
@@ -305,8 +339,8 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                 className="code-clear-btn code-bs-btn"
                 disabled={state.codeSolved || state.codeInput.length === 0}
                 onClick={() => dispatch({ type: 'BACKSPACE_CODE', by: 'p2' })}
-                title="Letztes Zeichen löschen (Backspace)"
-                aria-label="Letztes Zeichen löschen"
+                title={t('Letztes Zeichen löschen (Backspace)', 'Delete last character (Backspace)')}
+                aria-label={t('Letztes Zeichen löschen', 'Delete last character')}
               >
                 <Delete size={15} />
               </button>
@@ -356,16 +390,16 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                 disabled={state.codeSolved || state.codeInput.length < 5}
                 onClick={() => dispatch({ type: 'SUBMIT_CODE', by: 'p2' })}
               >
-                {state.codeSolved ? 'OK ✓' : 'PRÜFEN'}
+                {state.codeSolved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
               </button>
             </div>
 
             <div className={`lab-status-strip ${isCodeError ? 'is-error' : ''}`}>
               {state.codeSolved
-                ? 'CODEWORT AKZEPTIERT ✓ · SCHLEUSE ÖFFNEN AKTIV!'
+                ? t('CODEWORT AKZEPTIERT ✓ · SCHLEUSE ÖFFNEN AKTIV!', 'CODEWORD ACCEPTED ✓ · OPEN AIRLOCK ACTIVE!')
                 : isCodeError
-                  ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
-                  : '5-stelliges Codewort eingeben · Enter zum Prüfen'}
+                  ? t('FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT', 'WRONG CODEWORD – INPUT RESET')
+                  : t('5-stelliges Codewort eingeben · Enter zum Prüfen', 'Enter 5-letter codeword · Press Enter to check')}
             </div>
           </div>
         )}
@@ -376,31 +410,45 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 884, top: 36, width: 368, height: 410 }}>
         <div className="lab-title-bar">
-          <span>UV-ANALYSE · KURZANLEITUNG</span>
+          <span>{t('UV-ANALYSE · KURZANLEITUNG', 'UV ANALYSIS · QUICK GUIDE')}</span>
         </div>
         <div className="lab-ref-body">
           <div className="lab-ref-card">
-            <strong>1. Objekte mit UV untersuchen</strong>
-            <p>
-              Klicke in der <strong>Material-Schleuse</strong> bei einem empfangenen Objekt auf{' '}
-              <strong>„Prüfen“</strong>. Schalte die UV-Lampe AN und bewege die Maus über{' '}
-              <strong>Vorder- &amp; Rückseite</strong>!
-            </p>
+            <strong>{t('1. Objekte mit UV untersuchen', '1. Inspect objects with UV')}</strong>
+            {lang === 'en' ? (
+              <p>
+                Click <strong>"Inspect"</strong> on a received item in the <strong>Material Airlock</strong>. Turn the
+                UV lamp ON and move your mouse across both the <strong>front &amp; back</strong>!
+              </p>
+            ) : (
+              <p>
+                Klicke in der <strong>Material-Schleuse</strong> bei einem empfangenen Objekt auf{' '}
+                <strong>„Prüfen“</strong>. Schalte die UV-Lampe AN und bewege die Maus über{' '}
+                <strong>Vorder- &amp; Rückseite</strong>!
+              </p>
+            )}
           </div>
           <div className="lab-ref-card">
-            <strong>2. Wände &amp; Glasplatten ableuchten</strong>
-            <p>
-              Auch direkt auf deinem Labortisch gibt es <strong>unsichtbare UV-Tinte</strong> (z. B. die matte
-              UV-Wandtafel links!).
-            </p>
+            <strong>{t('2. Wände & Glasplatten ableuchten', '2. Scan walls & glass plates')}</strong>
+            {lang === 'en' ? (
+              <p>
+                There is also <strong>invisible UV ink</strong> right on your lab desk (e.g., the frosted UV wall board
+                on the left!).
+              </p>
+            ) : (
+              <p>
+                Auch direkt auf deinem Labortisch gibt es <strong>unsichtbare UV-Tinte</strong> (z. B. die matte
+                UV-Wandtafel links!).
+              </p>
+            )}
           </div>
           <div className="lab-ref-card">
-            <strong>3. Pathogen-Symbole (Referenz)</strong>
+            <strong>{t('3. Pathogen-Symbole (Referenz)', '3. Pathogen Symbols (Reference)')}</strong>
             <div className="ref-sym-grid">
               {LAB_SEQ_SYMBOLS.map((s) => (
                 <div key={s.id} className="ref-sym-chip">
                   <Lab13Symbol id={s.id} size={18} color="#38bdf8" />
-                  <span>{s.label}</span>
+                  <span>{lang === 'en' ? SEQ_SYMBOL_LABELS_EN[s.id] : s.label}</span>
                 </div>
               ))}
             </div>
@@ -431,17 +479,22 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
         zIndex={zMap.checklistCover}
         resetSignal={resetSignal}
         onFocus={() => bringToFront('checklistCover')}
-        title="Labor-Checkliste B-13"
+        title={t('Labor-Checkliste B-13', 'Lab Checklist B-13')}
       >
         <div className="lab-checklist-cover" style={{ width: 368, height: 174 }}>
           <div className="checklist-clip" />
-          <div className="checklist-head">LABOR-CHECKLISTE · SCHICHT B-13</div>
+          <div className="checklist-head">{t('LABOR-CHECKLISTE · SCHICHT B-13', 'LAB CHECKLIST · SHIFT B-13')}</div>
           <ul>
-            <li>☑ UV-Spektrallampe kalibriert (365 nm)</li>
-            <li>☑ Pneumatik-Schleuse druckgeprüft</li>
-            <li>☐ Glasplatte B-13 abwischen (klebt lose auf der Ablage!)</li>
+            <li>{t('☑ UV-Spektrallampe kalibriert (365 nm)', '☑ UV spectral lamp calibrated (365 nm)')}</li>
+            <li>{t('☑ Pneumatik-Schleuse druckgeprüft', '☑ Pneumatic airlock pressure-tested')}</li>
+            <li>
+              {t(
+                '☐ Glasplatte B-13 abwischen (klebt lose auf der Ablage!)',
+                '☐ Wipe Glass Plate B-13 (sitting loose on the tray!)'
+              )}
+            </li>
           </ul>
-          <small>Dr. M. Voss · Bio-Archiv</small>
+          <small>{t('Dr. M. Voss · Bio-Archiv', 'Dr. M. Voss · Bio-Archive')}</small>
         </div>
       </DraggableProp>
 

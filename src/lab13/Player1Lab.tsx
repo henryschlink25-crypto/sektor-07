@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Cpu, Delete, FlaskConical } from 'lucide-react';
 import { DraggableProp } from '../components/DraggableProp';
+import { useLang } from '../i18n/lang';
 import { AirlockPanel } from './AirlockPanel';
 import { LAB_REAGENT_META, LAB_SEQ_SYMBOLS } from './constants';
 import { DeconButton } from './DeconButton';
 import { ItemInspectorModal } from './ItemInspectorModal';
 import { Lab13Symbol } from './Lab13Symbols';
-import { Lab13Action, Lab13State, LabItemId } from './types';
+import { Lab13Action, Lab13State, LabItemId, SeqSymbolId } from './types';
+
+const SEQ_SYMBOL_LABELS_EN: Record<SeqSymbolId, string> = {
+  dna: 'DNA',
+  biohazard: 'BIOHAZARD',
+  molecule: 'MOLECULE',
+  shield: 'SHIELD',
+  atom: 'ATOM',
+  pipette: 'PIPETTE',
+};
 
 interface Player1LabProps {
   state: Lab13State;
@@ -25,6 +35,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
   modalOpen,
   dispatch,
 }) => {
+  const { lang, t } = useLang();
   const [inspectingItem, setInspectingItem] = useState<LabItemId | null>(null);
   const [isPinError, setIsPinError] = useState(false);
   const [isAntidoteError, setIsAntidoteError] = useState(false);
@@ -109,14 +120,14 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
   return (
     <div className="console-stage lab-stage lab-p1">
       <div className="lab-grid-bg" />
-      <div className="lab-desk-badge">KAMMER A · PROBEN &amp; SYNTHESE</div>
+      <div className="lab-desk-badge">{t('KAMMER A · PROBEN & SYNTHESE', 'CHAMBER A · SAMPLES & SYNTHESIS')}</div>
 
       {/* =========================================================
           PANEL 1 (TOP LEFT): BIOMETRIE-PIN-TERMINAL (PHASE 1)
          ========================================================= */}
       <section className="lab-panel" style={{ left: 28, top: 36, width: 396, height: 300 }}>
         <div className="lab-title-bar">
-          <span>BIOMETRIE-PIN · PROBEN-SCHRANK</span>
+          <span>{t('BIOMETRIE-PIN · PROBEN-SCHRANK', 'BIOMETRIC PIN · SAMPLE CABINET')}</span>
           <span className={`mini-led ${state.pinSolved ? 'led-green' : 'led-amber pulse'}`} />
         </div>
 
@@ -133,7 +144,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
               disabled={state.pinSolved || state.pinInput.length < 4}
               onClick={() => dispatch({ type: 'SUBMIT_PIN', by: 'p1' })}
             >
-              {state.pinSolved ? 'OK ✓' : 'PRÜFEN'}
+              {state.pinSolved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
             </button>
           </div>
 
@@ -170,7 +181,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
               className="pin-key pin-fn"
               disabled={state.pinSolved || state.pinInput.length === 0}
               onClick={() => dispatch({ type: 'BACKSPACE_PIN', by: 'p1' })}
-              aria-label="Letzte Ziffer löschen"
+              aria-label={t('Letzte Ziffer löschen', 'Delete last digit')}
             >
               <Delete size={15} />
             </button>
@@ -178,10 +189,10 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
 
           <div className={`lab-status-strip ${isPinError ? 'is-error' : ''}`}>
             {state.pinSolved
-              ? 'SCHRANK OFFEN ✓ · TATORT-POLAROID IN SCHLEUSE!'
+              ? t('SCHRANK OFFEN ✓ · TATORT-POLAROID IN SCHLEUSE!', 'CABINET OPEN ✓ · EVIDENCE POLAROID IN AIRLOCK!')
               : isPinError
-                ? 'FALSCHER PIN! AUSWEIS UNTER UV (KAMMER B) PRÜFEN'
-                : '4-stelligen PIN eingeben (oder über Tastatur tippen)'}
+                ? t('FALSCHER PIN! AUSWEIS UNTER UV (KAMMER B) PRÜFEN', 'WRONG PIN! CHECK BADGE UNDER UV (CHAMBER B)')
+                : t('4-stelligen PIN eingeben (oder über Tastatur tippen)', 'Enter 4-digit PIN (or type via keyboard)')}
           </div>
         </div>
       </section>
@@ -191,23 +202,26 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 446, top: 36, width: 416, height: 300 }}>
         <div className="lab-title-bar">
-          <span>ANTIDOT-SYNTHESE · DOSIERER</span>
+          <span>{t('ANTIDOT-SYNTHESE · DOSIERER', 'ANTIDOTE SYNTHESIS · DISPENSER')}</span>
           <span className="temp-live-pill">TEMP (B): {state.temperature} °C</span>
         </div>
 
         {!state.pinSolved ? (
           <div className="shutter-closed lab-shutter">
             <div className="shutter-slats" />
-            <div className="shutter-label">GESPERRT · ERST BIOMETRIE-PIN (PHASE 1) LÖSEN</div>
+            <div className="shutter-label">
+              {t('GESPERRT · ERST BIOMETRIE-PIN (PHASE 1) LÖSEN', 'LOCKED · SOLVE BIOMETRIC PIN (PHASE 1) FIRST')}
+            </div>
           </div>
         ) : (
           <div className={`synth-body ${isAntidoteError ? 'shake-error' : ''}`}>
             <div className="reagent-tubes-row">
               {LAB_REAGENT_META.map((r, idx) => {
                 const val = state.reagents[idx];
+                const reagentLabel = lang === 'en' ? r.label.replace('REAGENZ', 'REAGENT') : r.label;
                 return (
                   <div key={r.label} className="reagent-col">
-                    <span className="reagent-label">{r.label}</span>
+                    <span className="reagent-label">{reagentLabel}</span>
                     <div className="reagent-tube-shell">
                       <div
                         className="reagent-liquid"
@@ -250,14 +264,18 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
                 onClick={() => dispatch({ type: 'SUBMIT_ANTIDOTE', by: 'p1' })}
               >
                 <FlaskConical size={15} />
-                <span>{state.antidoteSolved ? 'ANTIDOT BEREIT ✓' : 'SYNTHETISIEREN'}</span>
+                <span>
+                  {state.antidoteSolved
+                    ? t('ANTIDOT BEREIT ✓', 'ANTIDOTE READY ✓')
+                    : t('SYNTHETISIEREN', 'SYNTHESIZE')}
+                </span>
               </button>
               <div className={`lab-status-strip ${isAntidoteError ? 'is-error' : ''}`}>
                 {state.antidoteSolved
-                  ? 'DEKON-CHIPKARTE AUF KAMMER B FREIGEGEBEN!'
+                  ? t('DEKON-CHIPKARTE AUF KAMMER B FREIGEGEBEN!', 'DECON KEYCARD RELEASED IN CHAMBER B!')
                   : isAntidoteError
-                    ? 'FEHLREAKTION! ml-WERTE & TEMPERATUR (B) PRÜFEN'
-                    : 'ml-Werte & Temperatur (B) laut Polaroid-UV einstellen'}
+                    ? t('FEHLREAKTION! ml-WERTE & TEMPERATUR (B) PRÜFEN', 'BAD REACTION! CHECK ml VALUES & TEMP (B)')
+                    : t('ml-Werte & Temperatur (B) laut Polaroid-UV einstellen', 'Set ml values & temp (B) per Polaroid UV')}
               </div>
             </div>
           </div>
@@ -269,7 +287,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 884, top: 36, width: 368, height: 300 }}>
         <div className="lab-title-bar">
-          <span>MATERIAL-SCHLEUSE (A ↔ B)</span>
+          <span>{t('MATERIAL-SCHLEUSE (A ↔ B)', 'MATERIAL AIRLOCK (A ↔ B)')}</span>
           <span className="mini-led led-green" />
         </div>
         <AirlockPanel
@@ -286,24 +304,44 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 28, top: 356, width: 396, height: 332 }}>
         <div className="lab-title-bar">
-          <span>LABOR-PROTOKOLL · KAMMER A</span>
+          <span>{t('LABOR-PROTOKOLL · KAMMER A', 'LAB PROTOCOL · CHAMBER A')}</span>
         </div>
         <div className="protocol-status-body">
           <div className={`proto-step ${state.pinSolved ? 'is-done' : 'is-active'}`}>
-            <strong>1. Biometrie-Zugang</strong>
-            <span>Labor-Ausweis prüfen, umdrehen &amp; durch Schleuse senden</span>
+            <strong>{t('1. Biometrie-Zugang', '1. Biometric Access')}</strong>
+            <span>
+              {t(
+                'Labor-Ausweis prüfen, umdrehen & durch Schleuse senden',
+                'Inspect Lab Badge, flip & send through airlock'
+              )}
+            </span>
           </div>
           <div className={`proto-step ${state.antidoteSolved ? 'is-done' : state.pinSolved ? 'is-active' : ''}`}>
-            <strong>2. Antidot-Synthese</strong>
-            <span>Tatort-Polaroid an Kammer B senden · ml + °C abstimmen</span>
+            <strong>{t('2. Antidot-Synthese', '2. Antidote Synthesis')}</strong>
+            <span>
+              {t(
+                'Tatort-Polaroid an Kammer B senden · ml + °C abstimmen',
+                'Send Evidence Polaroid to Chamber B · sync ml + °C'
+              )}
+            </span>
           </div>
           <div className={`proto-step ${state.sequenceSolved ? 'is-done' : state.antidoteSolved ? 'is-active' : ''}`}>
-            <strong>3. Pathogen-Filter</strong>
-            <span>Dekon-Chipkarte von B empfangen, einstecken &amp; UV-Symbole tippen</span>
+            <strong>{t('3. Pathogen-Filter', '3. Pathogen Filter')}</strong>
+            <span>
+              {t(
+                'Dekon-Chipkarte von B empfangen, einstecken & UV-Symbole tippen',
+                'Receive Decon Keycard from B, insert & enter UV symbols'
+              )}
+            </span>
           </div>
           <div className={`proto-step ${state.codeSolved ? 'is-done' : state.sequenceSolved ? 'is-active' : ''}`}>
-            <strong>4. Projekt Helix &amp; Dekon</strong>
-            <span>Akte umdrehen &amp; an B senden · gemeinsam Schleuse öffnen</span>
+            <strong>{t('4. Projekt Helix & Dekon', '4. Project Helix & Decon')}</strong>
+            <span>
+              {t(
+                'Akte umdrehen & an B senden · gemeinsam Schleuse öffnen',
+                'Flip file & send to B · open airlock together'
+              )}
+            </span>
           </div>
         </div>
       </section>
@@ -313,23 +351,31 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
          ========================================================= */}
       <section className="lab-panel" style={{ left: 446, top: 356, width: 416, height: 332 }}>
         <div className="lab-title-bar">
-          <span>PATHOGEN-FILTER · SEQUENZ</span>
+          <span>{t('PATHOGEN-FILTER · SEQUENZ', 'PATHOGEN FILTER · SEQUENCE')}</span>
           <span className={`mini-led ${state.sequenceSolved ? 'led-green' : chipInserted ? 'led-amber pulse' : 'led-red'}`} />
         </div>
 
         {!state.antidoteSolved ? (
           <div className="shutter-closed lab-shutter">
             <div className="shutter-slats" />
-            <div className="shutter-label">GESPERRT · ERST ANTIDOT (PHASE 2) SYNTHETISIEREN</div>
+            <div className="shutter-label">
+              {t('GESPERRT · ERST ANTIDOT (PHASE 2) SYNTHETISIEREN', 'LOCKED · SYNTHESIZE ANTIDOTE (PHASE 2) FIRST')}
+            </div>
           </div>
         ) : !chipInserted ? (
           <div className="chip-reader-wait">
             <Cpu size={42} color={hasKeycardInHand ? '#22d3ee' : '#64748b'} />
-            <strong>KARTENLESER BEREIT</strong>
+            <strong>{t('KARTENLESER BEREIT', 'CARD READER READY')}</strong>
             <p>
               {hasKeycardInHand
-                ? 'Dekon-Chipkarte liegt in deiner Schleuse – jetzt einstecken!'
-                : 'Warte auf Dekon-Chipkarte aus Kammer B (per Material-Schleuse senden)!'}
+                ? t(
+                    'Dekon-Chipkarte liegt in deiner Schleuse – jetzt einstecken!',
+                    'Decon Keycard is in your airlock – insert it now!'
+                  )
+                : t(
+                    'Warte auf Dekon-Chipkarte aus Kammer B (per Material-Schleuse senden)!',
+                    'Waiting for Decon Keycard from Chamber B (send via material airlock)!'
+                  )}
             </p>
             {hasKeycardInHand && (
               <button
@@ -337,7 +383,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
                 className="industrial-btn cyan-btn"
                 onClick={() => dispatch({ type: 'INSERT_KEYCARD', by: 'p1' })}
               >
-                <Cpu size={15} /> CHIPKARTE EINSTECKEN
+                <Cpu size={15} /> {t('CHIPKARTE EINSTECKEN', 'INSERT KEYCARD')}
               </button>
             )}
           </div>
@@ -376,7 +422,7 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
                   onClick={() => dispatch({ type: 'PRESS_SEQ_SYMBOL', symbol: item.id, by: 'p1' })}
                 >
                   <Lab13Symbol id={item.id} size={24} color="#e2e8f0" />
-                  <span>{item.label}</span>
+                  <span>{lang === 'en' ? SEQ_SYMBOL_LABELS_EN[item.id] : item.label}</span>
                 </button>
               ))}
             </div>
@@ -388,14 +434,16 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
                 disabled={state.sequenceSolved || state.seqInput.length < 4}
                 onClick={() => dispatch({ type: 'SUBMIT_SEQ', by: 'p1' })}
               >
-                {state.sequenceSolved ? 'FILTER AKTIV ✓' : 'FILTER AKTIVIEREN'}
+                {state.sequenceSolved
+                  ? t('FILTER AKTIV ✓', 'FILTER ACTIVE ✓')
+                  : t('FILTER AKTIVIEREN', 'ACTIVATE FILTER')}
               </button>
               <div className={`lab-status-strip ${isSeqError ? 'is-error' : ''}`}>
                 {state.sequenceSolved
-                  ? 'AKTE „PROJEKT HELIX“ IN SCHLEUSE · TRESOR (B) OFFEN!'
+                  ? t('AKTE „PROJEKT HELIX“ IN SCHLEUSE · TRESOR (B) OFFEN!', '"PROJECT HELIX" FILE IN AIRLOCK · VAULT (B) OPEN!')
                   : isSeqError
-                    ? 'FALSCHE SEQUENZ! UV-WANDTAFEL AUF B PRÜFEN'
-                    : '4 Symbole laut UV-Wandtafel (B) eingeben'}
+                    ? t('FALSCHE SEQUENZ! UV-WANDTAFEL AUF B PRÜFEN', 'WRONG SEQUENCE! CHECK UV WALL BOARD IN B')
+                    : t('4 Symbole laut UV-Wandtafel (B) eingeben', 'Enter 4 symbols per UV wall board (B)')}
               </div>
             </div>
           </div>
@@ -425,11 +473,18 @@ export const Player1Lab: React.FC<Player1LabProps> = ({
         onFocus={() => bringToFront('labNote1')}
       >
         <div className="lab-memo-card" style={{ width: 354 }}>
-          <div className="lab-memo-head">SCHLEUSEN-HINWEIS · KAMMER A</div>
-          <p>
-            Klicke in der <strong>Material-Schleuse</strong> auf <strong>„Prüfen“</strong>, um Objekte groß anzusehen &amp;{' '}
-            <strong>umzudrehen</strong> – oder sende sie mit <strong>„→ B“</strong> rüber zur UV-Lampe!
-          </p>
+          <div className="lab-memo-head">{t('SCHLEUSEN-HINWEIS · KAMMER A', 'AIRLOCK NOTE · CHAMBER A')}</div>
+          {lang === 'en' ? (
+            <p>
+              Click <strong>"Inspect"</strong> in the <strong>Material Airlock</strong> to view items up close &amp;{' '}
+              <strong>flip them</strong> – or send them via <strong>"→ B"</strong> over to the UV lamp!
+            </p>
+          ) : (
+            <p>
+              Klicke in der <strong>Material-Schleuse</strong> auf <strong>„Prüfen“</strong>, um Objekte groß anzusehen &amp;{' '}
+              <strong>umzudrehen</strong> – oder sende sie mit <strong>„→ B“</strong> rüber zur UV-Lampe!
+            </p>
+          )}
         </div>
       </DraggableProp>
 

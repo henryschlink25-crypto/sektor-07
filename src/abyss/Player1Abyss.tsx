@@ -16,6 +16,7 @@ import { allSevenSystemsSolved } from './engine';
 import { PigpenGlyph } from './PigpenGlyphs';
 import { SurfaceButton } from './SurfaceButton';
 import { AbyssAction, AbyssState, AbyssView } from './types';
+import { useLang } from '../i18n/lang';
 
 interface Player1AbyssProps {
   state: AbyssState;
@@ -28,6 +29,20 @@ const QWERTZ_ROWS = [
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Y', 'X', 'C', 'V', 'B', 'N', 'M'],
 ];
+
+const QWERTY_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+];
+
+const CAPTAIN_LOG_EN: Record<string, string> = {
+  A: 'Oct 14 – Heavy storm at 12 knots. Periscope visibility down to zero.',
+  B: 'Oct 16 – Metallic sonar echo at 7 knots. Hull pressure rising.',
+  C: 'Oct 18 – Engines throttled to 3 knots. Leak in Section IV sealed.',
+  D: 'Oct 19 – Emergency dive at 9 knots. Radio contact with base lost.',
+  E: 'Oct 21 – Silent running at 4 knots. Dead silence on the seabed.',
+};
 
 function getRotatedHoles(rot: 0 | 90 | 180 | 270): Set<string> {
   const set = new Set<string>();
@@ -50,6 +65,7 @@ function getRotatedHoles(rot: 0 | 90 | 180 | 270): Set<string> {
 }
 
 export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispatch }) => {
+  const { lang, t } = useLang();
   const [view, setView] = useState<AbyssView>(1); // Start on Center Bridge!
   const [isLogErr, setIsLogErr] = useState(false);
   const [isPigpenErr, setIsPigpenErr] = useState(false);
@@ -87,11 +103,12 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
   const sonarActive = state.p2ReactorSolved && state.p5PigpenSolved;
   const sevenReady = allSevenSystemsSolved(state);
   const holes = getRotatedHoles(state.cardanRotation);
+  const keyRows = lang === 'en' ? QWERTY_ROWS : QWERTZ_ROWS;
 
   const views = [
-    { id: 0 as AbyssView, label: '1. SONAR & KARTE', badge: state.p6SonarSolved ? '✓' : '' },
-    { id: 1 as AbyssView, label: '2. STEUERPULT', badge: state.p8MetaCodeSolved ? '✓' : '' },
-    { id: 2 as AbyssView, label: '3. KAPITÄNS-KABINE', badge: state.p3LogSafeSolved ? '✓' : '' },
+    { id: 0 as AbyssView, label: t('1. SONAR & KARTE', '1. SONAR & CHART'), badge: state.p6SonarSolved ? '✓' : '' },
+    { id: 1 as AbyssView, label: t('2. STEUERPULT', '2. HELM CONSOLE'), badge: state.p8MetaCodeSolved ? '✓' : '' },
+    { id: 2 as AbyssView, label: t('3. KAPITÄNS-KABINE', "3. CAPTAIN'S CABIN"), badge: state.p3LogSafeSolved ? '✓' : '' },
   ];
 
   return (
@@ -105,20 +122,20 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           className="wall-arrow-btn"
           disabled={view === 0}
           onClick={() => setView((v) => Math.max(0, v - 1) as AbyssView)}
-          aria-label="Wand links"
+          aria-label={t('Wand links', 'Wall left')}
         >
           <ChevronLeft size={18} />
         </button>
         <div className="wall-tabs">
-          {views.map((t) => (
+          {views.map((v) => (
             <button
-              key={t.id}
+              key={v.id}
               type="button"
-              className={`wall-tab ${view === t.id ? 'is-active' : ''}`}
-              onClick={() => setView(t.id)}
+              className={`wall-tab ${view === v.id ? 'is-active' : ''}`}
+              onClick={() => setView(v.id)}
             >
-              <span>{t.label}</span>
-              {t.badge && <em className="tab-done">{t.badge}</em>}
+              <span>{v.label}</span>
+              {v.badge && <em className="tab-done">{v.badge}</em>}
             </button>
           ))}
         </div>
@@ -127,7 +144,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           className="wall-arrow-btn"
           disabled={view === 2}
           onClick={() => setView((v) => Math.min(2, v + 1) as AbyssView)}
-          aria-label="Wand rechts"
+          aria-label={t('Wand rechts', 'Wall right')}
         >
           <ChevronRight size={18} />
         </button>
@@ -139,7 +156,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           type="button"
           className="edge-turn-btn left"
           onClick={() => setView((v) => (v - 1) as AbyssView)}
-          title="Nach links drehen"
+          title={t('Nach links drehen', 'Turn left')}
         >
           <ChevronLeft size={26} />
         </button>
@@ -149,7 +166,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           type="button"
           className="edge-turn-btn right"
           onClick={() => setView((v) => (v + 1) as AbyssView)}
-          title="Nach rechts drehen"
+          title={t('Nach rechts drehen', 'Turn right')}
         >
           <ChevronRight size={26} />
         </button>
@@ -162,20 +179,20 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
         <>
           <section className="abyss-panel" style={{ left: 54, top: 66, width: 620, height: 616 }}>
             <div className="abyss-title-bar">
-              <span>SONAR-RIFFKARTE (A1–E5)</span>
+              <span>{t('SONAR-RIFFKARTE (A1–E5)', 'SONAR REEF CHART (A1–E5)')}</span>
               <span className="abyss-pill">
                 {state.p6SonarSolved
-                  ? 'KURS PROGRAMMIERT ✓'
+                  ? t('KURS PROGRAMMIERT ✓', 'COURSE LOCKED ✓')
                   : sonarActive
-                    ? `POS: ${SONAR_COLS[state.subPos.x]}${SONAR_ROWS[state.subPos.y]} · BOJEN: ${state.buoysCollected}/3`
+                    ? `POS: ${SONAR_COLS[state.subPos.x]}${SONAR_ROWS[state.subPos.y]} · ${t('BOJEN', 'BUOYS')}: ${state.buoysCollected}/3`
                     : 'OFFLINE'}
               </span>
             </div>
 
             {!sonarActive ? (
               <div className="abyss-offline-box">
-                <strong>SONAR INAKTIV</strong>
-                <span>Benötigt Reaktor-Hauptstrom &amp; freigegebene Tiefen-Peilung</span>
+                <strong>{t('SONAR INAKTIV', 'SONAR INACTIVE')}</strong>
+                <span>{t('Benötigt Reaktor-Hauptstrom & freigegebene Tiefen-Peilung', 'Requires main reactor power & unlocked depth sounding')}</span>
               </div>
             ) : (
               <div className={`sonar-screen-wrap ${isSonarHit ? 'shake-error' : ''}`}>
@@ -198,7 +215,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                             key={`${c}${r}`}
                             className={`sonar-cell ${isReef ? 'is-reef' : ''} ${isSub ? 'is-sub' : ''}`}
                           >
-                            {isReef && <span className="reef-mark">▲ RIFF</span>}
+                            {isReef && <span className="reef-mark">▲ {t('RIFF', 'REEF')}</span>}
                             {isSub && <span className="sub-icon">🚤</span>}
                             {!isReef && !isSub && <span className="sonar-coord-faint">{c}{r}</span>}
                           </div>
@@ -209,10 +226,10 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                 </div>
                 <div className={`abyss-strip ${isSonarHit ? 'is-error' : ''}`}>
                   {state.p6SonarSolved
-                    ? 'AUFTAUCH-PUNKT E1 ERREICHT ✓'
+                    ? t('AUFTAUCH-PUNKT E1 ERREICHT ✓', 'SURFACING POINT E1 REACHED ✓')
                     : isSonarHit
-                      ? 'RIFF-KOLLISION! ZURÜCK AUF START A5'
-                      : 'Ruder-Steuerung & Bojen-Ziele liegen im Maschinenraum (Links)'}
+                      ? t('RIFF-KOLLISION! ZURÜCK AUF START A5', 'REEF COLLISION! RETURNED TO START A5')
+                      : t('Ruder-Steuerung & Bojen-Ziele liegen im Maschinenraum (Links)', 'Rudder controls & buoy targets are in the Engine Room (Left)')}
                 </div>
               </div>
             )}
@@ -221,29 +238,35 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Pressure Targets Plate (Puzzle 1) */}
           <section className="abyss-panel" style={{ left: 696, top: 66, width: 530, height: 292 }}>
             <div className="abyss-title-bar">
-              <span>TIEFENDRUCK-SOLLWERTE (SYSTEM 1)</span>
+              <span>{t('TIEFENDRUCK-SOLLWERTE (SYSTEM 1)', 'DEPTH PRESSURE TARGETS (SYSTEM 1)')}</span>
               <span className={`mini-led ${state.p1ValvesSolved ? 'led-green' : 'led-amber'}`} />
             </div>
             <div className="abyss-plate-body">
               <div className="pressure-targets-grid">
                 <div className="pt-card">
-                  <span>M1 · BUG</span>
+                  <span>{t('M1 · BUG', 'M1 · BOW')}</span>
                   <strong>{TARGET_MANOMETERS.m1} bar</strong>
                 </div>
                 <div className="pt-card">
-                  <span>M2 · MITTE</span>
+                  <span>{t('M2 · MITTE', 'M2 · MID')}</span>
                   <strong>{TARGET_MANOMETERS.m2} bar</strong>
                 </div>
                 <div className="pt-card">
-                  <span>M3 · HECK</span>
+                  <span>{t('M3 · HECK', 'M3 · STERN')}</span>
                   <strong>{TARGET_MANOMETERS.m3} bar</strong>
                 </div>
               </div>
               <div className="abyss-engraving">
-                <strong>HYDRAULIK-VORSCHRIFT:</strong>
-                <p>
-                  Alle 4 Druckventile (V1–V4 im Maschinenraum) müssen auf <strong>verschiedenen Stufen zwischen 1 und 5</strong> stehen (kein Ventil auf 0).
-                </p>
+                <strong>{t('HYDRAULIK-VORSCHRIFT:', 'HYDRAULICS REGULATION:')}</strong>
+                {lang === 'en' ? (
+                  <p>
+                    All 4 pressure valves (V1–V4 in the Engine Room) must be set to <strong>distinct levels between 1 and 5</strong> (no valve at 0).
+                  </p>
+                ) : (
+                  <p>
+                    Alle 4 Druckventile (V1–V4 im Maschinenraum) müssen auf <strong>verschiedenen Stufen zwischen 1 und 5</strong> stehen (kein Ventil auf 0).
+                  </p>
+                )}
               </div>
             </div>
           </section>
@@ -251,7 +274,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Corroded Pigpen Wall Plaque (Puzzle 5) */}
           <section className="abyss-panel" style={{ left: 696, top: 380, width: 530, height: 302 }}>
             <div className="abyss-title-bar">
-              <span>KORRODIERTE STAHLPLAKETTE (SYSTEM 5)</span>
+              <span>{t('KORRODIERTE STAHLPLAKETTE (SYSTEM 5)', 'CORRODED STEEL PLAQUE (SYSTEM 5)')}</span>
               <span className={`mini-led ${state.p5PigpenSolved ? 'led-green' : 'led-amber'}`} />
             </div>
             <div className="pigpen-plaque-body">
@@ -264,7 +287,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                 ))}
               </div>
               <div className="abyss-strip">
-                Eingabe auf Brücke Mitte (5-Zeichen A–Z-Schloss)
+                {t('Eingabe auf Brücke Mitte (5-Zeichen A–Z-Schloss)', 'Enter on Bridge Center (5-letter A–Z lock)')}
               </div>
             </div>
           </section>
@@ -279,7 +302,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Boolean Reactor Logic Schematic (Puzzle 2) */}
           <section className="abyss-panel" style={{ left: 54, top: 66, width: 616, height: 286 }}>
             <div className="abyss-title-bar">
-              <span>REAKTOR-SCHALTPLAN · LOGIK-GATTER (SYSTEM 2)</span>
+              <span>{t('REAKTOR-SCHALTPLAN · LOGIK-GATTER (SYSTEM 2)', 'REACTOR SCHEMATIC · LOGIC GATES (SYSTEM 2)')}</span>
               <span className={`mini-led ${state.p2ReactorSolved ? 'led-green' : 'led-amber'}`} />
             </div>
             <div className="schematic-body">
@@ -302,11 +325,18 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                 </div>
               </div>
               <div className="abyss-engraving">
-                <strong>ZÜND-BEDINGUNG (SCHALTER A–F IM MASCHINENRAUM):</strong>
-                <p>
-                  Alle 4 Ausgänge <strong>Q1–Q4 = 1 (GRÜN)</strong> und exakt <strong>3 der 6 Schalter</strong> auf EIN.
-                  <em> (XOR = 1, wenn genau einer der beiden Eingänge 1 ist.)</em>
-                </p>
+                <strong>{t('ZÜND-BEDINGUNG (SCHALTER A–F IM MASCHINENRAUM):', 'IGNITION CONDITION (SWITCHES A–F IN ENGINE ROOM):')}</strong>
+                {lang === 'en' ? (
+                  <p>
+                    All 4 outputs <strong>Q1–Q4 = 1 (GREEN)</strong> and exactly <strong>3 of the 6 switches</strong> set to ON.
+                    <em> (XOR = 1 when exactly one of the two inputs is 1.)</em>
+                  </p>
+                ) : (
+                  <p>
+                    Alle 4 Ausgänge <strong>Q1–Q4 = 1 (GRÜN)</strong> und exakt <strong>3 der 6 Schalter</strong> auf EIN.
+                    <em> (XOR = 1, wenn genau einer der beiden Eingänge 1 ist.)</em>
+                  </p>
+                )}
               </div>
             </div>
           </section>
@@ -314,7 +344,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Full A-Z Pigpen Lock (ORKAN - Puzzle 5) */}
           <section className="abyss-panel" style={{ left: 54, top: 372, width: 616, height: 310 }}>
             <div className="abyss-title-bar">
-              <span>TIEFEN-PEILUNG · CODEWORT (SYSTEM 5)</span>
+              <span>{t('TIEFEN-PEILUNG · CODEWORT (SYSTEM 5)', 'DEPTH SOUNDING · CODEWORD (SYSTEM 5)')}</span>
               <span className={`mini-led ${state.p5PigpenSolved ? 'led-green' : 'led-red'}`} />
             </div>
             <div className={`abyss-az-body ${isPigpenErr ? 'shake-error' : ''}`}>
@@ -346,12 +376,12 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                   disabled={state.p5PigpenSolved || state.pigpenInput.length < 5}
                   onClick={() => dispatch({ type: 'SUBMIT_PIGPEN', by: 'p1' })}
                 >
-                  {state.p5PigpenSolved ? 'OK ✓' : 'PRÜFEN'}
+                  {state.p5PigpenSolved ? 'OK ✓' : t('PRÜFEN', 'CHECK')}
                 </button>
               </div>
 
               <div className="abyss-qwertz">
-                {QWERTZ_ROWS.map((row, idx) => (
+                {keyRows.map((row, idx) => (
                   <div key={idx} className="qwertz-row">
                     {row.map((ch) => (
                       <button
@@ -368,7 +398,9 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                 ))}
               </div>
               {state.p5PigpenSolved && (
-                <div className="abyss-reward-tag">FREIGESCHALTET: TIEFE = 420 m · SONAR AKTIV!</div>
+                <div className="abyss-reward-tag">
+                  {t('FREIGESCHALTET: TIEFE = 420 m · SONAR AKTIV!', 'UNLOCKED: DEPTH = 420 m · SONAR ACTIVE!')}
+                </div>
               )}
             </div>
           </section>
@@ -376,7 +408,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Meta Surface Coordinates & 6-Digit Terminal (Puzzle 8) */}
           <section className="abyss-panel" style={{ left: 692, top: 66, width: 534, height: 392 }}>
             <div className="abyss-title-bar">
-              <span>AUFTAUCH-COMPUTER · META-CODE (SYSTEM 8)</span>
+              <span>{t('AUFTAUCH-COMPUTER · META-CODE (SYSTEM 8)', 'SURFACING COMPUTER · META CODE (SYSTEM 8)')}</span>
               <span className={`mini-led ${state.p8MetaCodeSolved ? 'led-green' : sevenReady ? 'led-amber pulse' : 'led-red'}`} />
             </div>
 
@@ -392,7 +424,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                   <strong>{state.p4CardanSolved ? '18' : '??'}</strong>
                 </div>
                 <div className={`coord-pill ${state.p5PigpenSolved ? 'is-known' : ''}`}>
-                  <span>TIEFE</span>
+                  <span>{t('TIEFE', 'DEPTH')}</span>
                   <strong>{state.p5PigpenSolved ? '420' : '???'}</strong>
                 </div>
               </div>
@@ -400,13 +432,13 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
               {/* 7 System Status LEDs */}
               <div className="sys-leds-grid">
                 {[
-                  { n: '1.Ventile', ok: state.p1ValvesSolved },
-                  { n: '2.Reaktor', ok: state.p2ReactorSolved },
-                  { n: '3.Log-Safe', ok: state.p3LogSafeSolved },
-                  { n: '4.Cardan', ok: state.p4CardanSolved },
-                  { n: '5.Pigpen', ok: state.p5PigpenSolved },
-                  { n: '6.Sonar', ok: state.p6SonarSolved },
-                  { n: '7.Trimm', ok: state.p7TrimSolved },
+                  { n: t('1.Ventile', '1.Valves'), ok: state.p1ValvesSolved },
+                  { n: t('2.Reaktor', '2.Reactor'), ok: state.p2ReactorSolved },
+                  { n: t('3.Log-Safe', '3.Log Safe'), ok: state.p3LogSafeSolved },
+                  { n: t('4.Cardan', '4.Cardan'), ok: state.p4CardanSolved },
+                  { n: t('5.Pigpen', '5.Pigpen'), ok: state.p5PigpenSolved },
+                  { n: t('6.Sonar', '6.Sonar'), ok: state.p6SonarSolved },
+                  { n: t('7.Trimm', '7.Trim'), ok: state.p7TrimSolved },
                 ].map((s) => (
                   <span key={s.n} className={`sys-chip ${s.ok ? 'is-ok' : ''}`}>
                     {s.n}
@@ -475,13 +507,13 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Captain's Logbook (Puzzle 3) */}
           <section className="abyss-panel" style={{ left: 54, top: 66, width: 590, height: 396 }}>
             <div className="abyss-title-bar">
-              <span>KAPITÄNS-LOGBUCH (SYSTEM 3)</span>
+              <span>{t('KAPITÄNS-LOGBUCH (SYSTEM 3)', "CAPTAIN'S LOGBOOK (SYSTEM 3)")}</span>
             </div>
             <div className="logbook-body">
               {CAPTAIN_LOG_ENTRIES.map((e) => (
                 <div key={e.id} className="log-entry-row">
                   <span className="log-letter">{e.id}</span>
-                  <p>{e.text}</p>
+                  <p>{lang === 'en' ? (CAPTAIN_LOG_EN[e.id] ?? e.text) : e.text}</p>
                 </div>
               ))}
             </div>
@@ -490,22 +522,25 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Inclinometer / Trim Target (Puzzle 7) */}
           <section className="abyss-panel" style={{ left: 54, top: 480, width: 590, height: 202 }}>
             <div className="abyss-title-bar">
-              <span>KRÄNGUNGSMESSER · TRIMM-SOLLWERT (SYSTEM 7)</span>
+              <span>{t('KRÄNGUNGSMESSER · TRIMM-SOLLWERT (SYSTEM 7)', 'INCLINOMETER · TRIM TARGET (SYSTEM 7)')}</span>
               <span className={`mini-led ${state.p7TrimSolved ? 'led-green' : 'led-amber'}`} />
             </div>
             <div className="trim-target-body">
               <div className="trim-target-pair">
                 <div className="tt-box">
-                  <span>BACKBORD (◀)</span>
+                  <span>{t('BACKBORD (◀)', 'PORT (◀)')}</span>
                   <strong>{TARGET_PORT_WEIGHT} t</strong>
                 </div>
                 <div className="tt-box">
-                  <span>STEUERBORD (▶)</span>
+                  <span>{t('STEUERBORD (▶)', 'STARBOARD (▶)')}</span>
                   <strong>{TARGET_STARBOARD_WEIGHT} t</strong>
                 </div>
               </div>
               <div className="abyss-strip">
-                Sicherheitsregel: 11 t und 9 t dürfen niemals auf derselben Seite liegen!
+                {t(
+                  'Sicherheitsregel: 11 t und 9 t dürfen niemals auf derselben Seite liegen!',
+                  'Safety rule: 11 t and 9 t must never be on the same side!'
+                )}
               </div>
             </div>
           </section>
@@ -513,7 +548,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* Captain's Safe (9743 - Puzzle 3) */}
           <section className="abyss-panel" style={{ left: 666, top: 66, width: 560, height: 242 }}>
             <div className="abyss-title-bar">
-              <span>🔊 KAPITÄNS-SAFE · KNOTEN-CODE (SYSTEM 3)</span>
+              <span>{t('🔊 KAPITÄNS-SAFE · KNOTEN-CODE (SYSTEM 3)', "🔊 CAPTAIN'S SAFE · KNOTS CODE (SYSTEM 3)")}</span>
               <span className={`mini-led ${state.p3LogSafeSolved ? 'led-green' : 'led-red'}`} />
             </div>
             <div className={`log-safe-body ${isLogErr ? 'shake-error' : ''}`}>
@@ -537,7 +572,7 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                   disabled={state.p3LogSafeSolved || state.logSafeInput.length < 4}
                   onClick={() => dispatch({ type: 'SUBMIT_LOG_SAFE', by: 'p1' })}
                 >
-                  {state.p3LogSafeSolved ? 'OFFEN ✓' : 'ÖFFNEN'}
+                  {state.p3LogSafeSolved ? t('OFFEN ✓', 'OPEN ✓') : t('ÖFFNEN', 'OPEN')}
                 </button>
               </div>
               <div className="log-numpad-row">
@@ -554,7 +589,9 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                 ))}
               </div>
               {state.p3LogSafeSolved && (
-                <div className="abyss-reward-tag">SAFE OFFEN: LAT = 54°N · 4×4-TEXTBLATT ENTHÜLLT!</div>
+                <div className="abyss-reward-tag">
+                  {t('SAFE OFFEN: LAT = 54°N · 4×4-TEXTBLATT ENTHÜLLT!', 'SAFE OPEN: LAT = 54°N · 4×4 LETTER SHEET REVEALED!')}
+                </div>
               )}
             </div>
           </section>
@@ -562,16 +599,18 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           {/* 4x4 Cardan Grille Table & Pneumatic Tube (Puzzle 4) */}
           <section className="abyss-panel" style={{ left: 666, top: 326, width: 560, height: 356 }}>
             <div className="abyss-title-bar">
-              <span>4×4-CARDAN-TISCH &amp; ROHRPOST (SYSTEM 4)</span>
+              <span>{t('4×4-CARDAN-TISCH & ROHRPOST (SYSTEM 4)', '4×4 CARDAN TABLE & PNEUMATIC TUBE (SYSTEM 4)')}</span>
               <span className="abyss-pill">
-                {state.cardanLocation === 'p1' ? `SCHABLONE: ${state.cardanRotation}°` : 'KEINE SCHABLONE'}
+                {state.cardanLocation === 'p1'
+                  ? `${t('SCHABLONE', 'STENCIL')}: ${state.cardanRotation}°`
+                  : t('KEINE SCHABLONE', 'NO STENCIL')}
               </span>
             </div>
 
             {!state.p3LogSafeSolved ? (
               <div className="abyss-offline-box">
-                <strong>BLATT IM KAPITÄNS-SAFE</strong>
-                <span>Öffne zuerst den Kapitäns-Safe darüber</span>
+                <strong>{t('BLATT IM KAPITÄNS-SAFE', "SHEET INSIDE CAPTAIN'S SAFE")}</strong>
+                <span>{t('Öffne zuerst den Kapitäns-Safe darüber', "Open the Captain's Safe above first")}</span>
               </div>
             ) : (
               <div className="cardan-table-body">
@@ -600,25 +639,34 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                         className="industrial-btn amber-btn full-w"
                         onClick={() => dispatch({ type: 'ROTATE_CARDAN', by: 'p1' })}
                       >
-                        <RotateCw size={15} /> 90° DREHEN ({state.cardanRotation}°)
+                        <RotateCw size={15} /> {t('90° DREHEN', 'ROTATE 90°')} ({state.cardanRotation}°)
                       </button>
                       <p className="cardan-note">
-                        Drehe die Lochschablone, bis die 4 sichtbaren Buchstaben von oben nach unten ein Wort bilden!
+                        {t(
+                          'Drehe die Lochschablone, bis die 4 sichtbaren Buchstaben von oben nach unten ein Wort bilden!',
+                          'Rotate the perforated stencil until the 4 visible letters spell a word (homeport) from top to bottom!'
+                        )}
                       </p>
                       <button
                         type="button"
                         className="industrial-btn slate-btn sm-btn full-w"
                         onClick={() => dispatch({ type: 'SEND_CARDAN', from: 'p1' })}
                       >
-                        <ArrowRightLeft size={13} /> ZURÜCK PER ROHRPOST
+                        <ArrowRightLeft size={13} /> {t('ZURÜCK PER ROHRPOST', 'RETURN VIA TUBE')}
                       </button>
                     </>
                   ) : (
                     <div className="cardan-wait">
-                      <strong>4×4-BUCHSTABENFELD</strong>
-                      <p>
-                        Warte auf die <strong>Cardan-Lochschablone</strong> per Rohrpost aus dem Maschinenraum (Rechts)!
-                      </p>
+                      <strong>{t('4×4-BUCHSTABENFELD', '4×4 LETTER GRID')}</strong>
+                      {lang === 'en' ? (
+                        <p>
+                          Waiting for the <strong>Cardan stencil</strong> via pneumatic tube from the Engine Room (Right)!
+                        </p>
+                      ) : (
+                        <p>
+                          Warte auf die <strong>Cardan-Lochschablone</strong> per Rohrpost aus dem Maschinenraum (Rechts)!
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
