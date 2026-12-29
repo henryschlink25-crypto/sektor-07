@@ -290,20 +290,20 @@ export function App() {
   useEffect(() => {
     document.title = !inGame
       ? t(
-          '2-Spieler Online Escape Rooms | 8 Kostenlose Koop-Räume',
-          '2-Player Online Escape Rooms | 8 Free Co-Op Puzzle Chapters'
+          'Escape2gether – Kostenlose 2-Spieler Online Escape Rooms (8 Räume)',
+          'Escape2gether – Free 2-Player Online Escape Rooms (8 Chapters)'
         )
       : isChapterScenario(scenario)
-        ? `${lang === 'en' && scenario === 'sternwarte' ? 'OBSERVATORY X' : CHAPTER_CONFIGS[scenario].title} | ${t('2-Spieler Escape Room', '2-Player Escape Room')}`
+        ? `${lang === 'en' && scenario === 'sternwarte' ? 'OBSERVATORY X' : CHAPTER_CONFIGS[scenario].title} | Escape2gether`
         : scenario === 'abyss'
-          ? t('ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room', 'ABYSS-9 – Deep-Sea Submarine | 2-Player Escape Room')
+          ? t('ABYSS-9 – Tiefsee-U-Boot | Escape2gether', 'ABYSS-9 – Deep-Sea Submarine | Escape2gether')
           : scenario === 'nocturne'
-            ? t('VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room', 'VILLA NOCTURNE – Expert Study | 2-Player Escape Room')
+            ? t('VILLA NOCTURNE – Experten-Kabinett | Escape2gether', 'VILLA NOCTURNE – Expert Study | Escape2gether')
             : scenario === 'lab13'
-              ? t('LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room', 'LAB 13 – Quarantine Airlock | 2-Player Escape Room')
+              ? t('LABOR 13 – Quarantäne-Schleuse | Escape2gether', 'LAB 13 – Quarantine Airlock | Escape2gether')
               : scenario === 'chronos'
-                ? t('ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room', 'ATELIER CHRONOS – The Clockwork Vault | 2-Player Escape Room')
-                : t('SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room', 'SECTOR 07 – Severed Lines | 2-Player Escape Room');
+                ? t('ATELIER CHRONOS – Der Uhrwerk-Tresor | Escape2gether', 'ATELIER CHRONOS – The Clockwork Vault | Escape2gether')
+                : t('SEKTOR 07 – Getrennte Leitungen | Escape2gether', 'SECTOR 07 – Severed Lines | Escape2gether');
 
     if (!inGame) return;
     const query =

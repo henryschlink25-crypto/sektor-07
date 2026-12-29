@@ -116,8 +116,8 @@ export const Lobby: React.FC<LobbyProps> = ({
             <ShieldAlert size={16} />
             <span>
               {t(
-                '2-SPIELER KOOP ESCAPE ROOMS · ASYMMETRISCHE BILDSCHIRME',
-                '2-PLAYER CO-OP ESCAPE ROOMS · ASYMMETRIC SCREENS'
+                'ESCAPE2GETHER · 2-SPIELER KOOP ESCAPE ROOMS',
+                'ESCAPE2GETHER · 2-PLAYER CO-OP ESCAPE ROOMS'
               )}
             </span>
           </div>
