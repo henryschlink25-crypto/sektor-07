@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n/lang';
 import { bunkerAudio } from '../game/audio';
 
 interface DraggablePropProps {
@@ -26,6 +27,7 @@ export const DraggableProp: React.FC<DraggablePropProps> = ({
   title,
   children,
 }) => {
+  const { t } = useLang();
   const [pos, setPos] = useState({ x: initialX, y: initialY });
   const [dragging, setDragging] = useState(false);
   const startRef = useRef<{ ptrX: number; ptrY: number; origX: number; origY: number } | null>(null);
@@ -81,7 +83,7 @@ export const DraggableProp: React.FC<DraggablePropProps> = ({
         zIndex,
         transform: `rotate(${dragging ? rotation * 0.4 : rotation}deg) scale(${dragging ? 1.03 : 1})`,
       }}
-      title={title ?? 'Ziehen zum Verschieben'}
+      title={title ?? t('Ziehen zum Verschieben', 'Drag to move')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

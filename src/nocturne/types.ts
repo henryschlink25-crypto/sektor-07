@@ -65,6 +65,6 @@ export type NocturneAction =
   | { type: 'CLEAR_WORD'; by: PlayerRole }
   | { type: 'SUBMIT_WORD'; by: PlayerRole }
   | { type: 'PRESS_FINAL_DOOR'; role: PlayerRole; isSolo: boolean; authoritativelyEvaluated?: boolean }
-  | { type: 'UNLOCK_HINT'; phase: number; by: PlayerRole }
+  | { type: 'UNLOCK_HINT'; phase: number; targetTier?: number; by: PlayerRole }
   | { type: 'RESET_GAME' }
   | { type: 'SYNC_FULL_STATE'; state: NocturneState };

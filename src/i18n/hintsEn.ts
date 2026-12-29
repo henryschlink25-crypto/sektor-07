@@ -16,7 +16,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
       tiers: [
         'Read both torn note halves aloud together — they form 3 complete rules. Flip switches live on Desk A to discover which switch controls which lamp on Desk B.',
         'Mapping: I→Yellow (D), II→Blue (B), III→Red (A), IV→Green (C), V→White (E). Warm colors (Red, Yellow) should be ON, cool colors OFF — EXCEPT the Lightning switch (III = Red) is inverted! White is ON because Switch I is UP.',
-        'Solution (Player 1): Switch I = ON, II = OFF, III = OFF, IV = OFF, V = ON (1-0-0-0-1), then press "FEED POWER".',
+        'Solution (Player 1): Switch I = ON, II = OFF, III = OFF, IV = OFF, V = ON (1-0-0-0-1), then press "ENGAGE POWER".',
       ],
     },
     2: {
@@ -40,7 +40,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
       tiers: [
         'There are 5 punch cards total — did Player 1 drag aside the yellow sticky note at the bottom-left? And on Desk B, 2 position rules are hidden under a draggable metal plate!',
         'Order from the 4 rules: 1. Key (14), 2. Antenna (07), 3. Gear (29), 4. Eye (42), 5. Bolt (83). Translate each number into a letter using the cipher plaque on Desk B.',
-        'Solution: Enter callsign "ANKER" on the copper keypad, pull the lever — then both players press "OPEN BLAST DOOR" simultaneously!',
+        'Solution: Enter callsign "ANKER" on the copper keypad, pull the lever — then both players press "OPEN HATCH" simultaneously!',
       ],
     },
   },
@@ -56,7 +56,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
     2: {
       title: 'Phase 2: Astro Clock & Coupled Gears',
       tiers: [
-        'Player 2 adjusts the hour and minute hands on the astro clock. Player 1 sees two live gears with red notches: align both notches exactly under the top gold arrows, then pull "LOCK BELL".',
+        'Player 2 adjusts the hour and minute hands on the astro clock. Player 1 sees two live gears with red notches: align both notches exactly under the top gold arrows, then pull "ENGAGE BELL".',
         'After each locked bell, gear offsets shift for the next stage. Unlock all 3 bells — each reveals a crucial symbol and order for the labyrinth on Workbench B!',
         'Solution (3 target times): Bell I = 04:30, Bell II = 09:15, Bell III = 02:45.',
       ],
@@ -92,13 +92,13 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
       tiers: [
         'After the PIN unlocks, a Polaroid appears in Chamber A. Send it through the airlock to Chamber B! Player 2 inspects both front and back under UV light.',
         'UV clues on the Polaroid compute to: Reagent I = 40 ml, Reagent II = 70 ml, Reagent III = 20 ml (front) and Temperature = 60 °C (back). Player 2 sets 60 °C, Player 1 sets the 3 dispensers!',
-        'Solution: Set Chamber B to 60 °C, Chamber A to 40 / 70 / 20 ml, and press "SYNTHESIZE ANTIDOTE".',
+        'Solution: Set Chamber B to 60 °C, Chamber A to 40 / 70 / 20 ml, and press "SYNTHESIZE".',
       ],
     },
     3: {
       title: 'Phase 3: Decon Keycard & UV Wall Board',
       tiers: [
-        'After synthesis, Player 2 gets the green Decon Keycard — send it BACK through the airlock to Chamber A so Player 1 can insert it! Meanwhile, Player 2 shines the UV lamp over the dark "UV WALL BOARD" at top-right of Chamber B.',
+        'After synthesis, Player 2 gets the green Decon Keycard — send it BACK through the airlock to Chamber A so Player 1 can insert it! Meanwhile, Player 2 shines the UV lamp over the dark "UV WALL BOARD" on the left of Chamber B.',
         'Under the UV beam, 4 numbered symbols glow on Chamber B\'s wall: 1. DNA, 2. BIOHAZARD, 3. MOLECULE, 4. SHIELD.',
         'Solution: Insert the keycard in Chamber A, enter sequence DNA → BIOHAZARD → MOLECULE → SHIELD, and press "ACTIVATE FILTER".',
       ],
@@ -240,7 +240,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
     4: {
       title: 'System 4: Conductor Punch Ticket & Mail Slot',
       tiers: [
-        'Solving the Suitcase Safe (System 1) unlocks the Punch Ticket in Baggage Car Center. Send it via mail slot to Sleeper Car Right, where the 3×5 letter table unlocks after System 3!',
+        'Solving the Suitcase Safe (System 1) unlocks the Punch Ticket in Baggage Car Right. Send it via mail slot to Sleeper Car Right, where the 3×5 letter table unlocks after System 3!',
         'Each punched hole marks one letter per column from left to right: Col 1 Row 2 = D, Col 2 Row 1 = A, Col 3 Row 3 = M, Col 4 Row 1 = P, Col 5 Row 2 = F.',
         'Solution (Sleeper Car Center A–Z lock): D A M P F.',
       ],
@@ -264,7 +264,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
     7: {
       title: 'System 7: 4-Slider Boiler Equations',
       tiers: [
-        'Targets on Sleeper Car Left: K1=13, K2=11, K3=13 with 4 distinct slider levels (1–5). Formulas: K1=2·S1+S2, K2=S2+2·S3, K3=S1+S3+2·S4.',
+        'Targets on Sleeper Car Right: K1=13, K2=11, K3=13 with 4 distinct slider levels (1–5). Formulas: K1=2·S1+S2, K2=S2+2·S3, K3=S1+S3+2·S4.',
         'For 2·S1+S2=13, only S1=5, S2=3 (or S1=4, S2=5 → K2=11 gives S3=3, K3=13 gives S4=3 duplicate!) works.',
         'Solution (Baggage Car Left): S1 = 5, S2 = 3, S3 = 4, S4 = 2.',
       ],
@@ -274,7 +274,7 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
       tiers: [
         'Combine the 3 unlocked fragments (TRAIN=19 from Sys 1, CAR=07 from Sys 3, TRACK=14 from Sys 4) using the formula in Baggage Car Center.',
         'Digits 1–2: 19 + 14 = 33 · Digits 3–4: 07 × 4 = 28 · Digits 5–6: 19 − 07 = 12.',
-        'Solution (Sleeper Car Center): 3 3 2 8 1 2 — then both pull "PULL BRAKE" simultaneously!',
+        'Solution (Sleeper Car Center): 3 3 2 8 1 2 — then both pull "EMERGENCY BRAKE" simultaneously!',
       ],
     },
   },

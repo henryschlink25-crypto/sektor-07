@@ -286,8 +286,8 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
           <div className="uv-big-code">{t('CHIP GÜLTIG ✓', 'CHIP VALID ✓')}</div>
           <div className="uv-sub-note">
             {t(
-              'An Kammer A senden & UV-Wandtafel rechts oben ableuchten!',
-              'Send to Chamber A & scan the UV wall board in Chamber B!'
+              'An Kammer A senden & UV-Wandtafel links in Kammer B ableuchten!',
+              'Send to Chamber A & scan the UV wall board on the left in Chamber B!'
             )}
           </div>
         </div>

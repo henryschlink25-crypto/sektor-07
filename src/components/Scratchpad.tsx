@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Trash2, X, StickyNote } from 'lucide-react';
 import { useLang } from '../i18n/lang';
 
@@ -7,23 +7,36 @@ interface ScratchpadProps {
   onClose: () => void;
 }
 
+function readNotes(key: string): string {
+  try {
+    return window.sessionStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) => {
   const { t } = useLang();
-  const [text, setText] = useState<string>(() => {
-    try {
-      return window.sessionStorage.getItem(storageKey) ?? '';
-    } catch {
-      return '';
-    }
-  });
+  const [text, setText] = useState<string>(() => readNotes(storageKey));
+  const activeKeyRef = useRef<string>(storageKey);
 
+  // Reload notes whenever storageKey changes (e.g. Solo P1<->P2 switch or scenario auto-switch)
+  // without overwriting the new key with the previous key's text.
   useEffect(() => {
+    if (activeKeyRef.current !== storageKey) {
+      activeKeyRef.current = storageKey;
+      setText(readNotes(storageKey));
+    }
+  }, [storageKey]);
+
+  const handleChange = (nextText: string) => {
+    setText(nextText);
     try {
-      window.sessionStorage.setItem(storageKey, text);
+      window.sessionStorage.setItem(storageKey, nextText);
     } catch {
       // ignore
     }
-  }, [storageKey, text]);
+  };
 
   return (
     <aside className="scratchpad-drawer" aria-label={t('Persönlicher Notizblock', 'Personal Notepad')}>
@@ -36,7 +49,7 @@ export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) =
           <button
             type="button"
             className="scratch-icon-btn"
-            onClick={() => setText('')}
+            onClick={() => handleChange('')}
             title={t('Notizen leeren', 'Clear notes')}
           >
             <Trash2 size={14} />
@@ -54,7 +67,7 @@ export const Scratchpad: React.FC<ScratchpadProps> = ({ storageKey, onClose }) =
       <textarea
         className="scratchpad-textarea"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={t(
           'Eigene Notizen, Codes, Zuordnungen (z.B. I=Gelb, 04:30=Sonne, PIN 7394)…',
           'Your notes, codes, equations (e.g. I=Yellow, 04:30=Sun, PIN 7394)…'

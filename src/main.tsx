@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { LangProvider } from './i18n/lang';
 import './styles/bunker.css';
 import './styles/chronos.css';
@@ -11,8 +12,10 @@ import './styles/chapters.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <LangProvider>
-      <App />
-    </LangProvider>
+    <ErrorBoundary>
+      <LangProvider>
+        <App />
+      </LangProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 );

@@ -145,7 +145,7 @@ export function getLocalizedChapterConfig(cfg: ChapterConfig, lang: Lang): Chapt
           'Magnificent! Timetable, track switches, passenger manifest, punch card, Polybius telegraph, night track, and boiler equations masterfully solved.',
       },
 
-      topicLabels: ['1. Timetable', '2. Switches', '3. Passengers', '4. Punch Card', '5. Telegraph', '6. Track', '7. Boiler', '8. Finale'],
+      topicLabels: ['1. Timetable', '2. Switches', '3. Passengers', '4. Ticket', '5. Telegraph', '6. Track', '7. Boiler', '8. Finale'],
       hints: {
         1: {
           title: 'System 1: Timetable & Suitcase Lock',
@@ -329,7 +329,7 @@ export function getLocalizedChapterConfig(cfg: ChapterConfig, lang: Lang): Chapt
           'Outstanding! Planetary equations, lens logic, Foucault pendulum, star stencil mask, Atbash cipher, and telescope alignment brilliantly solved.',
       },
 
-      topicLabels: ['1. Planets', '2. Optics', '3. Pendulum', '4. Mask', '5. Atbash', '6. Telescope', '7. Statics', '8. Finale'],
+      topicLabels: ['1. Orbits', '2. Optics', '3. Pendulum', '4. Mask', '5. Atbash', '6. Telescope', '7. Weights', '8. Finale'],
       hints: {
         1: {
           title: 'System 1: Planetary Equations',

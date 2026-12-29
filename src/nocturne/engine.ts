@@ -198,13 +198,14 @@ export function applyNocturneAction(state: NocturneState, action: NocturneAction
 
     case 'UNLOCK_HINT': {
       const cur = state.unlockedHintTier[action.phase] ?? 0;
-      if (cur >= 3) return state;
+      const nextTier = Math.min(3, action.targetTier ?? cur + 1);
+      if (cur >= nextTier) return state;
       return {
         ...state,
-        hintsUsed: state.hintsUsed + 1,
+        hintsUsed: state.hintsUsed + (nextTier - cur),
         unlockedHintTier: {
           ...state.unlockedHintTier,
-          [action.phase]: cur + 1,
+          [action.phase]: nextTier,
         },
         lastPartnerActionAt: now,
         lastPartnerRole: action.by,

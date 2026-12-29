@@ -19,8 +19,10 @@ class BunkerAudio {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (!this.ctx) return null;
+    if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
+      return null;
     }
     return this.ctx;
   }
@@ -28,7 +30,7 @@ class BunkerAudio {
   public setMuted(mute: boolean) {
     this.muted = mute;
     if (mute) {
-      this.stopAmbient();
+      this.stopAmbientNodes();
     } else if (this.ambientEnabled && this.currentAmbientTheme) {
       this.startAmbient(this.currentAmbientTheme);
     }
@@ -40,15 +42,20 @@ class BunkerAudio {
     if (enabled && !this.muted) {
       this.startAmbient(theme);
     } else {
-      this.stopAmbient();
+      this.stopAmbientNodes();
     }
   }
 
-  public stopAmbient() {
+  private stopAmbientNodes() {
     if (this.ambientCleanup) {
       this.ambientCleanup();
       this.ambientCleanup = null;
     }
+  }
+
+  public stopAmbient() {
+    this.ambientEnabled = false;
+    this.stopAmbientNodes();
   }
 
   private startAmbient(theme: AmbientTheme) {

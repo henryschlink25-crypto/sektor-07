@@ -68,6 +68,7 @@ export const Player2Workshop: React.FC<Player2WorkshopProps> = ({
   useEffect(() => {
     if (!state.mazeSolved || state.codeSolved || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const key = e.key.toUpperCase();

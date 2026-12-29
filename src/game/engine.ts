@@ -321,14 +321,15 @@ export function applyAction(state: GameState, action: GameAction): GameState {
 
     case 'UNLOCK_HINT': {
       const currentTier = state.unlockedHintTier[action.phase] ?? 0;
-      if (currentTier >= 3) return state;
+      const nextTier = Math.min(3, action.targetTier ?? currentTier + 1);
+      if (currentTier >= nextTier) return state;
       return withActivity(
         {
           ...state,
-          hintsUsed: state.hintsUsed + 1,
+          hintsUsed: state.hintsUsed + (nextTier - currentTier),
           unlockedHintTier: {
             ...state.unlockedHintTier,
-            [action.phase]: currentTier + 1,
+            [action.phase]: nextTier,
           },
         },
         action.by

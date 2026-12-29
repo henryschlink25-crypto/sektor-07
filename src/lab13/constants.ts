@@ -77,14 +77,14 @@ export const LAB13_HINTS: Record<number, HintSet> = {
     title: 'Phase 2: Tatort-Polaroid & Antidot-Synthese',
     tiers: [
       'Nach dem PIN erscheint auf Kammer A das Tatort-Polaroid. Schickt es durch die Schleuse an Kammer B! Spieler 2 untersucht Vorder- und Rückseite im Inspektor mit der UV-Lampe.',
-      'UV-Werte auf dem Polaroid: Reagenz I = 40 ml, Reagenz II = 70 ml, Reagenz III = 20 ml (Vorderseite) und Temperatur = 60 °C (Rückseite). Spieler 2 stellt 60 °C ein, Spieler 1 die 3 Dosierer!',
-      'Lösung: Kammer B auf 60 °C stellen, Kammer A auf 40 / 70 / 20 ml einstellen und „ANTIDOT SYNTHETISIEREN“ drücken.',
+      'UV-Formeln auf dem Polaroid ergeben: Reagenz I = 40 ml, Reagenz II = I + 30 = 70 ml, Reagenz III = II − 50 = 20 ml (Vorderseite) und Temperatur = I + III = 60 °C (Rückseite). Spieler 2 stellt 60 °C ein, Spieler 1 die 3 Dosierer!',
+      'Lösung: Kammer B auf 60 °C stellen, Kammer A auf 40 / 70 / 20 ml einstellen und „SYNTHETISIEREN“ drücken.',
     ],
   },
   3: {
     title: 'Phase 3: Dekon-Chipkarte & UV-Wandtafel',
     tiers: [
-      'Nach der Synthese findet Spieler 2 die grüne Dekon-Chipkarte – schickt sie durch die Schleuse ZURÜCK an Kammer A, damit Spieler 1 sie in den Kartenleser stecken kann! Gleichzeitig leuchtet Spieler 2 mit der UV-Lampe über die dunkle „UV-WANDTAFEL“ rechts oben auf Kammer B.',
+      'Nach der Synthese findet Spieler 2 die grüne Dekon-Chipkarte – schickt sie durch die Schleuse ZURÜCK an Kammer A, damit Spieler 1 sie in den Kartenleser stecken kann! Gleichzeitig leuchtet Spieler 2 mit der UV-Lampe über die dunkle „UV-WANDTAFEL“ links auf Kammer B.',
       'Unter dem UV-Kegel erscheinen an der Wand von Kammer B 4 nummerierte Symbole: 1. DNA, 2. BIOHAZARD, 3. MOLEKÜL, 4. SCHILD.',
       'Lösung: Dekon-Chip auf Kammer A einstecken, dann Sequenz DNA → BIOHAZARD → MOLEKÜL → SCHILD eingeben und „FILTER AKTIVIEREN“ drücken.',
     ],

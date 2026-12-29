@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Lightbulb, X } from 'lucide-react';
 import { HintSet } from '../game/types';
 import { useLang } from '../i18n/lang';
@@ -9,7 +9,7 @@ interface HintModalProps {
   hints: Record<number, HintSet>;
   modalTitle?: string;
   topicLabels?: string[];
-  onUnlockHint: (phase: number) => void;
+  onUnlockHint: (phase: number, targetTier: number) => void;
   onClose: () => void;
 }
 
@@ -23,12 +23,21 @@ export const HintModal: React.FC<HintModalProps> = ({
   onClose,
 }) => {
   const { t } = useLang();
-  const defaultTopic = phase === 'escaped' ? 4 : phase;
-  const [selectedTopic, setSelectedTopic] = useState<number>(defaultTopic);
+  const initialTopic = phase === 'escaped' ? 4 : phase;
+  const [selectedTopic, setSelectedTopic] = useState<number>(initialTopic);
 
-  const activeTopic = topicLabels ? selectedTopic : defaultTopic;
-  const hintSet = hints[activeTopic];
+  useEffect(() => {
+    const maxTopic = topicLabels ? topicLabels.length : Object.keys(hints).length;
+    if (selectedTopic < 1 || selectedTopic > maxTopic || !hints[selectedTopic]) {
+      setSelectedTopic(1);
+    }
+  }, [hints, topicLabels, selectedTopic]);
+
+  const activeTopic = selectedTopic;
+  const hintSet = hints[activeTopic] ?? Object.values(hints)[0];
   const unlockedTier = unlockedHintTier[activeTopic] ?? 0;
+
+  if (!hintSet) return null;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -91,7 +100,7 @@ export const HintModal: React.FC<HintModalProps> = ({
                         type="button"
                         className="industrial-btn amber-btn sm-btn"
                         disabled={!canUnlock}
-                        onClick={() => onUnlockHint(activeTopic)}
+                        onClick={() => onUnlockHint(activeTopic, tierNum)}
                       >
                         {t('FREISCHALTEN', 'UNLOCK')}
                       </button>

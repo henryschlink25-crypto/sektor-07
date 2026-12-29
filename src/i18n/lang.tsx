@@ -17,7 +17,6 @@ function detectInitialLang(): Lang {
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get('lang')?.toLowerCase();
     if (paramLang === 'de' || paramLang === 'en') {
-      window.localStorage.setItem(STORAGE_KEY, paramLang);
       return paramLang;
     }
     const saved = window.localStorage.getItem(STORAGE_KEY);

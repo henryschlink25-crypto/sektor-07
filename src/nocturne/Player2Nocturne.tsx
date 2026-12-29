@@ -86,6 +86,7 @@ export const Player2Nocturne: React.FC<Player2NocturneProps> = ({
   useEffect(() => {
     if (state.seal4Solved || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const key = e.key.toUpperCase();

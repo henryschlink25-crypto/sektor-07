@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLang } from '../i18n/lang';
 
 interface PigpenGlyphProps {
   letter: 'O' | 'R' | 'K' | 'A' | 'N';
@@ -59,10 +60,12 @@ export const PigpenGlyph: React.FC<PigpenGlyphProps> = ({
 };
 
 // Full Pigpen Reference Diagram (for Maschinenraum Rechts after KIEL is unlocked!)
-export const PigpenReferenceKey: React.FC = () => (
+export const PigpenReferenceKey: React.FC = () => {
+  const { t } = useLang();
+  return (
   <div className="pigpen-key-wrap">
     <div className="pigpen-key-grid-box">
-      <div className="pk-title">OHNE PUNKT (A–I)</div>
+      <div className="pk-title">{t('OHNE PUNKT (A–I)', 'NO DOT (A–I)')}</div>
       <div className="pk-tic-tac">
         {['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map((ch) => (
           <div key={ch} className="pk-cell">
@@ -73,7 +76,7 @@ export const PigpenReferenceKey: React.FC = () => (
     </div>
 
     <div className="pigpen-key-grid-box">
-      <div className="pk-title">MIT PUNKT • (J–R)</div>
+      <div className="pk-title">{t('MIT PUNKT • (J–R)', 'WITH DOT • (J–R)')}</div>
       <div className="pk-tic-tac">
         {['J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R'].map((ch) => (
           <div key={ch} className="pk-cell has-dot">
@@ -85,7 +88,7 @@ export const PigpenReferenceKey: React.FC = () => (
     </div>
 
     <div className="pigpen-key-x-box">
-      <div className="pk-title">X-KREUZE (S–Z)</div>
+      <div className="pk-title">{t('X-KREUZE (S–Z)', 'X-CROSSES (S–Z)')}</div>
       <div className="pk-x-pair">
         <svg viewBox="0 0 80 80" width="76" height="76">
           <line x1="10" y1="10" x2="70" y2="70" stroke="#fde68a" strokeWidth="2.5" />
@@ -106,4 +109,5 @@ export const PigpenReferenceKey: React.FC = () => (
       </div>
     </div>
   </div>
-);
+  );
+};

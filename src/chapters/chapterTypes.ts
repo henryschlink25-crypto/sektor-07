@@ -294,6 +294,6 @@ export type ChapterAction =
   | { type: 'META_BS'; by: PlayerRole }
   | { type: 'META_SUBMIT'; by: PlayerRole }
   | { type: 'PRESS_CHAPTER_FINALE'; role: PlayerRole; isSolo: boolean; authoritativelyEvaluated?: boolean }
-  | { type: 'UNLOCK_HINT'; phase: number; by: PlayerRole }
+  | { type: 'UNLOCK_HINT'; phase: number; targetTier?: number; by: PlayerRole }
   | { type: 'RESET_GAME' }
   | { type: 'SYNC_FULL_STATE'; state: ChapterState };

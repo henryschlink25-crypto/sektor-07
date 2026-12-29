@@ -8,6 +8,7 @@ interface IntroBriefingProps {
   scenario: ScenarioId;
   role: PlayerRole;
   isSolo: boolean;
+  canSwitchRole: boolean;
   onSelectRole: (role: PlayerRole) => void;
   onBegin: () => void;
 }
@@ -142,6 +143,7 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
   scenario,
   role,
   isSolo,
+  canSwitchRole,
   onSelectRole,
   onBegin,
 }) => {
@@ -179,16 +181,20 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
           <button
             type="button"
             className={`clean-role-pill ${role === 'p1' ? 'is-mine' : ''}`}
-            onClick={() => onSelectRole('p1')}
+            disabled={!canSwitchRole}
+            style={!canSwitchRole ? { cursor: 'default' } : undefined}
+            onClick={() => canSwitchRole && onSelectRole('p1')}
           >
             <div className="clean-role-top">
               <span>{t('Spieler 1', 'Player 1')}</span>
               <span className="clean-role-status">
                 {role === 'p1'
                   ? t('Deine Rolle ✓', 'Your Role ✓')
-                  : isSolo
-                    ? t('Als Start-Ansicht wählen', 'Start as Player 1')
-                    : t('Klicken zum Wechseln', 'Click to switch')}
+                  : !canSwitchRole
+                    ? t('Partner', 'Partner')
+                    : isSolo
+                      ? t('Als Start-Ansicht wählen', 'Start as Player 1')
+                      : t('Klicken zum Wechseln', 'Click to switch')}
               </span>
             </div>
             <strong>{b.p1Role}</strong>
@@ -197,16 +203,20 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
           <button
             type="button"
             className={`clean-role-pill ${role === 'p2' ? 'is-mine' : ''}`}
-            onClick={() => onSelectRole('p2')}
+            disabled={!canSwitchRole}
+            style={!canSwitchRole ? { cursor: 'default' } : undefined}
+            onClick={() => canSwitchRole && onSelectRole('p2')}
           >
             <div className="clean-role-top">
               <span>{t('Spieler 2', 'Player 2')}</span>
               <span className="clean-role-status">
                 {role === 'p2'
                   ? t('Deine Rolle ✓', 'Your Role ✓')
-                  : isSolo
-                    ? t('Als Start-Ansicht wählen', 'Start as Player 2')
-                    : t('Klicken zum Wechseln', 'Click to switch')}
+                  : !canSwitchRole
+                    ? t('Partner', 'Partner')
+                    : isSolo
+                      ? t('Als Start-Ansicht wählen', 'Start as Player 2')
+                      : t('Klicken zum Wechseln', 'Click to switch')}
               </span>
             </div>
             <strong>{b.p2Role}</strong>

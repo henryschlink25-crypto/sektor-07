@@ -93,6 +93,6 @@ export type AbyssAction =
   | { type: 'CLEAR_META'; by: PlayerRole }
   | { type: 'SUBMIT_META'; by: PlayerRole }
   | { type: 'PRESS_FINAL_SURFACE'; role: PlayerRole; isSolo: boolean; authoritativelyEvaluated?: boolean }
-  | { type: 'UNLOCK_HINT'; phase: number; by: PlayerRole }
+  | { type: 'UNLOCK_HINT'; phase: number; targetTier?: number; by: PlayerRole }
   | { type: 'RESET_GAME' }
   | { type: 'SYNC_FULL_STATE'; state: AbyssState };

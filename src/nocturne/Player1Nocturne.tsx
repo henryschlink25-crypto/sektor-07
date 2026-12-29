@@ -12,6 +12,7 @@ interface Player1NocturneProps {
   scale: number;
   isSolo: boolean;
   resetSignal: number;
+  modalOpen: boolean;
   dispatch: (action: NocturneAction) => void;
 }
 
@@ -20,6 +21,7 @@ export const Player1Nocturne: React.FC<Player1NocturneProps> = ({
   scale,
   isSolo,
   resetSignal,
+  modalOpen,
   dispatch,
 }) => {
   const { lang, t } = useLang();
@@ -60,8 +62,9 @@ export const Player1Nocturne: React.FC<Player1NocturneProps> = ({
 
   // Physical keyboard input (0-9, Backspace, Escape, Enter) for the 5-digit Wall Safe
   useEffect(() => {
-    if (state.seal1Solved) return;
+    if (state.seal1Solved || modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (/^[0-9]$/.test(e.key)) {
@@ -80,7 +83,7 @@ export const Player1Nocturne: React.FC<Player1NocturneProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state.seal1Solved, state.safeInput.length, dispatch]);
+  }, [state.seal1Solved, state.safeInput.length, modalOpen, dispatch]);
 
   // Helper: decode a ciphertext letter using current backward wheel shift
   const shift = state.cipherWheelShift;

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   BellRing,
@@ -8,6 +8,7 @@ import {
   Lightbulb,
   LogOut,
   Radio,
+  RotateCcw,
   StickyNote,
   Volume2,
   VolumeX,
@@ -201,37 +202,47 @@ function parseScenarioParam(raw: string | null): ScenarioId {
 
 export function App() {
   const { lang, toggleLang, t } = useLang();
-  const initialSession = (() => {
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  const initialSession = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const paramScenario = parseScenarioParam(params.get('scenario'));
     const paramMode = params.get('mode');
     const paramRoom = params.get('room')?.toUpperCase() || '';
     const paramRole: PlayerRole | null =
       params.get('role') === 'p2' ? 'p2' : params.get('role') === 'p1' ? 'p1' : null;
+    const paramHost = params.get('host') === '1';
 
     if (paramMode === 'solo') {
       const r = paramRole ?? 'p1';
+      const saved = loadSavedState(paramScenario, 'solo', 'SOLO');
       return {
         inGame: true,
         scenario: paramScenario,
         mode: 'solo' as SessionMode,
         role: r,
+        isHost: true,
         roomCode: 'SOLO',
-        savedState: loadSavedState(paramScenario, 'solo', 'SOLO'),
-        fromReload: true,
+        savedState: saved,
+        fromReload: Boolean(saved),
+        awaitingHostSync: false,
       };
     }
 
     if (paramRoom && paramRole) {
       const saved = loadSavedState(paramScenario, 'online', paramRoom);
+      const isHostUrl = paramHost || (paramRole === 'p1' && params.get('host') !== '0');
       return {
         inGame: true,
         scenario: paramScenario,
         mode: 'online' as SessionMode,
         role: paramRole,
+        isHost: isHostUrl,
         roomCode: paramRoom,
         savedState: saved,
         fromReload: Boolean(saved),
+        awaitingHostSync: !isHostUrl && !saved,
       };
     }
 
@@ -240,18 +251,23 @@ export function App() {
       scenario: paramScenario,
       mode: 'solo' as SessionMode,
       role: 'p1' as PlayerRole,
+      isHost: true,
       roomCode: paramRoom || 'SOLO',
       savedState: null,
       fromReload: false,
+      awaitingHostSync: false,
     };
-  })();
+  }, []);
 
   const [inGame, setInGame] = useState<boolean>(initialSession.inGame);
   const [showIntro, setShowIntro] = useState<boolean>(initialSession.inGame && !initialSession.fromReload);
+  const [awaitingHostSync, setAwaitingHostSync] = useState<boolean>(initialSession.awaitingHostSync);
   const [scenario, setScenario] = useState<ScenarioId>(initialSession.scenario);
   const [mode, setMode] = useState<SessionMode>(initialSession.mode);
   const [role, setRole] = useState<PlayerRole>(initialSession.role);
+  const [isHost, setIsHost] = useState<boolean>(initialSession.isHost);
   const [roomCode, setRoomCode] = useState<string>(initialSession.roomCode);
+  const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
 
   const [state, setState] = useState<AnyGameState>(
     () => initialSession.savedState ?? createFreshState(initialSession.scenario)
@@ -260,6 +276,11 @@ export function App() {
   stateRef.current = state;
   const scenarioRef = useRef<ScenarioId>(scenario);
   scenarioRef.current = scenario;
+  const roleRef = useRef<PlayerRole>(role);
+  roleRef.current = role;
+  const isHostRef = useRef<boolean>(isHost);
+  isHostRef.current = isHost;
+  const timerArmedRef = useRef<boolean>(Boolean(initialSession.savedState));
 
   const [connStatus, setConnStatus] = useState<ConnectionStatus>(
     initialSession.inGame && initialSession.mode === 'online' ? 'connecting' : 'solo'
@@ -309,11 +330,11 @@ export function App() {
     const query =
       mode === 'solo'
         ? `?scenario=${scenario}&mode=solo&role=${role}&lang=${lang}`
-        : `?scenario=${scenario}&room=${encodeURIComponent(roomCode)}&role=${role}&lang=${lang}`;
+        : `?scenario=${scenario}&room=${encodeURIComponent(roomCode)}&role=${role}&host=${isHost ? '1' : '0'}&lang=${lang}`;
     if (window.location.search !== query) {
       window.history.replaceState({}, '', `${window.location.pathname}${query}`);
     }
-  }, [inGame, scenario, mode, role, roomCode, lang, t]);
+  }, [inGame, scenario, mode, role, isHost, roomCode, lang, t]);
 
   useEffect(() => {
     if (!inGame || !ambientOn) {
@@ -325,9 +346,9 @@ export function App() {
   }, [inGame, ambientOn, scenario]);
 
   useEffect(() => {
-    if (!inGame) return;
+    if (!inGame || awaitingHostSync) return;
     saveState(scenario, mode, roomCode, state);
-  }, [inGame, scenario, mode, roomCode, state]);
+  }, [inGame, awaitingHostSync, scenario, mode, roomCode, state]);
 
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
@@ -716,9 +737,31 @@ export function App() {
     a.type === 'PRESS_FINAL_SURFACE' ||
     a.type === 'PRESS_CHAPTER_FINALE';
 
+  const clearRoomNotes = useCallback((sc: ScenarioId, code: string) => {
+    try {
+      window.sessionStorage.removeItem(`sektor07-notes-${sc}-${code}-p1`);
+      window.sessionStorage.removeItem(`sektor07-notes-${sc}-${code}-p2`);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   const handleRemoteAction = useCallback(
-    (action: AnyGameAction) => {
-      if (mode === 'online' && role === 'p1' && isAnyFinalAction(action)) {
+    (action: AnyGameAction, actionScenario: string) => {
+      if (actionScenario && actionScenario !== scenarioRef.current) return;
+
+      if (mode === 'online' && isHostRef.current && action.type === 'RESET_GAME') {
+        const fresh = createFreshState(scenarioRef.current);
+        stateRef.current = fresh;
+        setState(fresh);
+        timerArmedRef.current = true;
+        setResetLayoutSignal((n) => n + 1);
+        clearRoomNotes(scenarioRef.current, roomCode);
+        syncRef.current?.broadcastFullState(fresh);
+        return;
+      }
+
+      if (mode === 'online' && isHostRef.current && isAnyFinalAction(action)) {
         const prev = stateRef.current;
         const authoritativeAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
         const next = reduceAnyState(scenarioRef.current, prev, authoritativeAction);
@@ -729,51 +772,85 @@ export function App() {
         return;
       }
 
-      setState((prev) => {
-        const next = reduceAnyState(scenarioRef.current, prev, action);
-        playActionSounds(prev, next, action);
-        return next;
-      });
+      const prev = stateRef.current;
+      const next = reduceAnyState(scenarioRef.current, prev, action);
+      stateRef.current = next;
+      setState(next);
+      playActionSounds(prev, next, action);
     },
-    [mode, role, playActionSounds]
+    [mode, roomCode, clearRoomNotes, playActionSounds]
   );
 
-  const handleRemoteFullState = useCallback((remoteState: AnyGameState, remoteScenario?: string) => {
-    const detectedScenario: ScenarioId = isChapterScenario(remoteScenario)
-      ? remoteScenario
-      : isChapterState(remoteState)
-        ? remoteState.scenario
-        : remoteScenario === 'abyss' || isAbyssState(remoteState)
-          ? 'abyss'
-          : remoteScenario === 'nocturne' || isNocturneState(remoteState)
-            ? 'nocturne'
-            : remoteScenario === 'lab13' || isLab13State(remoteState)
-              ? 'lab13'
-              : remoteScenario === 'chronos' || isChronosState(remoteState)
-                ? 'chronos'
-                : 'sektor07';
-    if (detectedScenario !== scenarioRef.current) {
-      scenarioRef.current = detectedScenario;
-      setScenario(detectedScenario);
-    }
-    setState((prev) => {
+  const handleRemoteFullState = useCallback(
+    (
+      remoteState: AnyGameState,
+      remoteScenario?: string,
+      hostRole?: PlayerRole,
+      hostNow?: number
+    ) => {
+      const detectedScenario: ScenarioId = isChapterScenario(remoteScenario)
+        ? remoteScenario
+        : isChapterState(remoteState)
+          ? remoteState.scenario
+          : remoteScenario === 'abyss' || isAbyssState(remoteState)
+            ? 'abyss'
+            : remoteScenario === 'nocturne' || isNocturneState(remoteState)
+              ? 'nocturne'
+              : remoteScenario === 'lab13' || isLab13State(remoteState)
+                ? 'lab13'
+                : remoteScenario === 'chronos' || isChronosState(remoteState)
+                  ? 'chronos'
+                  : 'sektor07';
+
+      if (detectedScenario !== scenarioRef.current) {
+        scenarioRef.current = detectedScenario;
+        setScenario(detectedScenario);
+      }
+
+      if (!isHostRef.current && hostRole) {
+        const assignedRole: PlayerRole = hostRole === 'p1' ? 'p2' : 'p1';
+        if (assignedRole !== roleRef.current) {
+          roleRef.current = assignedRole;
+          setRole(assignedRole);
+        }
+      }
+
+      if (typeof hostNow === 'number') {
+        setClockOffsetMs(Date.now() - hostNow);
+      }
+
+      const prev = stateRef.current;
+      stateRef.current = remoteState;
+      setState(remoteState);
+      setAwaitingHostSync(false);
+      timerArmedRef.current = true;
       if (prev.phase !== 'escaped' && remoteState.phase === 'escaped') {
         bunkerAudio.playHeavyUnlock();
       }
-      return remoteState;
-    });
-  }, []);
+    },
+    []
+  );
 
   const handleRemoteKnock = useCallback(
     (by: PlayerRole) => {
       triggerKnockBanner(
-        lang === 'en'
+        langRef.current === 'en'
           ? `✊ PLAYER ${by === 'p1' ? '1' : '2'} KNOCKED ON THE WALL!`
           : `✊ SPIELER ${by === 'p1' ? '1' : '2'} KLOPFT AN DIE WAND!`
       );
     },
-    [triggerKnockBanner, lang]
+    [triggerKnockBanner]
   );
+
+  const handlePartnerJoin = useCallback(() => {
+    if (!isHostRef.current) return;
+    if (!timerArmedRef.current && stateRef.current.lastPartnerActionAt === null) {
+      timerArmedRef.current = true;
+      const stamped = { ...stateRef.current, startedAt: Date.now() } as AnyGameState;
+      stateRef.current = stamped;
+      setState(stamped);
+    }
+  }, []);
 
   useEffect(() => {
     if (!inGame || mode !== 'online') {
@@ -785,12 +862,15 @@ export function App() {
 
     const mgr = new HybridSyncManager<AnyGameState, AnyGameAction>(
       roomCode,
-      role,
+      isHost,
       () => stateRef.current,
       () => scenarioRef.current,
+      () => roleRef.current,
+      () => langRef.current,
       handleRemoteAction,
       handleRemoteFullState,
       handleRemoteKnock,
+      handlePartnerJoin,
       (status, detail) => {
         setConnStatus(status);
         if (detail) setConnDetail(detail);
@@ -802,12 +882,29 @@ export function App() {
       mgr.destroy();
       syncRef.current = null;
     };
-  }, [inGame, mode, roomCode, role, handleRemoteAction, handleRemoteFullState, handleRemoteKnock]);
+  }, [inGame, mode, roomCode, isHost, handleRemoteAction, handleRemoteFullState, handleRemoteKnock, handlePartnerJoin]);
 
   const dispatch = useCallback(
     (action: AnyGameAction) => {
+      if (action.type === 'RESET_GAME') {
+        if (mode === 'online' && !isHostRef.current) {
+          syncRef.current?.broadcastAction(action);
+          return;
+        }
+        const fresh = createFreshState(scenarioRef.current);
+        stateRef.current = fresh;
+        setState(fresh);
+        timerArmedRef.current = true;
+        setResetLayoutSignal((n) => n + 1);
+        clearRoomNotes(scenarioRef.current, roomCode);
+        if (mode === 'online') {
+          syncRef.current?.broadcastFullState(fresh);
+        }
+        return;
+      }
+
       if (mode === 'online' && isAnyFinalAction(action)) {
-        if (role === 'p1') {
+        if (isHostRef.current) {
           const prev = stateRef.current;
           const hostAction = { ...action, authoritativelyEvaluated: true } as AnyGameAction;
           const next = reduceAnyState(scenarioRef.current, prev, hostAction);
@@ -827,16 +924,16 @@ export function App() {
         return;
       }
 
-      setState((prev) => {
-        const next = reduceAnyState(scenarioRef.current, prev, action);
-        playActionSounds(prev, next, action);
-        return next;
-      });
+      const prev = stateRef.current;
+      const next = reduceAnyState(scenarioRef.current, prev, action);
+      stateRef.current = next;
+      setState(next);
+      playActionSounds(prev, next, action);
       if (mode === 'online' && syncRef.current) {
         syncRef.current.broadcastAction(action);
       }
     },
-    [mode, role, playActionSounds]
+    [mode, roomCode, clearRoomNotes, playActionSounds]
   );
 
   const handleStart = (
@@ -845,14 +942,21 @@ export function App() {
     nextRole: PlayerRole,
     nextCode: string
   ) => {
+    const nextIsHost = nextMode === 'solo' || nextRole === 'p1';
     const fresh = createFreshState(nextScenario);
     scenarioRef.current = nextScenario;
+    roleRef.current = nextRole;
+    isHostRef.current = nextIsHost;
+    stateRef.current = fresh;
+    timerArmedRef.current = false;
+    setClockOffsetMs(0);
     setScenario(nextScenario);
     setMode(nextMode);
     setRole(nextRole);
+    setIsHost(nextIsHost);
     setRoomCode(nextCode);
     setState(fresh);
-    saveState(nextScenario, nextMode, nextCode, fresh);
+    setAwaitingHostSync(nextMode === 'online' && !nextIsHost);
     setShowIntro(true);
     setInGame(true);
   };
@@ -862,7 +966,9 @@ export function App() {
     syncRef.current = null;
     bunkerAudio.stopAmbient();
     clearSavedState(scenario, mode, roomCode);
+    clearRoomNotes(scenario, roomCode);
     setInGame(false);
+    setAwaitingHostSync(false);
     setShowIntro(false);
     setShowHints(false);
     setShowScratchpad(false);
@@ -874,7 +980,7 @@ export function App() {
 
   const copyInviteLink = () => {
     const partnerRole: PlayerRole = role === 'p1' ? 'p2' : 'p1';
-    const inviteUrl = `${window.location.origin}${window.location.pathname}?scenario=${scenario}&room=${roomCode}&role=${partnerRole}&lang=${lang}`;
+    const inviteUrl = `${window.location.origin}${window.location.pathname}?scenario=${scenario}&room=${roomCode}&role=${partnerRole}&host=0&lang=${lang}`;
     navigator.clipboard?.writeText(inviteUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
@@ -971,15 +1077,19 @@ export function App() {
                 topicLabels: undefined,
               };
 
-  const elapsedMs = (state.escapedAt ?? now) - state.startedAt;
+  const effectiveNow = now - clockOffsetMs;
+  const elapsedMs =
+    !timerArmedRef.current && state.phase !== 'escaped'
+      ? 0
+      : Math.max(0, (state.escapedAt ?? effectiveNow) - state.startedAt);
   const partnerActiveRecently =
     mode === 'online' &&
     state.lastPartnerRole !== null &&
     state.lastPartnerRole !== role &&
     state.lastPartnerActionAt !== null &&
-    now - state.lastPartnerActionAt < 2500;
+    effectiveNow - state.lastPartnerActionAt < 2500;
 
-  const anyModalOpen = showIntro || showHints || inspectModal !== null;
+  const anyModalOpen = awaitingHostSync || showIntro || showHints || inspectModal !== null;
 
   return (
     <div className="app-shell">
@@ -990,26 +1100,26 @@ export function App() {
           <div className="hud-logo">{roomMeta.logo}</div>
 
           {isChapterScenario(scenario) && isChapterState(state) ? (
-            <div className="phase-stepper" title="Gelöste Systeme (von 8)">
+            <div className="phase-stepper" title={t('Gelöste Systeme (von 8)', 'Solved systems (out of 8)')}>
               <span className={`phase-dot ${countChapterSolved(state) === 8 ? 'done' : 'active'}`}>
                 {countChapterSolved(state)}/8 SYS
               </span>
             </div>
           ) : scenario === 'abyss' && isAbyssState(state) ? (
-            <div className="phase-stepper" title="Gelöste U-Boot-Systeme (von 8)">
+            <div className="phase-stepper" title={t('Gelöste U-Boot-Systeme (von 8)', 'Solved submarine systems (out of 8)')}>
               <span className={`phase-dot ${countSolvedSystems(state) === 8 ? 'done' : 'active'}`}>
                 {countSolvedSystems(state)}/8 SYS
               </span>
             </div>
           ) : scenario === 'nocturne' && isNocturneState(state) ? (
-            <div className="phase-stepper" title="4 unabhängige Siegel (beliebige Reihenfolge)">
+            <div className="phase-stepper" title={t('4 unabhängige Siegel (beliebige Reihenfolge)', '4 independent seals (any order)')}>
               <span className={`phase-dot ${state.seal1Solved ? 'done' : 'active'}`}>📯</span>
               <span className={`phase-dot ${state.seal2Solved ? 'done' : 'active'}`}>🦉</span>
               <span className={`phase-dot ${state.seal3Solved ? 'done' : 'active'}`}>❖</span>
               <span className={`phase-dot ${state.seal4Solved ? 'done' : 'active'}`}>✒</span>
             </div>
           ) : (
-            <div className="phase-stepper" title="Aktuelle Rätsel-Phase">
+            <div className="phase-stepper" title={t('Aktuelle Rätsel-Phase', 'Current puzzle phase')}>
               {[1, 2, 3, 4].map((p) => {
                 const current = state.phase === 'escaped' ? 5 : state.phase;
                 const status = current > p ? 'done' : current === p ? 'active' : 'todo';
@@ -1209,6 +1319,7 @@ export function App() {
                     scale={scale}
                     isSolo={mode === 'solo'}
                     resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
                     dispatch={(a) => dispatch(a)}
                   />
                 ) : (
@@ -1290,18 +1401,67 @@ export function App() {
         </div>
       </main>
 
-      {showIntro && (
+      {awaitingHostSync && (
+        <div className="modal-backdrop">
+          <div className="modal-panel clean-intro-modal">
+            <div className="clean-intro-icon">
+              {connStatus === 'timeout' || connStatus === 'error' ? <WifiOff size={22} /> : <Wifi size={22} />}
+            </div>
+            <h2 className="clean-intro-title">
+              {connStatus === 'timeout'
+                ? t('Raum nicht gefunden', 'Room Not Found')
+                : t(`Verbinde mit Raum ${roomCode}…`, `Connecting to Room ${roomCode}…`)}
+            </h2>
+            <p className="clean-intro-story">
+              {connDetail ||
+                t(
+                  'Raum und freie Spielerrolle werden automatisch vom Host geladen.',
+                  'Loading room and assigned player role from host automatically.'
+                )}
+            </p>
+            <div className="dock-actions-row" style={{ width: '100%', justifyContent: 'center' }}>
+              {(connStatus === 'timeout' || connStatus === 'error') && (
+                <button
+                  type="button"
+                  className="clean-btn btn-primary"
+                  onClick={() => syncRef.current?.retryConnect()}
+                >
+                  <RotateCcw size={15} />
+                  <span>{t('Erneut versuchen', 'Retry')}</span>
+                </button>
+              )}
+              <button type="button" className="clean-btn btn-ghost" onClick={handleLeaveLobby}>
+                <LogOut size={15} />
+                <span>{t('Zur Lobby', 'Back to Lobby')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!awaitingHostSync && showIntro && (
         <IntroBriefing
           scenario={scenario}
           role={role}
           isSolo={mode === 'solo'}
+          canSwitchRole={mode === 'solo' || isHost}
           onSelectRole={(nextRole) => {
             if (nextRole !== role) {
+              roleRef.current = nextRole;
               setRole(nextRole);
               bunkerAudio.playSwitch(true);
+              if (mode === 'online' && isHost) {
+                syncRef.current?.broadcastFullState(stateRef.current);
+              }
             }
           }}
           onBegin={() => {
+            if (mode === 'solo' && !timerArmedRef.current) {
+              timerArmedRef.current = true;
+              const stamped = { ...stateRef.current, startedAt: Date.now() } as AnyGameState;
+              stateRef.current = stamped;
+              setState(stamped);
+            }
             setShowIntro(false);
             bunkerAudio.playSwitch(true);
           }}
@@ -1310,7 +1470,7 @@ export function App() {
 
       {showScratchpad && (
         <Scratchpad
-          storageKey={`sektor07-notes-${scenario}-${role}`}
+          storageKey={`sektor07-notes-${scenario}-${roomCode}-${role}`}
           onClose={() => setShowScratchpad(false)}
         />
       )}
@@ -1322,7 +1482,9 @@ export function App() {
           hints={roomMeta.hints}
           modalTitle={roomMeta.hintTitle}
           topicLabels={roomMeta.topicLabels}
-          onUnlockHint={(phaseNum) => dispatch({ type: 'UNLOCK_HINT', phase: phaseNum, by: role })}
+          onUnlockHint={(phaseNum, targetTier) =>
+            dispatch({ type: 'UNLOCK_HINT', phase: phaseNum, targetTier, by: role } as AnyGameAction)
+          }
           onClose={() => setShowHints(false)}
         />
       )}
@@ -1336,7 +1498,7 @@ export function App() {
                 type="button"
                 className="icon-close-btn"
                 onClick={() => setInspectModal(null)}
-                aria-label="Schließen"
+                aria-label={t('Schließen', 'Close')}
               >
                 <X size={20} />
               </button>

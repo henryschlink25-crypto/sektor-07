@@ -160,7 +160,7 @@ export const EXPRESS_CONFIG: ChapterConfig = {
     2: {
       title: 'System 2: Weichen-Stellwerk W1–W5',
       tiers: [
-        'Schlafwagen Links enthält 4 eindeutige Regeln für die 5 Weichen W1–W5 im Gepäckwagen Links.',
+        'Schlafwagen Mitte enthält 4 eindeutige Regeln für die 5 Weichen W1–W5 im Gepäckwagen Links.',
         'W1=R, W2=L (entgegengesetzt zu W1), W4=R, W5=L. Damit exakt 3 Weichen auf R stehen, muss W3=R sein.',
         'Lösung (Gepäckwagen Links): W1=R, W2=L, W3=R, W4=R, W5=L.',
       ],
@@ -184,7 +184,7 @@ export const EXPRESS_CONFIG: ChapterConfig = {
     5: {
       title: 'System 5: Polybius-Telegraph',
       tiers: [
-        'Nach dem Weichen-Stellwerk (System 2) zeigt der Telegraph (S2 Mitte) 5 Koordinatenpaare. Schaut sie in der 5×5-Polybius-Tafel (S1 Mitte) nach (erst Zeile, dann Spalte).',
+        'Nach dem Weichen-Stellwerk (System 2) zeigt der Telegraph (S2 Mitte) 5 Koordinatenpaare. Schaut sie in der 5×5-Polybius-Tafel (S1 Links) nach (erst Zeile, dann Spalte).',
         '33=N, 11=A, 13=C, 23=H, 44=T.',
         'Lösung (Gepäckwagen Mitte): N A C H T.',
       ],
