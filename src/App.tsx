@@ -1295,6 +1295,12 @@ export function App() {
           scenario={scenario}
           role={role}
           isSolo={mode === 'solo'}
+          onSelectRole={(nextRole) => {
+            if (nextRole !== role) {
+              setRole(nextRole);
+              bunkerAudio.playSwitch(true);
+            }
+          }}
           onBegin={() => {
             setShowIntro(false);
             bunkerAudio.playSwitch(true);

@@ -8,6 +8,7 @@ interface IntroBriefingProps {
   scenario: ScenarioId;
   role: PlayerRole;
   isSolo: boolean;
+  onSelectRole: (role: PlayerRole) => void;
   onBegin: () => void;
 }
 
@@ -141,6 +142,7 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
   scenario,
   role,
   isSolo,
+  onSelectRole,
   onBegin,
 }) => {
   const { lang, t } = useLang();
@@ -163,9 +165,6 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
                   ? Clock
                   : ShieldAlert;
 
-  const myRoleText = role === 'p1' ? b.p1Role : b.p2Role;
-  const partnerRoleText = role === 'p1' ? b.p2Role : b.p1Role;
-
   return (
     <div className="modal-backdrop">
       <div className="modal-panel clean-intro-modal">
@@ -176,15 +175,42 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
         <h2 className="clean-intro-title">{b.title}</h2>
         <p className="clean-intro-story">{b.story}</p>
 
-        <div className="clean-intro-roles">
-          <div className="clean-role-pill is-mine">
-            <span>{isSolo ? t('Spieler 1', 'Player 1') : t('Deine Rolle', 'Your Role')}</span>
-            <strong>{isSolo ? b.p1Role : myRoleText}</strong>
-          </div>
-          <div className="clean-role-pill">
-            <span>{isSolo ? t('Spieler 2', 'Player 2') : t('Partner', 'Partner')}</span>
-            <strong>{isSolo ? b.p2Role : partnerRoleText}</strong>
-          </div>
+        <div className="clean-intro-roles" role="radiogroup" aria-label={t('Rolle wählen', 'Choose role')}>
+          <button
+            type="button"
+            className={`clean-role-pill ${role === 'p1' ? 'is-mine' : ''}`}
+            onClick={() => onSelectRole('p1')}
+          >
+            <div className="clean-role-top">
+              <span>{t('Spieler 1', 'Player 1')}</span>
+              <span className="clean-role-status">
+                {role === 'p1'
+                  ? t('Deine Rolle ✓', 'Your Role ✓')
+                  : isSolo
+                    ? t('Als Start-Ansicht wählen', 'Start as Player 1')
+                    : t('Klicken zum Wechseln', 'Click to switch')}
+              </span>
+            </div>
+            <strong>{b.p1Role}</strong>
+          </button>
+
+          <button
+            type="button"
+            className={`clean-role-pill ${role === 'p2' ? 'is-mine' : ''}`}
+            onClick={() => onSelectRole('p2')}
+          >
+            <div className="clean-role-top">
+              <span>{t('Spieler 2', 'Player 2')}</span>
+              <span className="clean-role-status">
+                {role === 'p2'
+                  ? t('Deine Rolle ✓', 'Your Role ✓')
+                  : isSolo
+                    ? t('Als Start-Ansicht wählen', 'Start as Player 2')
+                    : t('Klicken zum Wechseln', 'Click to switch')}
+              </span>
+            </div>
+            <strong>{b.p2Role}</strong>
+          </button>
         </div>
 
         <p className="clean-intro-tip">💡 {b.tip}</p>
