@@ -1,6 +1,6 @@
 // Synthesized Escape Room Sound & Ambient Engine (Web Audio API - zero external files)
 
-export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13' | 'nocturne' | 'abyss';
+export type AmbientTheme = 'sektor07' | 'chronos' | 'lab13' | 'nocturne' | 'abyss' | 'express' | 'sternwarte' | 'orbital';
 
 class BunkerAudio {
   private ctx: AudioContext | null = null;
@@ -82,16 +82,33 @@ class BunkerAudio {
       return;
     }
 
-    // Continuous subtle low hum / sterile ventilation for sektor07 or lab13
+    // Continuous subtle low hum / sterile ventilation / ambience per scenario
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
 
-    osc.type = theme === 'sektor07' ? 'sawtooth' : theme === 'nocturne' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(theme === 'sektor07' ? 54 : theme === 'nocturne' ? 68 : 112, ctx.currentTime);
+    osc.type =
+      theme === 'sektor07' || theme === 'express'
+        ? 'sawtooth'
+        : theme === 'nocturne' || theme === 'sternwarte'
+          ? 'triangle'
+          : 'sine';
+    const freqMap: Record<Exclude<AmbientTheme, 'chronos'>, number> = {
+      sektor07: 54,
+      lab13: 112,
+      nocturne: 68,
+      abyss: 48,
+      express: 62,
+      sternwarte: 74,
+      orbital: 96,
+    };
+    osc.frequency.setValueAtTime(freqMap[theme], ctx.currentTime);
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(theme === 'sektor07' ? 140 : theme === 'nocturne' ? 160 : 240, ctx.currentTime);
-    gain.gain.setValueAtTime(theme === 'sektor07' ? 0.028 : 0.022, ctx.currentTime);
+    filter.frequency.setValueAtTime(
+      theme === 'sektor07' || theme === 'abyss' || theme === 'express' ? 140 : theme === 'nocturne' || theme === 'sternwarte' ? 165 : 240,
+      ctx.currentTime
+    );
+    gain.gain.setValueAtTime(theme === 'sektor07' || theme === 'express' ? 0.025 : 0.02, ctx.currentTime);
 
     osc.connect(filter);
     filter.connect(gain);

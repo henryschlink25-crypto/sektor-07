@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   BellRing,
@@ -18,8 +18,6 @@ import {
 import { HintModal } from './components/HintModal';
 import { IntroBriefing } from './components/IntroBriefing';
 import { Lobby, ScenarioId } from './components/Lobby';
-import { Player1Console } from './components/Player1Console';
-import { Player2Console } from './components/Player2Console';
 import { Scratchpad } from './components/Scratchpad';
 import { VictoryOverlay } from './components/VictoryOverlay';
 import { bunkerAudio } from './game/audio';
@@ -29,28 +27,67 @@ import { ConnectionStatus, HybridSyncManager } from './game/sync';
 import { GameAction, GameState, PlayerRole, SessionMode } from './game/types';
 import { CHRONOS_HINTS } from './chronos/constants';
 import { applyChronosAction, createChronosInitialState } from './chronos/engine';
-import { Player1Workshop } from './chronos/Player1Workshop';
-import { Player2Workshop } from './chronos/Player2Workshop';
 import { ChronosAction, ChronosState } from './chronos/types';
 import { LAB13_HINTS } from './lab13/constants';
 import { applyLab13Action, createLab13InitialState } from './lab13/engine';
-import { Player1Lab } from './lab13/Player1Lab';
-import { Player2Lab } from './lab13/Player2Lab';
 import { Lab13Action, Lab13State } from './lab13/types';
 import { NOCTURNE_HINTS } from './nocturne/constants';
 import { applyNocturneAction, createNocturneInitialState } from './nocturne/engine';
-import { Player1Nocturne } from './nocturne/Player1Nocturne';
-import { Player2Nocturne } from './nocturne/Player2Nocturne';
 import { NocturneAction, NocturneState } from './nocturne/types';
 import { ABYSS_HINTS, ABYSS_TOPIC_LABELS } from './abyss/constants';
 import { applyAbyssAction, countSolvedSystems, createAbyssInitialState } from './abyss/engine';
-import { Player1Abyss } from './abyss/Player1Abyss';
-import { Player2Abyss } from './abyss/Player2Abyss';
 import { AbyssAction, AbyssState } from './abyss/types';
+import {
+  applyChapterAction,
+  CHAPTER_CONFIGS,
+  countChapterSolved,
+  createChapterInitialState,
+} from './chapters/chapterEngine';
+import { ChapterAction, ChapterScenarioId, ChapterState } from './chapters/chapterTypes';
 
-type AnyGameState = GameState | ChronosState | Lab13State | NocturneState | AbyssState;
-type AnyGameAction = GameAction | ChronosAction | Lab13Action | NocturneAction | AbyssAction;
+const Player1Console = lazy(() =>
+  import('./components/Player1Console').then((m) => ({ default: m.Player1Console }))
+);
+const Player2Console = lazy(() =>
+  import('./components/Player2Console').then((m) => ({ default: m.Player2Console }))
+);
+const Player1Workshop = lazy(() =>
+  import('./chronos/Player1Workshop').then((m) => ({ default: m.Player1Workshop }))
+);
+const Player2Workshop = lazy(() =>
+  import('./chronos/Player2Workshop').then((m) => ({ default: m.Player2Workshop }))
+);
+const Player1Lab = lazy(() =>
+  import('./lab13/Player1Lab').then((m) => ({ default: m.Player1Lab }))
+);
+const Player2Lab = lazy(() =>
+  import('./lab13/Player2Lab').then((m) => ({ default: m.Player2Lab }))
+);
+const Player1Nocturne = lazy(() =>
+  import('./nocturne/Player1Nocturne').then((m) => ({ default: m.Player1Nocturne }))
+);
+const Player2Nocturne = lazy(() =>
+  import('./nocturne/Player2Nocturne').then((m) => ({ default: m.Player2Nocturne }))
+);
+const Player1Abyss = lazy(() =>
+  import('./abyss/Player1Abyss').then((m) => ({ default: m.Player1Abyss }))
+);
+const Player2Abyss = lazy(() =>
+  import('./abyss/Player2Abyss').then((m) => ({ default: m.Player2Abyss }))
+);
+const ChapterPlayer1 = lazy(() =>
+  import('./chapters/ChapterPlayer1').then((m) => ({ default: m.ChapterPlayer1 }))
+);
+const ChapterPlayer2 = lazy(() =>
+  import('./chapters/ChapterPlayer2').then((m) => ({ default: m.ChapterPlayer2 }))
+);
 
+type AnyGameState = GameState | ChronosState | Lab13State | NocturneState | AbyssState | ChapterState;
+type AnyGameAction = GameAction | ChronosAction | Lab13Action | NocturneAction | AbyssAction | ChapterAction;
+
+function isChapterScenario(s: string | null | undefined): s is ChapterScenarioId {
+  return s === 'express' || s === 'sternwarte' || s === 'orbital';
+}
 function isChronosState(s: AnyGameState): s is ChronosState {
   return 'scenario' in s && s.scenario === 'chronos';
 }
@@ -62,6 +99,9 @@ function isNocturneState(s: AnyGameState): s is NocturneState {
 }
 function isAbyssState(s: AnyGameState): s is AbyssState {
   return 'scenario' in s && s.scenario === 'abyss';
+}
+function isChapterState(s: AnyGameState): s is ChapterState {
+  return 'scenario' in s && isChapterScenario(s.scenario);
 }
 
 function formatClock(ms: number): string {
@@ -80,6 +120,7 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
     const raw = window.sessionStorage.getItem(getStorageKey(scenario, mode, roomCode));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AnyGameState;
+    if (isChapterScenario(scenario) && isChapterState(parsed) && parsed.scenario === scenario) return parsed;
     if (scenario === 'abyss' && isAbyssState(parsed)) return parsed;
     if (scenario === 'nocturne' && isNocturneState(parsed)) return parsed;
     if (scenario === 'lab13' && isLab13State(parsed)) return parsed;
@@ -90,6 +131,7 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
       !isLab13State(parsed) &&
       !isNocturneState(parsed) &&
       !isAbyssState(parsed) &&
+      !isChapterState(parsed) &&
       Array.isArray((parsed as GameState).switches)
     ) {
       return parsed;
@@ -117,6 +159,7 @@ function clearSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: stri
 }
 
 function createFreshState(scenario: ScenarioId): AnyGameState {
+  if (isChapterScenario(scenario)) return createChapterInitialState(scenario);
   if (scenario === 'abyss') return createAbyssInitialState();
   if (scenario === 'nocturne') return createNocturneInitialState();
   if (scenario === 'lab13') return createLab13InitialState();
@@ -125,6 +168,9 @@ function createFreshState(scenario: ScenarioId): AnyGameState {
 }
 
 function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGameAction): AnyGameState {
+  if (isChapterScenario(scenario) && isChapterState(prev)) {
+    return applyChapterAction(prev, action as ChapterAction);
+  }
   if (scenario === 'abyss' && isAbyssState(prev)) return applyAbyssAction(prev, action as AbyssAction);
   if (scenario === 'nocturne' && isNocturneState(prev)) return applyNocturneAction(prev, action as NocturneAction);
   if (scenario === 'lab13' && isLab13State(prev)) return applyLab13Action(prev, action as Lab13Action);
@@ -134,7 +180,8 @@ function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGam
     !isChronosState(prev) &&
     !isLab13State(prev) &&
     !isNocturneState(prev) &&
-    !isAbyssState(prev)
+    !isAbyssState(prev) &&
+    !isChapterState(prev)
   ) {
     return applyAction(prev, action as GameAction);
   }
@@ -142,6 +189,7 @@ function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGam
 }
 
 function parseScenarioParam(raw: string | null): ScenarioId {
+  if (isChapterScenario(raw)) return raw;
   if (raw === 'abyss') return 'abyss';
   if (raw === 'nocturne') return 'nocturne';
   if (raw === 'chronos') return 'chronos';
@@ -238,16 +286,18 @@ export function App() {
 
   useEffect(() => {
     document.title = !inGame
-      ? '2-Spieler Online Escape Rooms | 5 Räume'
-      : scenario === 'abyss'
-        ? 'ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room'
-        : scenario === 'nocturne'
-          ? 'VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room'
-          : scenario === 'lab13'
-            ? 'LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room'
-            : scenario === 'chronos'
-              ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
-              : 'SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room';
+      ? '2-Spieler Online Escape Rooms | 8 Räume'
+      : isChapterScenario(scenario)
+        ? `${CHAPTER_CONFIGS[scenario].title} – ${CHAPTER_CONFIGS[scenario].subtitle} | 2-Spieler Escape Room`
+        : scenario === 'abyss'
+          ? 'ABYSS-9 – Tiefsee-U-Boot | 2-Spieler Escape Room'
+          : scenario === 'nocturne'
+            ? 'VILLA NOCTURNE – Experten-Kabinett | 2-Spieler Escape Room'
+            : scenario === 'lab13'
+              ? 'LABOR 13 – Quarantäne-Schleuse | 2-Spieler Escape Room'
+              : scenario === 'chronos'
+                ? 'ATELIER CHRONOS – Der Uhrwerk-Tresor | 2-Spieler Escape Room'
+                : 'SEKTOR 07 – Getrennte Leitungen | 2-Spieler Escape Room';
 
     if (!inGame) return;
     const query =
@@ -297,6 +347,82 @@ export function App() {
   }, [inGame, state.phase]);
 
   const playActionSounds = useCallback((prev: AnyGameState, next: AnyGameState, action: AnyGameAction) => {
+    if (isChapterState(prev) && isChapterState(next)) {
+      const a = action as ChapterAction;
+      switch (a.type) {
+        case 'SYS1_STEP':
+        case 'SYS3_CYCLE':
+        case 'SYS4_ROTATE':
+        case 'SYS7_STEP':
+          bunkerAudio.playDialTick();
+          break;
+        case 'SYS2_TOGGLE':
+        case 'SYS7_TOGGLE':
+          bunkerAudio.playSwitch(true);
+          break;
+        case 'SYS4_SEND':
+          bunkerAudio.playAirlockTransfer();
+          break;
+        case 'SYS1_DIGIT':
+        case 'SYS1_BS':
+        case 'SYS3_DIGIT':
+        case 'SYS3_BS':
+        case 'SYS4_CHAR':
+        case 'SYS4_BS':
+        case 'SYS5_CHAR':
+        case 'SYS5_BS':
+        case 'META_DIGIT':
+        case 'META_BS':
+          bunkerAudio.playTypewriterKey();
+          break;
+        case 'SYS6_STEER':
+          if (next.navHitAt !== prev.navHitAt) bunkerAudio.playError();
+          else if (next.sys6Solved && !prev.sys6Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.waypointsCollected > prev.waypointsCollected) bunkerAudio.playChannelLock();
+          else bunkerAudio.playDialTick();
+          break;
+        case 'SYS6_RESET':
+          bunkerAudio.playSwitch(false);
+          break;
+        case 'SYS1_SUBMIT':
+          if (!prev.sys1Solved && next.sys1Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.sys1ErrorAt !== prev.sys1ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SYS2_SUBMIT':
+          if (!prev.sys2Solved && next.sys2Solved) bunkerAudio.playPowerUp();
+          else if (next.sys2ErrorAt !== prev.sys2ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SYS3_SUBMIT':
+          if (!prev.sys3Solved && next.sys3Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.sys3ErrorAt !== prev.sys3ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SYS4_SUBMIT':
+          if (!prev.sys4Solved && next.sys4Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.sys4ErrorAt !== prev.sys4ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SYS5_SUBMIT':
+          if (!prev.sys5Solved && next.sys5Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.sys5ErrorAt !== prev.sys5ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SYS7_SUBMIT':
+          if (!prev.sys7Solved && next.sys7Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.sys7ErrorAt !== prev.sys7ErrorAt) bunkerAudio.playError();
+          break;
+        case 'META_SUBMIT':
+          if (!prev.sys8Solved && next.sys8Solved) bunkerAudio.playHeavyUnlock();
+          else if (next.metaErrorAt !== prev.metaErrorAt) bunkerAudio.playError();
+          break;
+        case 'PRESS_CHAPTER_FINALE':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+      }
+      return;
+    }
+
     if (isAbyssState(prev) && isAbyssState(next)) {
       const a = action as AbyssAction;
       switch (a.type) {
@@ -517,10 +643,12 @@ export function App() {
       !isLab13State(prev) &&
       !isNocturneState(prev) &&
       !isAbyssState(prev) &&
+      !isChapterState(prev) &&
       !isChronosState(next) &&
       !isLab13State(next) &&
       !isNocturneState(next) &&
-      !isAbyssState(next)
+      !isAbyssState(next) &&
+      !isChapterState(next)
     ) {
       const a = action as GameAction;
       switch (a.type) {
@@ -579,7 +707,8 @@ export function App() {
     a.type === 'TURN_FINAL_KEY' ||
     a.type === 'PRESS_FINAL_DECON' ||
     a.type === 'PRESS_FINAL_DOOR' ||
-    a.type === 'PRESS_FINAL_SURFACE';
+    a.type === 'PRESS_FINAL_SURFACE' ||
+    a.type === 'PRESS_CHAPTER_FINALE';
 
   const handleRemoteAction = useCallback(
     (action: AnyGameAction) => {
@@ -604,16 +733,19 @@ export function App() {
   );
 
   const handleRemoteFullState = useCallback((remoteState: AnyGameState, remoteScenario?: string) => {
-    const detectedScenario: ScenarioId =
-      remoteScenario === 'abyss' || isAbyssState(remoteState)
-        ? 'abyss'
-        : remoteScenario === 'nocturne' || isNocturneState(remoteState)
-          ? 'nocturne'
-          : remoteScenario === 'lab13' || isLab13State(remoteState)
-            ? 'lab13'
-            : remoteScenario === 'chronos' || isChronosState(remoteState)
-              ? 'chronos'
-              : 'sektor07';
+    const detectedScenario: ScenarioId = isChapterScenario(remoteScenario)
+      ? remoteScenario
+      : isChapterState(remoteState)
+        ? remoteState.scenario
+        : remoteScenario === 'abyss' || isAbyssState(remoteState)
+          ? 'abyss'
+          : remoteScenario === 'nocturne' || isNocturneState(remoteState)
+            ? 'nocturne'
+            : remoteScenario === 'lab13' || isLab13State(remoteState)
+              ? 'lab13'
+              : remoteScenario === 'chronos' || isChronosState(remoteState)
+                ? 'chronos'
+                : 'sektor07';
     if (detectedScenario !== scenarioRef.current) {
       scenarioRef.current = detectedScenario;
       setScenario(detectedScenario);
@@ -765,8 +897,16 @@ export function App() {
     );
   }
 
-  const roomMeta =
-    scenario === 'abyss'
+  const roomMeta = isChapterScenario(scenario)
+    ? {
+        logo: CHAPTER_CONFIGS[scenario].title,
+        p1: CHAPTER_CONFIGS[scenario].p1Name.toUpperCase(),
+        p2: CHAPTER_CONFIGS[scenario].p2Name.toUpperCase(),
+        hintTitle: `${CHAPTER_CONFIGS[scenario].title} · SYSTEM-HINWEISE (1–8)`,
+        hints: CHAPTER_CONFIGS[scenario].hints,
+        topicLabels: CHAPTER_CONFIGS[scenario].topicLabels,
+      }
+    : scenario === 'abyss'
       ? {
           logo: 'ABYSS-9',
           p1: 'BRÜCKE (S1)',
@@ -829,7 +969,13 @@ export function App() {
         <div className="hud-left">
           <div className="hud-logo">{roomMeta.logo}</div>
 
-          {scenario === 'abyss' && isAbyssState(state) ? (
+          {isChapterScenario(scenario) && isChapterState(state) ? (
+            <div className="phase-stepper" title="Gelöste Systeme (von 8)">
+              <span className={`phase-dot ${countChapterSolved(state) === 8 ? 'done' : 'active'}`}>
+                {countChapterSolved(state)}/8 SYS
+              </span>
+            </div>
+          ) : scenario === 'abyss' && isAbyssState(state) ? (
             <div className="phase-stepper" title="Gelöste U-Boot-Systeme (von 8)">
               <span className={`phase-dot ${countSolvedSystems(state) === 8 ? 'done' : 'active'}`}>
                 {countSolvedSystems(state)}/8 SYS
@@ -982,91 +1128,120 @@ export function App() {
               transform: `scale(${scale})`,
             }}
           >
-            {scenario === 'abyss' && isAbyssState(state) ? (
-              role === 'p1' ? (
-                <Player1Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
-              ) : (
-                <Player2Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
-              )
-            ) : scenario === 'nocturne' && isNocturneState(state) ? (
-              role === 'p1' ? (
-                <Player1Nocturne
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  dispatch={(a) => dispatch(a)}
-                />
-              ) : (
-                <Player2Nocturne
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  modalOpen={anyModalOpen}
-                  dispatch={(a) => dispatch(a)}
-                />
-              )
-            ) : scenario === 'lab13' && isLab13State(state) ? (
-              role === 'p1' ? (
-                <Player1Lab
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  modalOpen={anyModalOpen}
-                  dispatch={(a) => dispatch(a)}
-                />
-              ) : (
-                <Player2Lab
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  modalOpen={anyModalOpen}
-                  dispatch={(a) => dispatch(a)}
-                />
-              )
-            ) : scenario === 'chronos' && isChronosState(state) ? (
-              role === 'p1' ? (
-                <Player1Workshop
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  dispatch={(a) => dispatch(a)}
-                />
-              ) : (
-                <Player2Workshop
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  modalOpen={anyModalOpen}
-                  dispatch={(a) => dispatch(a)}
-                />
-              )
-            ) : !isChronosState(state) && !isLab13State(state) && !isNocturneState(state) && !isAbyssState(state) ? (
-              role === 'p1' ? (
-                <Player1Console
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  dispatch={(a) => dispatch(a)}
-                  onInspect={(title, content) => setInspectModal({ title, content })}
-                />
-              ) : (
-                <Player2Console
-                  state={state}
-                  scale={scale}
-                  isSolo={mode === 'solo'}
-                  resetSignal={resetLayoutSignal}
-                  modalOpen={anyModalOpen}
-                  dispatch={(a) => dispatch(a)}
-                />
-              )
-            ) : null}
+            <Suspense
+              fallback={
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--font-mono)',
+                    color: '#94a3b8',
+                    letterSpacing: '0.16em',
+                  }}
+                >
+                  LADE RAUM-SYSTEME…
+                </div>
+              }
+            >
+              {isChapterScenario(scenario) && isChapterState(state) ? (
+                role === 'p1' ? (
+                  <ChapterPlayer1 state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                ) : (
+                  <ChapterPlayer2 state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                )
+              ) : scenario === 'abyss' && isAbyssState(state) ? (
+                role === 'p1' ? (
+                  <Player1Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                ) : (
+                  <Player2Abyss state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                )
+              ) : scenario === 'nocturne' && isNocturneState(state) ? (
+                role === 'p1' ? (
+                  <Player1Nocturne
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                ) : (
+                  <Player2Nocturne
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                )
+              ) : scenario === 'lab13' && isLab13State(state) ? (
+                role === 'p1' ? (
+                  <Player1Lab
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                ) : (
+                  <Player2Lab
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                )
+              ) : scenario === 'chronos' && isChronosState(state) ? (
+                role === 'p1' ? (
+                  <Player1Workshop
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                ) : (
+                  <Player2Workshop
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                )
+              ) : !isChronosState(state) &&
+                !isLab13State(state) &&
+                !isNocturneState(state) &&
+                !isAbyssState(state) &&
+                !isChapterState(state) ? (
+                role === 'p1' ? (
+                  <Player1Console
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    dispatch={(a) => dispatch(a)}
+                    onInspect={(title, content) => setInspectModal({ title, content })}
+                  />
+                ) : (
+                  <Player2Console
+                    state={state}
+                    scale={scale}
+                    isSolo={mode === 'solo'}
+                    resetSignal={resetLayoutSignal}
+                    modalOpen={anyModalOpen}
+                    dispatch={(a) => dispatch(a)}
+                  />
+                )
+              ) : null}
+            </Suspense>
           </div>
         </div>
       </main>

@@ -102,11 +102,11 @@ export interface HandbookEntry {
 }
 
 export const HANDBOOK_ENTRIES: HandbookEntry[] = [
-  { symbolId: 'triangle-empty', morse: '● — —', cableLabel: 'ROT', cableColor: '#dc2626', connection: 'A1 → B2' },
+  { symbolId: 'triangle-empty', morse: '● — ●', cableLabel: 'ROT', cableColor: '#dc2626', connection: 'A1 → B2' },
   { symbolId: 'triangle-dot', morse: '● — ●', cableLabel: 'ROT', cableColor: '#dc2626', connection: 'A2 → B4' },
-  { symbolId: 'single-wave', morse: '— ● —', cableLabel: 'BLAU', cableColor: '#2563eb', connection: 'A3 → B1' },
+  { symbolId: 'single-wave', morse: '— ● ●', cableLabel: 'BLAU', cableColor: '#2563eb', connection: 'A3 → B1' },
   { symbolId: 'double-wave', morse: '— ● ●', cableLabel: 'BLAU', cableColor: '#2563eb', connection: 'A4 → B1' },
-  { symbolId: 'cross-square', morse: '● ● ●', cableLabel: 'GELB', cableColor: '#eab308', connection: 'A2 → B3' },
+  { symbolId: 'cross-square', morse: '● ● —', cableLabel: 'GELB', cableColor: '#eab308', connection: 'A2 → B3' },
   { symbolId: 'cross-circle', morse: '● ● —', cableLabel: 'GELB', cableColor: '#eab308', connection: 'A1 → B3' },
 ];
 
@@ -144,7 +144,8 @@ export const CIPHER_PLAQUE = [
   { num: '07', letter: 'N' },
 ] as const;
 
-export const CODE_KEYS = ['A', 'E', 'K', 'N', 'R'] as const;
+// 10 keys including 5 decoys (B, D, L, O, T) to prevent instant anagramming of ANKER
+export const CODE_KEYS = ['A', 'B', 'D', 'E', 'K', 'L', 'N', 'O', 'R', 'T'] as const;
 export const TARGET_CODE = 'ANKER';
 
 export const SYNC_WINDOW_ONLINE_MS = 2500;

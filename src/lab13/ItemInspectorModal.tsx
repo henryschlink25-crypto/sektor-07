@@ -166,14 +166,14 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
       return !flipped ? (
         <div className="uv-ink-content">
           <div className="uv-tag">UV-FLUORESZENZ · VORDERSEITE</div>
-          <div className="uv-big-code">PIN-STELLE 1 &amp; 2: &nbsp;7 - 3</div>
-          <div className="uv-sub-note">(Ausweis umdrehen für Stellen 3 &amp; 4!)</div>
+          <div className="uv-big-code">STELLE 1 &amp; 2: (4+3) &amp; (9−6)</div>
+          <div className="uv-sub-note">Bezieht sich auf Ausweis-Nr. 409 · Rückseite prüfen!</div>
         </div>
       ) : (
         <div className="uv-ink-content">
           <div className="uv-tag">UV-FLUORESZENZ · RÜCKSEITE</div>
-          <div className="uv-big-code">PIN-STELLE 3 &amp; 4: &nbsp;9 - 4</div>
-          <div className="uv-sub-note">Kompletter PIN für Kammer A: 7394</div>
+          <div className="uv-big-code">STELLE 3 &amp; 4: 3. &amp; 1. Ziffer der ID</div>
+          <div className="uv-sub-note">Ausweis-Nummer auf der Vorderseite ablesen!</div>
         </div>
       );
     }
@@ -184,15 +184,15 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
           <div className="uv-tag">UV-REZEPTUR · FÜLLSTÄNDE</div>
           <div className="uv-values-row">
             <span>I (CYAN): <strong>40 ml</strong></span>
-            <span>II (MAGENTA): <strong>70 ml</strong></span>
-            <span>III (AMBER): <strong>20 ml</strong></span>
+            <span>II (MAGENTA): <strong>I + 30 ml</strong></span>
+            <span>III (AMBER): <strong>II − 50 ml</strong></span>
           </div>
           <div className="uv-sub-note">(Foto umdrehen für UV-Temperatur!)</div>
         </div>
       ) : (
         <div className="uv-ink-content">
           <div className="uv-tag">UV-REZEPTUR · RÜCKSEITE</div>
-          <div className="uv-big-code">ZIEL-TEMPERATUR: 60 °C</div>
+          <div className="uv-big-code">TEMP = (I + III) in °C</div>
           <div className="uv-sub-note">Auf Kammer B einstellen → Kammer A synthetisiert!</div>
         </div>
       );

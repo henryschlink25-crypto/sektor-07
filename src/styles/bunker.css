@@ -1713,6 +1713,25 @@ body,
   gap: 16px;
 }
 
+.compact-tw-row {
+  gap: 8px;
+}
+
+.tw-key-sm {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.tw-key-sm span {
+  font-size: 19px !important;
+}
+
+.lab-key-sm {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 19px !important;
+}
+
 .tw-key {
   width: 54px;
   height: 54px;

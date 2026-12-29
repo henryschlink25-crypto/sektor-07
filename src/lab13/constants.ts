@@ -23,7 +23,8 @@ export const LAB_SEQ_SYMBOLS: { id: SeqSymbolId; label: string }[] = [
 
 export const LAB_TARGET_SEQUENCE: SeqSymbolId[] = ['dna', 'biohazard', 'molecule', 'shield'];
 
-export const LAB_CODE_KEYS = ['E', 'M', 'R', 'S', 'U'] as const;
+// 10 keys incl. 5 decoys (A, H, L, N, T) to prevent instant anagramming of SERUM
+export const LAB_CODE_KEYS = ['A', 'E', 'H', 'L', 'M', 'N', 'R', 'S', 'T', 'U'] as const;
 export const LAB_TARGET_CODE = 'SERUM';
 
 export const LAB_SYNC_ONLINE_MS = 2500;

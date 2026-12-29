@@ -56,6 +56,30 @@ export const Player1Nocturne: React.FC<Player1NocturneProps> = ({
     return () => window.clearTimeout(id);
   }, [state.matrixErrorAt]);
 
+  // Physical keyboard input (0-9, Backspace, Escape, Enter) for the 5-digit Wall Safe
+  useEffect(() => {
+    if (state.seal1Solved) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        dispatch({ type: 'PRESS_SAFE_DIGIT', digit: e.key, by: 'p1' });
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        dispatch({ type: 'BACKSPACE_SAFE', by: 'p1' });
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        dispatch({ type: 'CLEAR_SAFE', by: 'p1' });
+      } else if (e.key === 'Enter' && state.safeInput.length === 5) {
+        e.preventDefault();
+        dispatch({ type: 'SUBMIT_SAFE', by: 'p1' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [state.seal1Solved, state.safeInput.length, dispatch]);
+
   // Helper: decode a ciphertext letter using current backward wheel shift
   const shift = state.cipherWheelShift;
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, RotateCcw, Home } from 'lucide-react';
+import { CHAPTER_CONFIGS } from '../chapters/chapterEngine';
 import { ScenarioId } from './Lobby';
 
 interface VictoryOverlayProps {
@@ -29,7 +30,14 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   const elapsed = (escapedAt ?? Date.now()) - startedAt;
 
   const copy =
-    scenario === 'abyss'
+    scenario === 'express' || scenario === 'sternwarte' || scenario === 'orbital'
+      ? {
+          tag: CHAPTER_CONFIGS[scenario].sys8.victoryTag,
+          title: CHAPTER_CONFIGS[scenario].sys8.victoryTitle,
+          sub: CHAPTER_CONFIGS[scenario].sys8.victorySub,
+          code: CHAPTER_CONFIGS[scenario].sys8.targetMetaCode,
+        }
+      : scenario === 'abyss'
       ? {
           tag: 'BALLAST AUSGEBLASEN · OBERFLÄCHE ERREICHT',
           title: 'ABYSS-9 GERETTET!',

@@ -445,15 +445,15 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
               </button>
             </div>
 
-            {/* Hammered Copper Faceplate + Typewriter Keys + Right Lever */}
+            {/* Hammered Copper Faceplate + 10 Typewriter Keys (incl. decoys) + Right Lever */}
             <div className="copper-plate-body">
-              <div className="typewriter-keys-area">
-                <div className="tw-row">
-                  {CODE_KEYS.slice(0, 2).map((char) => (
+              <div className="typewriter-keys-area keys-10">
+                <div className="tw-row compact-tw-row">
+                  {CODE_KEYS.slice(0, 5).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="tw-key"
+                      className="tw-key tw-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 5}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -461,12 +461,12 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="tw-row">
-                  {CODE_KEYS.slice(2, 5).map((char) => (
+                <div className="tw-row compact-tw-row">
+                  {CODE_KEYS.slice(5, 10).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="tw-key"
+                      className="tw-key tw-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 5}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -496,7 +496,7 @@ export const Player2Console: React.FC<Player2ConsoleProps> = ({
                 ? 'CODE AKZEPTIERT ✓ · NOT-ENTRIEGELUNG FREIGESCHALTET!'
                 : isCodeError
                   ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
-                  : 'Tasten klicken oder tippen (A/E/K/N/R) · Hebel oder Enter zum Prüfen'}
+                  : '5-stelliges Codewort eingeben · Hebel oder Enter zum Prüfen'}
             </div>
           </div>
         )}

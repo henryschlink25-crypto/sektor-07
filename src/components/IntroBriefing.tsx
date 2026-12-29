@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, ShieldAlert, Clock, FlaskConical, Feather, Compass } from 'lucide-react';
+import { Play, ShieldAlert, Clock, FlaskConical, Feather, Compass, TrainFront, Telescope, Orbit } from 'lucide-react';
 import { PlayerRole } from '../game/types';
 import { ScenarioId } from './Lobby';
 
@@ -78,6 +78,39 @@ const BRIEFINGS: Record<
     p2Desc: '1. Druckventile & Ruder · 2. Reaktor-Schalter & Morse-Hydrophon · 3. Rohrpost, Morse-/Pigpen-Tafeln & Trimm-Module.',
     tip: 'Nutzt oben die 3 Wand-Tabs oder die Seitenpfeile ◀ ▶ zum Umschauen – und den NOTIZBLOCK im HUD für Gleichungen & Morse-Zeichen!',
   },
+  express: {
+    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 6 (8 SYSTEME)',
+    title: 'EXPRESS 1928 – ORIENT-NACHTZUG',
+    story:
+      'Auf voller Fahrt durch die Alpen hat jemand die Bremsen manipuliert! Getrennt zwischen Schlafwagen und Gepäckwagen habt ihr je 3 Wände voller Hinweise – sichert alle 7 Zugsysteme und zieht gemeinsam die Notbremse!',
+    p1Role: 'Schlafwagen (3 Ansichten)',
+    p1Desc: '1. Streckenkarte, Polybius-Tafel & Kessel-Regeln · 2. Weichen-Regeln, Fahrplan & Brems-Computer · 3. Abteil-Logik & Fahrkarten-Schlitz.',
+    p2Role: 'Gepäckwagen (3 Ansichten)',
+    p2Desc: '1. Gepäck-Safe & Lok-Steuerung · 2. Weichen-Hebel & Abteil-Regeln · 3. Lochkarte, Polybius-Telegramm & Kessel-Schieber.',
+    tip: 'Wechselt mit den 3 Wand-Tabs oben durch die Abteile und nutzt den NOTIZBLOCK für die 5-Passagier-Logik & Kessel-Gleichungen!',
+  },
+  sternwarte: {
+    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 7 (8 SYSTEME)',
+    title: 'STERNWARTE X – DAS OBSERVATORIUM',
+    story:
+      'Eine totale Sonnenfinsternis hat die historische Sternwarte hermetisch abgeriegelt. Zwischen Teleskop-Kuppel und Keller-Archiv liegen 3 Wände voller optischer Rätsel, Logik-Gatter, Blink-Signale und Sternkarten!',
+    p1Role: 'Teleskop-Kuppel (3 Ansichten)',
+    p1Desc: '1. Sternkarte, Atbash-Spiegel & Waage-Regel · 2. Licht-Gatter, Prismen-Formel & Kuppel-Steuerung · 3. Chronik-Safe & Cardan-Tisch.',
+    p2Role: 'Keller-Archiv (3 Ansichten)',
+    p2Desc: '1. Prismen-Winkel & Teleskop-Steuerung · 2. Licht-Schalter & Blink-Puls-Sender · 3. Speisenaufzug, Atbash-Code & Gegengewichte.',
+    tip: 'Der Blink-Sender gibt 4 Puls-Gruppen als Licht & Ton aus – notiert jede Gruppe und prüft den passenden Chronik-Eintrag!',
+  },
+  orbital: {
+    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 8 (8 SYSTEME)',
+    title: 'ORBITAL-4 – RAUMSTATION',
+    story:
+      'Ein Mikrometeorit hat die Kommunikation zwischen Kommando-Brücke und Solar-Deck getrennt! Beide Spieler haben 3 Bord-Sektoren mit Antennen-Mathematik, 6-Bit-Binärbus, Funk-Pulsen, Caesar-3-Code und 5×5-Orbit-Steuerung.',
+    p1Role: 'Kommando-Brücke (3 Ansichten)',
+    p1Desc: '1. Orbit-Radar, Caesar-Tafel & Bus-Regel · 2. Binär-Zielwert, Antennen-Formel & Kapsel-Terminal · 3. Fluglog-Safe & Schablonen-Tisch.',
+    p2Role: 'Solar-Deck (3 Ansichten)',
+    p2Desc: '1. Antennen-Trim & Schub-Steuerung · 2. 6-Bit-Schalter & Funk-Puls-Bake · 3. Luftschleuse, Caesar-Code & Last-Verteilung.',
+    tip: 'Alle 7 Teilsysteme lassen sich parallel lösen – schaltet oben zwischen den 3 Decks um und merkt euch die 3 Meta-Fragmente!',
+  },
 };
 
 export const IntroBriefing: React.FC<IntroBriefingProps> = ({
@@ -88,15 +121,21 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
 }) => {
   const b = BRIEFINGS[scenario];
   const Icon =
-    scenario === 'abyss'
-      ? Compass
-      : scenario === 'nocturne'
-        ? Feather
-        : scenario === 'lab13'
-          ? FlaskConical
-          : scenario === 'chronos'
-            ? Clock
-            : ShieldAlert;
+    scenario === 'orbital'
+      ? Orbit
+      : scenario === 'sternwarte'
+        ? Telescope
+        : scenario === 'express'
+          ? TrainFront
+          : scenario === 'abyss'
+            ? Compass
+            : scenario === 'nocturne'
+              ? Feather
+              : scenario === 'lab13'
+                ? FlaskConical
+                : scenario === 'chronos'
+                  ? Clock
+                  : ShieldAlert;
 
   return (
     <div className="modal-backdrop">

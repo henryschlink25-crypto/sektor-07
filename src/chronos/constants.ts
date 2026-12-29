@@ -85,7 +85,8 @@ export const ROMAN_CIPHER = [
   { roman: 'VII', letter: 'E' },
 ] as const;
 
-export const CHRONOS_CODE_KEYS = ['C', 'E', 'G', 'K', 'L', 'O'] as const;
+// 10 keys incl. 4 decoys (B, D, N, R) to prevent instant anagramming of GLOCKE
+export const CHRONOS_CODE_KEYS = ['B', 'C', 'D', 'E', 'G', 'K', 'L', 'N', 'O', 'R'] as const;
 export const CHRONOS_TARGET_CODE = 'GLOCKE';
 
 export const CHRONOS_SYNC_ONLINE_MS = 2500;

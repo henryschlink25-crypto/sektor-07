@@ -26,7 +26,13 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
   modalOpen,
   dispatch,
 }) => {
-  const [uvOn, setUvOn] = useState(false);
+  const [uvOn, setUvOn] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('lab13-uv-on') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [stageCursor, setStageCursor] = useState({ x: 226, y: 326 });
   const [inspectingItem, setInspectingItem] = useState<LabItemId | null>(null);
   const [isCodeError, setIsCodeError] = useState(false);
@@ -44,8 +50,14 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
 
   const toggleUv = () => {
     setUvOn((prev) => {
-      bunkerAudio.playUvToggle(!prev);
-      return !prev;
+      const next = !prev;
+      bunkerAudio.playUvToggle(next);
+      try {
+        window.sessionStorage.setItem('lab13-uv-on', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
     });
   };
 
@@ -309,13 +321,13 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
             </div>
 
             <div className="lab-keypad-plate">
-              <div className="typewriter-keys-area">
-                <div className="tw-row">
-                  {LAB_CODE_KEYS.slice(0, 2).map((char) => (
+              <div className="typewriter-keys-area keys-10">
+                <div className="tw-row compact-tw-row">
+                  {LAB_CODE_KEYS.slice(0, 5).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="lab-letter-key"
+                      className="lab-letter-key lab-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 5}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -323,12 +335,12 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="tw-row">
-                  {LAB_CODE_KEYS.slice(2, 5).map((char) => (
+                <div className="tw-row compact-tw-row">
+                  {LAB_CODE_KEYS.slice(5, 10).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="lab-letter-key"
+                      className="lab-letter-key lab-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 5}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -353,7 +365,7 @@ export const Player2Lab: React.FC<Player2LabProps> = ({
                 ? 'CODEWORT AKZEPTIERT ✓ · SCHLEUSE ÖFFNEN AKTIV!'
                 : isCodeError
                   ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
-                  : 'Tasten klicken oder tippen (E/M/R/S/U) · Enter zum Prüfen'}
+                  : '5-stelliges Codewort eingeben · Enter zum Prüfen'}
             </div>
           </div>
         )}

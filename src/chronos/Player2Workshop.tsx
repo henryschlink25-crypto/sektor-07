@@ -411,15 +411,15 @@ export const Player2Workshop: React.FC<Player2WorkshopProps> = ({
               </button>
             </div>
 
-            {/* Hammered Brass Faceplate + 6 Typewriter Keys + Lever */}
+            {/* Hammered Brass Faceplate + 10 Typewriter Keys (incl. decoys) + Lever */}
             <div className="copper-plate-body brass-code-plate">
-              <div className="typewriter-keys-area">
-                <div className="tw-row">
-                  {CHRONOS_CODE_KEYS.slice(0, 3).map((char) => (
+              <div className="typewriter-keys-area keys-10">
+                <div className="tw-row compact-tw-row">
+                  {CHRONOS_CODE_KEYS.slice(0, 5).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="tw-key"
+                      className="tw-key tw-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 6}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -427,12 +427,12 @@ export const Player2Workshop: React.FC<Player2WorkshopProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="tw-row">
-                  {CHRONOS_CODE_KEYS.slice(3, 6).map((char) => (
+                <div className="tw-row compact-tw-row">
+                  {CHRONOS_CODE_KEYS.slice(5, 10).map((char) => (
                     <button
                       key={char}
                       type="button"
-                      className="tw-key"
+                      className="tw-key tw-key-sm"
                       disabled={state.codeSolved || state.codeInput.length >= 6}
                       onClick={() => dispatch({ type: 'PRESS_CODE_KEY', char, by: 'p2' })}
                     >
@@ -461,7 +461,7 @@ export const Player2Workshop: React.FC<Player2WorkshopProps> = ({
                 ? 'CODEWORT AKZEPTIERT ✓ · TRESOR-SCHLÜSSEL FREIGESCHALTET!'
                 : isCodeError
                   ? 'FALSCHES CODEWORT – EINGABE ZURÜCKGESETZT'
-                  : 'Tasten klicken oder tippen (C/E/G/K/L/O) · Hebel oder Enter'}
+                  : '6-stelliges Codewort eingeben · Hebel oder Enter zum Prüfen'}
             </div>
           </div>
         )}
@@ -496,10 +496,10 @@ export const Player2Workshop: React.FC<Player2WorkshopProps> = ({
         <div className="postcard-torn torn-left" style={{ width: 344 }}>
           <div className="postcard-stamp-header">POSTKARTE · MEISTER VALERIUS (2/2)</div>
           <ol className="postcard-lines">
-            <li>… <strong>HERZ</strong>, das niemals lügt.</li>
-            <li>… <strong>SCHWARZE</strong> Karte am Tisch.</li>
-            <li>… <strong>ADEL</strong> mit rotem Stein.</li>
-            <li>… <strong>ADDIERE 3</strong> zu seiner Ziffer!</li>
+            <li>… Herz, das niemals lügt.</li>
+            <li>… schwarze Karte am Tisch.</li>
+            <li>… Adel mit rotem Stein.</li>
+            <li>… addiere 3 zu seiner Ziffer!</li>
           </ol>
         </div>
       </DraggableProp>
