@@ -12,195 +12,128 @@ interface IntroBriefingProps {
 }
 
 interface BriefingCopy {
-  badge: string;
   title: string;
   story: string;
   p1Role: string;
-  p1Desc: string;
   p2Role: string;
-  p2Desc: string;
   tip: string;
 }
 
 const BRIEFINGS_DE: Record<ScenarioId, BriefingCopy> = {
   sektor07: {
-    badge: 'EINSATZ-BRIEFING · RAUM 1',
-    title: 'SEKTOR 07 – GETRENNTE LEITUNGEN',
-    story:
-      'Ein automatischer Not-Lockdown hat das massive Panzerschott verriegelt. Nur wenn ihr euch präzise beschreibt, was auf eurer Konsole passiert, könnt ihr Strom, Funk, Kabel-Patchfeld und Codeschloss bezwingen.',
-    p1Role: 'Leitstand A · Energie & Mechanik',
-    p1Desc: 'Du steuerst die Relais-Kippschalter, beobachtest das Signal-Messgerät und steckst die Patch-Kabel.',
-    p2Role: 'Leitstand B · Funk & Diagnose',
-    p2Desc: 'Du siehst die Live-Kontrolllampen, drehst am Kurzwellen-Funkgerät und bedienst das Kupfer-Codeschloss.',
-    tip: 'Zettel und Wartungsklappen lassen sich verschieben – darunter verstecken sich wichtige Hinweise!',
+    title: 'Sektor 07',
+    story: 'Das Panzerschott ist verriegelt. Beschreibt euch genau, was auf eurer Konsole passiert, um Strom, Funk und Patchfeld zu lösen.',
+    p1Role: 'Leitstand A (Schalter, Messgerät, Patchfeld)',
+    p2Role: 'Leitstand B (Lampen, Funkgerät, Codeschloss)',
+    tip: 'Zettel und Wartungsklappen lassen sich verschieben!',
   },
   chronos: {
-    badge: 'EINSATZ-BRIEFING · RAUM 2',
-    title: 'ATELIER CHRONOS – DER UHRWERK-TRESOR',
-    story:
-      'Uhrmachermeister Valerius hat seinen Tresor auf zwei getrennte Werkbänke verteilt. Postkarten, Spielkarten, gekoppelte Zahnräder und ein blindes 4×4-Uhrwerk-Labyrinth stellen eure Kommunikation auf die Probe.',
-    p1Role: 'Werkbank A · Uhrwerk & Mechanik',
-    p1Desc: 'Vor dir liegen die 4 Spielkarten, das Zahlenschloss, die Live-Zahnräder und das blinde 4×4-Tastenfeld.',
-    p2Role: 'Werkbank B · Astro-Uhr & Archiv',
-    p2Desc: 'Du steuerst die astronomische Standuhr, liest die 4×4-Blaupause mit Fallen und entschlüsselst die römische Chiffre.',
-    tip: 'Schaut auch genau an die Ränder von Quittungen und lockeren Messing-Plaketten!',
+    title: 'Atelier Chronos',
+    story: 'Der Uhrwerk-Tresor ist auf zwei Werkbänke verteilt. Kombiniert Karten, Astro-Uhr und das 4×4-Labyrinth gemeinsam.',
+    p1Role: 'Werkbank A (Karten, Zahnräder, 4×4-Feld)',
+    p2Role: 'Werkbank B (Astro-Uhr, Blaupause, Chiffre)',
+    tip: 'Auch Quittungen und Plaketten lassen sich verschieben!',
   },
   lab13: {
-    badge: 'EINSATZ-BRIEFING · RAUM 3',
-    title: 'LABOR 13 – QUARANTÄNE-SCHLEUSE',
-    story:
-      'Biologischer Alarm in Labor 13! Eine Panzerglasscheibe trennt euch in zwei Quarantäne-Kammern. Zum Glück verbindet euch noch eine pneumatische Material-Schleuse – schickt Beweisstücke hin und her!',
-    p1Role: 'Kammer A · Proben & Synthese',
-    p1Desc: 'Du findest Beweisstücke (Ausweis, Polaroid, Akte), dosierst das Antidot und bedienst das Sequenz-Terminal.',
-    p2Role: 'Kammer B · UV-Analyse & Dekontamination',
-    p2Desc: 'Du besitzt eine bewegliche UV-Lampe für unsichtbare Fluoreszenz-Tinte, steuerst die Temperatur und das Tresor-Terminal.',
-    tip: 'Gegenstände lassen sich groß inspizieren, UMDREHEN (Rückseite!) und live durch die Material-Schleuse senden!',
+    title: 'Labor 13',
+    story: 'Panzerglas trennt eure Quarantäne-Kammern. Nutzt die Material-Schleuse, um Beweisstücke hin- und herzuschicken.',
+    p1Role: 'Kammer A (Beweise, Dosierer, Filter)',
+    p2Role: 'Kammer B (UV-Lampe, Temperatur, Tresor)',
+    tip: 'Beweise anklicken zum Großansehen & Umdrehen (Rückseite!).',
   },
   nocturne: {
-    badge: 'EXPERTEN-MODUS · RAUM 4 (NICHT-LINEAR)',
-    title: 'VILLA NOCTURNE – DR. MORROWS KABINETT',
-    story:
-      'Vier geheimnisvolle Siegel (📯 · 🦉 · ❖ · ✒) halten die Ausgangstür verschlossen. Alles liegt ab der ersten Sekunde offen vor euch – es gibt keine vorgegebene Reihenfolge und keine erklärenden Hilfstexte.',
-    p1Role: 'Arbeitszimmer West',
-    p1Desc: 'Wandsafe, drehbare Caesar-Chiffre-Scheibe, Licht-Matrix, Briefe, Wappen und ein altes Foto.',
-    p2Role: 'Arbeitszimmer Ost',
-    p2Desc: 'Glyphen-Ringe, Telegramm-Quittung, volle A–Z-Schreibmaschine, Sternenkarte und ein ledernes Tagebuch.',
-    tip: 'Verbindet die kleinen Siegel-Symbole (📯 🦉 ❖ ✒), lest genau zwischen den Zeilen – und verschiebt verdächtige Gegenstände!',
+    title: 'Villa Nocturne',
+    story: 'Vier Siegel (📯 🦉 ❖ ✒) versperren die Tür. Alles liegt offen vor euch — ihr entscheidet selbst, womit ihr anfangt.',
+    p1Role: 'Tisch West (Safe, Caesar-Scheibe, Matrix)',
+    p2Role: 'Tisch Ost (Glyphen, Schreibmaschine, Archiv)',
+    tip: 'Achtet auf die kleinen Siegel-Symbole & verschiebbare Fotos!',
   },
   abyss: {
-    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 5 (8 RÄTSEL)',
-    title: 'ABYSS-9 – TIEFSEE-U-BOOT',
-    story:
-      'In 420 Metern Tiefe ist die ABYSS-9 manövrierunfähig. Beide Spieler haben 3 eigene Wände (← Links | Mitte | Rechts →) voller vernetzter Systeme – bringt alle 7 Teilsysteme online und knackt den Meta-Auftauch-Code!',
-    p1Role: 'Brücke (3 Ansichten)',
-    p1Desc: '1. Sonar & Pigpen-Plakette · 2. Logik-Schaltplan & Auftauch-Computer · 3. Kapitäns-Logbuch, Safe & Cardan-Tisch.',
-    p2Role: 'Maschinenraum (3 Ansichten)',
-    p2Desc: '1. Druckventile & Ruder · 2. Reaktor-Schalter & Morse-Hydrophon · 3. Rohrpost, Morse-/Pigpen-Tafeln & Trimm-Module.',
-    tip: 'Nutzt oben die 3 Wand-Tabs oder die Seitenpfeile ◀ ▶ zum Umschauen – und den NOTIZBLOCK im HUD für Gleichungen & Morse-Zeichen!',
+    title: 'ABYSS-9',
+    story: 'In 420 m Tiefe sind 7 U-Boot-Systeme ausgefallen. Jeder hat 3 Wände (◀ Links | Mitte | Rechts ▶) — bringt alle online!',
+    p1Role: 'Brücke (3 Wände)',
+    p2Role: 'Maschinenraum (3 Wände)',
+    tip: 'Nutzt oben die 3 Wand-Tabs und den Notizblock im Menü.',
   },
   express: {
-    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 6 (8 SYSTEME)',
-    title: 'EXPRESS 1928 – ORIENT-NACHTZUG',
-    story:
-      'Auf voller Fahrt durch die Alpen hat jemand die Bremsen manipuliert! Getrennt zwischen Schlafwagen und Gepäckwagen habt ihr je 3 Wände voller Hinweise – sichert alle 7 Zugsysteme und zieht gemeinsam die Notbremse!',
-    p1Role: 'Schlafwagen (3 Ansichten)',
-    p1Desc: '1. Streckenkarte, Polybius-Tafel & Kessel-Regeln · 2. Weichen-Regeln, Fahrplan & Brems-Computer · 3. Abteil-Logik & Fahrkarten-Schlitz.',
-    p2Role: 'Gepäckwagen (3 Ansichten)',
-    p2Desc: '1. Weichen, Kessel & Lok-Steuerung · 2. Lochkarte, Telegraph & Abteil-Regeln · 3. Koffer-Safe & Schaffner-Notizen.',
-    tip: 'Wechselt mit den 3 Wand-Tabs oben durch die Abteile und nutzt den NOTIZBLOCK für die 5-Passagier-Logik & Kessel-Gleichungen!',
+    title: 'Express 1928',
+    story: 'Die Zugbremsen wurden manipuliert! Sichert über eure je 3 Abteil-Wände alle 7 Zugsysteme und zieht die Notbremse.',
+    p1Role: 'Schlafwagen (3 Wände)',
+    p2Role: 'Gepäckwagen (3 Wände)',
+    tip: 'Wechselt oben durch die 3 Wände und nutzt den Notizblock.',
   },
   sternwarte: {
-    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 7 (8 SYSTEME)',
-    title: 'STERNWARTE X – DAS OBSERVATORIUM',
-    story:
-      'Eine totale Sonnenfinsternis hat die historische Sternwarte hermetisch abgeriegelt. Zwischen Teleskop-Kuppel und Keller-Archiv liegen 3 Wände voller optischer Rätsel, Logik-Gatter, Blink-Signale und Sternkarten!',
-    p1Role: 'Teleskop-Kuppel (3 Ansichten)',
-    p1Desc: '1. Sternkarte, Gravur & Waage-Regel · 2. Licht-Gatter, Planeten-Formel & Kuppel-Steuerung · 3. Katalog-Safe & Cardan-Tisch.',
-    p2Role: 'Keller-Archiv (3 Ansichten)',
-    p2Desc: '1. Planeten-Ringe & Teleskop-Steuerung · 2. Licht-Schalter & Foucault-Pendel · 3. Speisenaufzug, Atbash-Code & Gegengewichte.',
-    tip: 'Das Pendel gibt 4 Schlag-Gruppen als Licht & Ton aus – notiert jede Gruppe und prüft den passenden Katalog-Eintrag!',
+    title: 'Sternwarte X',
+    story: 'Eine Sonnenfinsternis hat die Sternwarte abgeriegelt. Löst über eure je 3 Wände alle 7 Systeme, um die Kuppel zu öffnen.',
+    p1Role: 'Teleskop-Kuppel (3 Wände)',
+    p2Role: 'Keller-Archiv (3 Wände)',
+    tip: 'Zählt die Pendel-Pulse genau mit und nutzt die 3 Wand-Tabs.',
   },
   orbital: {
-    badge: 'GROSSES EXPERTEN-KAPITEL · RAUM 8 (8 SYSTEME)',
-    title: 'ORBITAL-4 – RAUMSTATION',
-    story:
-      'Ein Mikrometeorit hat die Kommunikation zwischen Kommando-Brücke und Solar-Deck getrennt! Beide Spieler haben 3 Bord-Sektoren mit Solar-Mathematik, 6-Bit-Binärbus, Funk-Pulsen, Caesar-3-Code und 5×5-Orbit-Steuerung.',
-    p1Role: 'Kommando-Brücke (3 Ansichten)',
-    p1Desc: '1. Orbit-Radar, Spektrum & Bus-Regel · 2. Binär-Zielwert, Solar-Formel & Kapsel-Terminal · 3. Bord-Log-Safe & Schablonen-Tisch.',
-    p2Role: 'Solar-Deck (3 Ansichten)',
-    p2Desc: '1. Solar-Arrays & Schubdüsen · 2. 6-Bit-Schalter & Not-Funkbake · 3. Luftschleuse, Caesar-Tafel & Batterie-Zellen.',
-    tip: 'Alle 7 Teilsysteme lassen sich parallel lösen – schaltet oben zwischen den 3 Decks um und merkt euch die 3 Meta-Fragmente!',
+    title: 'ORBITAL-4',
+    story: 'Ein Mikrometeorit hat die Station getrennt. Bringt über eure je 3 Decks alle 7 Systeme online und startet die Kapsel!',
+    p1Role: 'Kommando-Brücke (3 Wände)',
+    p2Role: 'Solar-Deck (3 Wände)',
+    tip: 'Alle 7 Systeme lassen sich parallel in beliebiger Reihenfolge lösen.',
   },
 };
 
 const BRIEFINGS_EN: Record<ScenarioId, BriefingCopy> = {
   sektor07: {
-    badge: 'MISSION BRIEFING · ROOM 1',
-    title: 'SECTOR 07 – SEVERED LINES',
-    story:
-      'An automatic emergency lockdown sealed the heavy blast door. Only by describing precisely what happens on each console can you restore power, tune the shortwave radio, wire the patchbay, and unlock the vault.',
-    p1Role: 'Control Desk A · Power & Mechanics',
-    p1Desc: 'You control the relay toggle switches, watch the live signal meter, and plug in the patch cables.',
-    p2Role: 'Control Desk B · Radio & Diagnostics',
-    p2Desc: 'You see the live indicator lamps, tune the shortwave radio dial, and operate the copper code lock.',
-    tip: 'Notes and maintenance hatches can be dragged aside — hidden clues are tucked underneath!',
+    title: 'Sector 07',
+    story: 'The blast door is sealed. Describe what you see on your desk to solve power, shortwave radio, and the cable patchbay.',
+    p1Role: 'Control Desk A (Switches, Meter, Patchbay)',
+    p2Role: 'Control Desk B (Lamps, Radio, Code Lock)',
+    tip: 'Notes and maintenance hatches can be dragged aside!',
   },
   chronos: {
-    badge: 'MISSION BRIEFING · ROOM 2',
-    title: 'ATELIER CHRONOS – THE CLOCKWORK VAULT',
-    story:
-      'Master watchmaker Valerius split his vault controls across two workbenches. Torn postcards, playing cards, coupled clock gears, and a blind 4×4 labyrinth will test your teamwork.',
-    p1Role: 'Workbench A · Clockwork & Mechanics',
-    p1Desc: 'You have the 4 playing cards, the combination lock, live spinning gears, and the blind 4×4 keypad.',
-    p2Role: 'Workbench B · Astro Clock & Archive',
-    p2Desc: 'You operate the astronomical grandfather clock, read the 4×4 trap blueprint, and decode the Roman cipher.',
-    tip: 'Inspect the edges of receipts and loose brass plaques — drag them to reveal secrets!',
+    title: 'Atelier Chronos',
+    story: 'The clockwork vault is split across two workbenches. Combine cards, astro clock, and the 4×4 maze together.',
+    p1Role: 'Workbench A (Cards, Gears, 4×4 Keypad)',
+    p2Role: 'Workbench B (Astro Clock, Blueprint, Cipher)',
+    tip: 'Try dragging loose receipts and brass plaques!',
   },
   lab13: {
-    badge: 'MISSION BRIEFING · ROOM 3',
-    title: 'LAB 13 – QUARANTINE AIRLOCK',
-    story:
-      'Biohazard alert in Lab 13! Armored glass separates you into two quarantine chambers. Luckily, a pneumatic item airlock still connects you — send evidence back and forth!',
-    p1Role: 'Chamber A · Samples & Synthesis',
-    p1Desc: 'You uncover evidence (ID badge, Polaroid, file), dose the antidote reagents, and operate the sequence terminal.',
-    p2Role: 'Chamber B · UV Analysis & Decon',
-    p2Desc: 'You wield a movable UV lamp for invisible fluorescent ink, control the synthesis temperature, and crack the vault terminal.',
-    tip: 'Click items to inspect them up close, FLIP them over (backside clues!), and send them live through the airlock!',
+    title: 'Lab 13',
+    story: 'Armored glass separates your quarantine chambers. Use the pneumatic airlock to pass evidence back and forth.',
+    p1Role: 'Chamber A (Evidence, Reagents, Filter)',
+    p2Role: 'Chamber B (UV Lamp, Temperature, Vault)',
+    tip: 'Click items to inspect closely and flip them over!',
   },
   nocturne: {
-    badge: 'EXPERT MODE · ROOM 4 (NON-LINEAR)',
-    title: "VILLA NOCTURNE – DR. MORROW'S STUDY",
-    story:
-      'Four mysterious seals (📯 · 🦉 · ❖ · ✒) lock the heavy study door. Everything is open from second one — no linear order and zero hand-holding.',
-    p1Role: 'West Study Desk',
-    p1Desc: 'Wall safe, rotatable Caesar cipher disc, light matrix, letters, family crest, and a vintage photo.',
-    p2Role: 'East Study Desk',
-    p2Desc: 'Glyph rings, telegram receipt, full A–Z typewriter, star chart, and a leather journal.',
-    tip: 'Match the small seal icons (📯 🦉 ❖ ✒), read carefully between the lines — and drag suspicious props!',
+    title: 'Villa Nocturne',
+    story: 'Four seals (📯 🦉 ❖ ✒) lock the study door. Everything is open from second one — tackle them in any order.',
+    p1Role: 'West Desk (Safe, Caesar Wheel, Matrix)',
+    p2Role: 'East Desk (Glyphs, Typewriter, Archive)',
+    tip: 'Match the small seal icons and drag suspicious photos!',
   },
   abyss: {
-    badge: 'LARGE EXPERT CHAPTER · ROOM 5 (8 PUZZLES)',
-    title: 'ABYSS-9 – DEEP-SEA SUBMARINE',
-    story:
-      'At 420 meters depth, ABYSS-9 is dead in the water. Both players have 3 full walls (← Left | Center | Right →) of interconnected systems — bring all 7 subsystems online and crack the meta surface code!',
+    title: 'ABYSS-9',
+    story: 'At 420 m depth, 7 submarine systems are down. Each player has 3 walls (◀ Left | Center | Right ▶) — bring all online!',
     p1Role: 'Bridge (3 Walls)',
-    p1Desc: '1. Sonar & Pigpen plaque · 2. Logic schematic & surface computer · 3. Captain logbook, safe & Cardan table.',
     p2Role: 'Engine Room (3 Walls)',
-    p2Desc: '1. Pressure valves & helm · 2. Reactor switches & Morse hydrophone · 3. Pneumatic tube, Morse/Pigpen keys & trim weights.',
-    tip: 'Use the 3 wall tabs above or side arrows ◀ ▶ to look around — and open the NOTEPAD in the HUD for equations & Morse!',
+    tip: 'Use the 3 wall tabs at the top and the built-in notepad.',
   },
   express: {
-    badge: 'LARGE EXPERT CHAPTER · ROOM 6 (8 SYSTEMS)',
-    title: 'EXPRESS 1928 – ORIENT NIGHT TRAIN',
-    story:
-      'Speeding through the Alps, someone sabotaged the brakes! Split between the Sleeper Car and Baggage Car, you each have 3 walls of clues — secure all 7 train systems and pull the emergency brake together!',
+    title: 'Express 1928',
+    story: 'The train brakes were sabotaged! Secure all 7 systems across your 3 carriage walls and pull the emergency brake.',
     p1Role: 'Sleeper Car (3 Walls)',
-    p1Desc: '1. Night track map, Polybius chart & boiler targets · 2. Track switch rules, timetable & brake computer · 3. Passenger logic & ticket slot.',
     p2Role: 'Baggage Car (3 Walls)',
-    p2Desc: '1. Track switches, coal sliders & loco helm · 2. Punch ticket, telegraph & passenger notes · 3. Suitcase safe & manifest clues.',
-    tip: 'Switch walls with the 3 top tabs and use the NOTEPAD for the 5-passenger logic grid & boiler equations!',
+    tip: 'Switch between your 3 walls above and use the notepad.',
   },
   sternwarte: {
-    badge: 'LARGE EXPERT CHAPTER · ROOM 7 (8 SYSTEMS)',
-    title: 'OBSERVATORY X – THE ECLIPSE DOME',
-    story:
-      'A total solar eclipse has hermetically sealed the historic observatory. Between the Telescope Dome and Vault Archive lie 3 walls of optical puzzles, logic gates, pendulum pulses, and star charts!',
+    title: 'Observatory X',
+    story: 'A solar eclipse sealed the observatory. Solve all 7 systems across your 3 walls to unseal the dome.',
     p1Role: 'Telescope Dome (3 Walls)',
-    p1Desc: '1. Star radar, engraving & counterweight rule · 2. Optical gates, orbit targets & dome computer · 3. Catalog safe & Cardan table.',
     p2Role: 'Vault Archive (3 Walls)',
-    p2Desc: '1. Planetary rings & telescope motors · 2. Lens shutters & Foucault pendulum · 3. Dumbwaiter, Atbash key & counterweights.',
-    tip: 'The pendulum pulses 4 chime groups with light & sound — write down each group and match it in the star catalog!',
+    tip: 'Count the pendulum pulses carefully and switch walls above.',
   },
   orbital: {
-    badge: 'LARGE EXPERT CHAPTER · ROOM 8 (8 SYSTEMS)',
-    title: 'ORBITAL-4 – SPACE STATION',
-    story:
-      'A micrometeoroid severed comms between the Command Bridge and Solar Deck! Both players have 3 station decks with solar math, a 6-bit binary bus, radio pulses, Caesar-3 cipher, and 5×5 orbital docking.',
+    title: 'ORBITAL-4',
+    story: 'A micrometeoroid split the station. Bring all 7 systems online across your 3 decks and launch the escape pod!',
     p1Role: 'Command Bridge (3 Walls)',
-    p1Desc: '1. Docking radar, spectral signal & bus rule · 2. Binary target, solar targets & pod terminal · 3. Ship log safe & stencil table.',
     p2Role: 'Solar Deck (3 Walls)',
-    p2Desc: '1. Solar arrays & thrusters · 2. 6-bit binary switches & radio beacon · 3. Airlock, Caesar-3 key & battery cells.',
-    tip: 'All 7 subsystems can be tackled in parallel — switch between the 3 decks above and record the 3 meta fragments!',
+    tip: 'All 7 subsystems can be tackled in parallel in any order.',
   },
 };
 
@@ -230,44 +163,35 @@ export const IntroBriefing: React.FC<IntroBriefingProps> = ({
                   ? Clock
                   : ShieldAlert;
 
+  const myRoleText = role === 'p1' ? b.p1Role : b.p2Role;
+  const partnerRoleText = role === 'p1' ? b.p2Role : b.p1Role;
+
   return (
     <div className="modal-backdrop">
-      <div className="modal-panel intro-modal">
-        <div className="panel-screw tl" />
-        <div className="panel-screw tr" />
-        <div className="panel-screw bl" />
-        <div className="panel-screw br" />
-
-        <div className="intro-badge">
-          <Icon size={16} />
-          <span>{b.badge}</span>
+      <div className="modal-panel clean-intro-modal">
+        <div className="clean-intro-icon">
+          <Icon size={22} />
         </div>
 
-        <h2 className="intro-title">{b.title}</h2>
-        <p className="intro-story">{b.story}</p>
+        <h2 className="clean-intro-title">{b.title}</h2>
+        <p className="clean-intro-story">{b.story}</p>
 
-        <div className="intro-roles-box">
-          <div className={`intro-role-card ${role === 'p1' || isSolo ? 'is-mine' : ''}`}>
-            <span className="intro-role-tag">{t('SPIELER 1', 'PLAYER 1')}</span>
-            <strong>{b.p1Role}</strong>
-            <p>{b.p1Desc}</p>
+        <div className="clean-intro-roles">
+          <div className="clean-role-pill is-mine">
+            <span>{isSolo ? t('Spieler 1', 'Player 1') : t('Deine Rolle', 'Your Role')}</span>
+            <strong>{isSolo ? b.p1Role : myRoleText}</strong>
           </div>
-          <div className={`intro-role-card ${role === 'p2' || isSolo ? 'is-mine' : ''}`}>
-            <span className="intro-role-tag">{t('SPIELER 2', 'PLAYER 2')}</span>
-            <strong>{b.p2Role}</strong>
-            <p>{b.p2Desc}</p>
+          <div className="clean-role-pill">
+            <span>{isSolo ? t('Spieler 2', 'Player 2') : t('Partner', 'Partner')}</span>
+            <strong>{isSolo ? b.p2Role : partnerRoleText}</strong>
           </div>
         </div>
 
-        <div className="intro-tip">💡 {b.tip}</div>
+        <p className="clean-intro-tip">💡 {b.tip}</p>
 
-        <button type="button" className="industrial-btn green-btn intro-start-btn" onClick={onBegin}>
+        <button type="button" className="clean-btn btn-primary clean-intro-start" onClick={onBegin}>
           <Play size={16} />
-          <span>
-            {isSolo
-              ? t('SOLO-TESTMODUS BETRETEN', 'ENTER SOLO TEST MODE')
-              : t('RAUM BETRETEN', 'ENTER ESCAPE ROOM')}
-          </span>
+          <span>{t('Los geht’s', 'Start Game')}</span>
         </button>
       </div>
     </div>
