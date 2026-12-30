@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2, Home, RotateCcw, Share2 } from 'lucide-react';
-import { CHAPTER_CONFIGS } from '../chapters/chapterEngine';
 import { useLang } from '../i18n/lang';
 import { ScenarioId } from './Lobby';
 
@@ -33,87 +32,94 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   const elapsed = (escapedAt ?? Date.now()) - startedAt;
   const durationText = formatDuration(elapsed);
 
-  const chapterEnVictory: Record<'express' | 'sternwarte' | 'orbital', { tag: string; title: string; sub: string }> = {
-    express: {
-      tag: 'EMERGENCY BRAKE PULLED · TRAIN STOPPED',
-      title: 'EXPRESS 1928 STOPPED!',
-      sub: 'Brilliant teamwork! Timetable, track switches, 5-passenger logic, punch ticket, Polybius telegraph, night track, and boiler equations solved.',
-    },
-    sternwarte: {
-      tag: 'DOME UNSEALED · STARS CLEAR',
-      title: 'OBSERVATORY X SOLVED!',
-      sub: 'Outstanding! Planetary equations, optical gates, Foucault pendulum, Cardan star mask, Atbash mirror cipher, and telescope radar conquered.',
-    },
-    orbital: {
-      tag: 'ESCAPE POD LAUNCHED · SAFE ORBIT',
-      title: 'ORBITAL-4 EVACUATED!',
-      sub: 'Flawless mission! Solar math, 6-bit binary bus, radio beacon, telemetry stencil, spectral cipher, and orbital docking mastered.',
-    },
-  };
-
   const copy =
-    scenario === 'express' || scenario === 'sternwarte' || scenario === 'orbital'
+    scenario === 'express'
       ? {
-          tag: lang === 'en' ? chapterEnVictory[scenario].tag : CHAPTER_CONFIGS[scenario].sys8.victoryTag,
-          title: lang === 'en' ? chapterEnVictory[scenario].title : CHAPTER_CONFIGS[scenario].sys8.victoryTitle,
-          sub: lang === 'en' ? chapterEnVictory[scenario].sub : CHAPTER_CONFIGS[scenario].sys8.victorySub,
-          code: CHAPTER_CONFIGS[scenario].sys8.targetMetaCode,
-          roomName: lang === 'en' && scenario === 'sternwarte' ? 'OBSERVATORY X' : CHAPTER_CONFIGS[scenario].title,
+          tag: t('NOTBREMSE GEZOGEN · ZUG GESTOPPT', 'EMERGENCY BRAKE PULLED · TRAIN STOPPED'),
+          title: t('EXPRESS 1928 GESTOPPT!', 'EXPRESS 1928 STOPPED!'),
+          sub: t(
+            'Starkes 50/50-Teamwork! Waggon-Rangieren, Doppel-Dampfkessel, Abteil-Tausch, Stempeluhr, Live-Telegraph und Notbrems-Safe meisterhaft gelöst.',
+            'Brilliant 50/50 teamwork! Split car shunting, dual steam boiler, shared-corridor swap, brass clock, live telegraph, and emergency brake mastered.'
+          ),
+          code: '332812',
+          roomName: 'EXPRESS 1928',
         }
-      : scenario === 'abyss'
+      : scenario === 'sternwarte'
         ? {
-            tag: t('BALLAST AUSGEBLASEN · OBERFLÄCHE ERREICHT', 'BALLAST BLOWN · SURFACE REACHED'),
-            title: t('ABYSS-9 GERETTET!', 'ABYSS-9 RESCUED!'),
+            tag: t('KUPPEL GEÖFFNET · STERNE FREI', 'DOME UNSEALED · STARS CLEAR'),
+            title: t('STERNWARTE X ENTRÄTSELT!', 'OBSERVATORY X SOLVED!'),
             sub: t(
-              'Grandiose Teamarbeit! Alle 8 Experten-Systeme – von Druck-Gleichungen über Logik-Gatter, Morse-Hydrophon, Cardan-Gitter und Pigpen bis zum 5×5-Sonar – souverän geknackt.',
-              'Incredible teamwork! All 8 expert systems — pressure equations, logic gates, Morse hydrophone, Cardan grille, Pigpen cipher, and 5×5 sonar — conquered.'
+              'Herausragend! Live-Laser-Spiegel, RGB-Prismen, Sternbild-Netz, 4-Planeten-Orrery, Foucault-Pendel und Dual-Kuppel-Ausrichtung perfekt gelöst.',
+              'Outstanding! Live laser-mirror labyrinth, RGB prisms, shared star canvas, 4-planet orrery, Foucault pendulum, and dual dome alignment conquered.'
             ),
-            code: '724236',
-            roomName: 'ABYSS-9',
+            code: '135°/45°',
+            roomName: t('STERNWARTE X', 'OBSERVATORY X'),
           }
-        : scenario === 'nocturne'
+        : scenario === 'orbital'
           ? {
-              tag: t('ALLE 4 SIEGEL GEBROCHEN · HAUPTTÜR GEÖFFNET', 'ALL 4 SEALS BROKEN · MAIN DOOR OPEN'),
-              title: t('VILLA NOCTURNE BEZWUNGEN!', 'VILLA NOCTURNE CONQUERED!'),
+              tag: t('KAPSEL ABGEKOPPELT · SICHERER ORBIT', 'ESCAPE POD LAUNCHED · SAFE ORBIT'),
+              title: t('ORBITAL-4 EVAKUIERT!', 'ORBITAL-4 EVACUATED!'),
               sub: t(
-                'Meisterleistung! Ganz ohne Hilfstexte habt ihr Eleanors Brief, das Glyphen-Logikgitter, das 3×3-Overlay und die A–Z-Caesar-Chiffre geknackt.',
-                "Masterful! With zero hand-holding you solved Eleanor's letter, the glyph logic grid, the 3×3 XNOR overlay, and the A–Z Caesar cipher."
+                'Perfekte Zwei-Hände-Mission! Live-Sinuswelle, 2-Achsen-Andocken, Deck-Strom-Routing, Druckkaskade, Binär-Handshake und Kapsel-Start gemeistert.',
+                'Flawless two-hands mission! Live sine-wave sync, split-axis docking, cross-bulkhead power routing, pressure cascade, binary handshake, and pod launch mastered.'
               ),
-              code: 'SCHWUR',
-              roomName: 'VILLA NOCTURNE',
+              code: 'ORB·ION',
+              roomName: 'ORBITAL-4',
             }
-          : scenario === 'lab13'
+          : scenario === 'abyss'
             ? {
-                tag: t('DEKONTAMINATION ABGESCHLOSSEN · SCHLEUSE OFFEN', 'DECONTAMINATION COMPLETE · AIRLOCK OPEN'),
-                title: t('LABOR 13 ÜBERLEBT!', 'LAB 13 SURVIVED!'),
+                tag: t('BALLAST AUSGEBLASEN · OBERFLÄCHE ERREICHT', 'BALLAST BLOWN · SURFACE REACHED'),
+                title: t('ABYSS-9 GERETTET!', 'ABYSS-9 RESCUED!'),
                 sub: t(
-                  'Mit Material-Schleuse, UV-Lampe, 3D-Inspektion und kühlem Kopf habt ihr das Antidot synthetisiert und die Quarantäne beendet.',
-                  'With the item airlock, UV lamp, 3D card inspection, and cool heads you synthesized the antidote and ended quarantine.'
+                  'Grandiose Teamarbeit! Alle 8 Experten-Systeme – von geteilten Druckventilen und Reaktor-Gattern über Morse-Hydrophon und Cardan bis zum 5×5-Sonar – souverän geknackt.',
+                  'Incredible teamwork! All 8 expert systems — split valves, logic gates, Morse hydrophone, Cardan grille, Pigpen cipher, and 5×5 sonar — conquered.'
                 ),
-                code: 'SERUM',
-                roomName: t('LABOR 13', 'LAB 13'),
+                code: '724236',
+                roomName: 'ABYSS-9',
               }
-            : scenario === 'chronos'
+            : scenario === 'nocturne'
               ? {
-                  tag: t('UHRWERK ENTSICHERT · TRESOR GEÖFFNET', 'CLOCKWORK UNLOCKED · VAULT OPEN'),
-                  title: t('ATELIER CHRONOS GEKNACKT!', 'ATELIER CHRONOS CRACKED!'),
+                  tag: t('ALLE 4 SIEGEL GEBROCHEN · HAUPTTÜR GEÖFFNET', 'ALL 4 SEALS BROKEN · MAIN DOOR OPEN'),
+                  title: t('VILLA NOCTURNE BEZWUNGEN!', 'VILLA NOCTURNE CONQUERED!'),
                   sub: t(
-                    'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.',
-                    'Great teamwork! You mastered the torn postcard, playing cards, astro clock, 4×4 labyrinth, and clockwork vault together.'
+                    'Meisterleistung! Ganz ohne Hilfstexte habt ihr Eleanors Brief, das Glyphen-Logikgitter, das 3×3-Overlay und die A–Z-Caesar-Chiffre geknackt.',
+                    "Masterful! With zero hand-holding you solved Eleanor's letter, the glyph logic grid, the 3×3 XNOR overlay, and the A–Z Caesar cipher."
                   ),
-                  code: 'GLOCKE',
-                  roomName: 'ATELIER CHRONOS',
+                  code: 'SCHWUR',
+                  roomName: 'VILLA NOCTURNE',
                 }
-              : {
-                  tag: t('LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET', 'LOCKDOWN LIFTED · BLAST DOOR OPEN'),
-                  title: t('AUSBRUCH AUS SEKTOR 07 GELUNGEN!', 'ESCAPED FROM SECTOR 07!'),
-                  sub: t(
-                    'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.',
-                    'With sharp communication you mastered aux power, shortwave radio, patchbay, and the code lock together.'
-                  ),
-                  code: 'ANKER',
-                  roomName: t('SEKTOR 07', 'SECTOR 07'),
-                };
+              : scenario === 'lab13'
+                ? {
+                    tag: t('DEKONTAMINATION ABGESCHLOSSEN · SCHLEUSE OFFEN', 'DECONTAMINATION COMPLETE · AIRLOCK OPEN'),
+                    title: t('LABOR 13 ÜBERLEBT!', 'LAB 13 SURVIVED!'),
+                    sub: t(
+                      'Mit Material-Schleuse, UV-Lampe, 3D-Inspektion und kühlem Kopf habt ihr das Antidot synthetisiert und die Quarantäne beendet.',
+                      'With the item airlock, UV lamp, 3D card inspection, and cool heads you synthesized the antidote and ended quarantine.'
+                    ),
+                    code: 'SERUM',
+                    roomName: t('LABOR 13', 'LAB 13'),
+                  }
+                : scenario === 'chronos'
+                  ? {
+                      tag: t('UHRWERK ENTSICHERT · TRESOR GEÖFFNET', 'CLOCKWORK UNLOCKED · VAULT OPEN'),
+                      title: t('ATELIER CHRONOS GEKNACKT!', 'ATELIER CHRONOS CRACKED!'),
+                      sub: t(
+                        'Mit starkem Teamwork habt ihr Postkarte, Spielkarten, Astro-Uhr, 4×4-Labyrinth und den Uhrwerk-Tresor gemeinsam gemeistert.',
+                        'Great teamwork! You mastered the torn postcard, playing cards, astro clock, 4×4 labyrinth, and clockwork vault together.'
+                      ),
+                      code: 'GLOCKE',
+                      roomName: 'ATELIER CHRONOS',
+                    }
+                  : {
+                      tag: t('LOCKDOWN AUFGEHOBEN · PANZERSCHOTT GEÖFFNET', 'LOCKDOWN LIFTED · BLAST DOOR OPEN'),
+                      title: t('AUSBRUCH AUS SEKTOR 07 GELUNGEN!', 'ESCAPED FROM SECTOR 07!'),
+                      sub: t(
+                        'Mit starker Kommunikation habt ihr Notstrom, Kurzwellen-Funk, Patchfeld und Codeschloss gemeinsam gemeistert.',
+                        'With sharp communication you mastered aux power, shortwave radio, patchbay, and the code lock together.'
+                      ),
+                      code: 'ANKER',
+                      roomName: t('SEKTOR 07', 'SECTOR 07'),
+                    };
 
   const handleShare = () => {
     const baseUrl = `${window.location.origin}${window.location.pathname}?lang=${lang}`;

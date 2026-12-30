@@ -148,19 +148,19 @@ export const HINTS_EN: Record<ScenarioId, Record<number, HintSet>> = {
   },
   abyss: {
     1: {
-      title: 'System 1: Pressure Valves (Bridge Left ↔ Engine Left)',
+      title: 'System 1: Pressure Valves (Bridge V1–V2 ↔ Engine V3–V4)',
       tiers: [
-        'Bridge Left shows the 3 target pressures (M1=10, M2=12, M3=15 bar) and the rule that all 4 valves must have distinct values (1–5). Engine Left shows the pipe equations: M1 = 2·V1 + V2, M2 = V2 + 2·V3, M3 = V1 + V3 + 2·V4.',
+        'Bridge Left shows the 3 target pressures (M1=10, M2=12, M3=15 bar) and controls Valves V1 & V2. Engine Left shows the pipe equations (M1=2·V1+V2, M2=V2+2·V3, M3=V1+V3+2·V4) and controls Valves V3 & V4. All 4 valves must have distinct values (1–5).',
         'For M1 = 2·V1 + V2 = 10 with distinct digits (1–5), V1=3 gives V2=4 (forcing V3=4, duplicate!), so V1=4 and V2=2 is the only path.',
-        'Solution (Engine Left): V1 = 4, V2 = 2, V3 = 5, V4 = 3.',
+        'Solution: P1 (Bridge Left) sets V1 = 4, V2 = 2; P2 (Engine Left) sets V3 = 5, V4 = 3 and clicks LOCK VALVES.',
       ],
     },
     2: {
-      title: 'System 2: Reactor Logic Circuit (Bridge Center ↔ Engine Center)',
+      title: 'System 2: Reactor Logic Circuit (Bridge A–C ↔ Engine D–F)',
       tiers: [
-        'Bridge Center shows the 4 logic gates (AND, XOR, NOT) for switches A–F. All 4 outputs Q1–Q4 must equal 1 with exactly 3 switches ON.',
+        'Bridge Center shows the 4 logic gates (AND, XOR, NOT) and controls switches A, B, C. Engine Center shows live gate outputs and controls switches D, E, F. All 4 outputs Q1–Q4 must equal 1 with exactly 3 switches ON.',
         'Q1 = A AND (NOT B) forces A=1, B=0. Q2 = B XOR C forces C=1. Q4 = (NOT D) AND (NOT F) forces D=0, F=0. Then Q3 = (C AND D) XOR E = 1 forces E=1.',
-        'Solution (Engine Center): A=ON, B=OFF, C=ON, D=OFF, E=ON, F=OFF (1-0-1-0-1-0).',
+        'Solution: P1 sets A=ON, B=OFF, C=ON; P2 sets D=OFF, E=ON, F=OFF (1-0-1-0-1-0) and ignites the reactor.',
       ],
     },
     3: {

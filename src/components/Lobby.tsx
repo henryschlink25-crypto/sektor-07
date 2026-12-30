@@ -45,7 +45,7 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Sector 07',
     themeDe: 'Bunker',
     themeEn: 'Bunker',
-    duration: '15–20m',
+    duration: '8–12m',
     summaryDe: 'Strom-Matrix, Kurzwellen-Funk, Kabel-Patchfeld & Codeschloss.',
     summaryEn: 'Power matrix, shortwave radio, cable patchbay & code lock.',
     p1De: 'Leitstand A',
@@ -60,7 +60,7 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Atelier Chronos',
     themeDe: 'Uhrwerk',
     themeEn: 'Clockwork',
-    duration: '15–25m',
+    duration: '10–15m',
     summaryDe: 'Spielkarten, Astro-Uhr, 4×4-Labyrinth & römische Chiffre.',
     summaryEn: 'Playing cards, astro clock, 4×4 labyrinth & Roman cipher.',
     p1De: 'Werkbank A',
@@ -75,7 +75,7 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Lab 13',
     themeDe: 'Forensik',
     themeEn: 'Forensics',
-    duration: '20–25m',
+    duration: '10–15m',
     summaryDe: 'Material-Schleuse, 3D-Beweisstücke & bewegliche UV-Lampe.',
     summaryEn: 'Item airlock, 3D flippable evidence & movable UV lamp.',
     p1De: 'Kammer A',
@@ -90,7 +90,7 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Villa Nocturne',
     themeDe: 'Experte ★',
     themeEn: 'Expert ★',
-    duration: '20–30m',
+    duration: '12–20m',
     summaryDe: 'Nicht-linear: 4 unabhängige Siegel ohne vorgegebene Reihenfolge.',
     summaryEn: 'Non-linear: 4 independent seals with zero hand-holding.',
     p1De: 'Tisch West',
@@ -105,9 +105,9 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'ABYSS-9',
     themeDe: 'U-Boot',
     themeEn: 'Submarine',
-    duration: '35–50m',
-    summaryDe: '3 Wände & 8 Systeme: Ventile, Logik, Audio-Morse, Cardan & Sonar.',
-    summaryEn: '3 walls & 8 systems: valves, logic, Morse audio, Cardan & sonar.',
+    duration: '20–35m',
+    summaryDe: '3 Wände · 50/50 Koop: Geteilte Ventile & Reaktor, Audio-Morse, Cardan & Sonar.',
+    summaryEn: '3 walls · 50/50 co-op: split valves & reactor, Morse audio, Cardan & sonar.',
     p1De: 'Brücke',
     p1En: 'Bridge',
     p2De: 'Maschinenraum',
@@ -121,9 +121,9 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Express 1928',
     themeDe: 'Nachtzug',
     themeEn: 'Night Train',
-    duration: '35–50m',
-    summaryDe: '3 Wände & 8 Systeme: Fahrplan, 5-Passagier-Logik, Lochkarte & Gleis.',
-    summaryEn: '3 walls & 8 systems: timetable, 5-passenger logic, ticket & track.',
+    duration: '20–35m',
+    summaryDe: 'Waggon-Rangieren, Doppel-Dampfkessel, Flur-Abteiltausch & Live-Telegraph.',
+    summaryEn: 'Split car shunting, dual steam boiler, shared-corridor swap & live telegraph.',
     p1De: 'Schlafwagen',
     p1En: 'Sleeper Car',
     p2De: 'Gepäckwagen',
@@ -137,9 +137,9 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'Observatory X',
     themeDe: 'Sterne',
     themeEn: 'Observatory',
-    duration: '35–50m',
-    summaryDe: '3 Wände & 8 Systeme: Planeten-Mathe, Optik, Pendel, Atbash & Waage.',
-    summaryEn: '3 walls & 8 systems: orbit math, optics, pendulum, Atbash & weights.',
+    duration: '20–35m',
+    summaryDe: 'Live-Laser-Spiegel-Labyrinth, RGB-Prismen, Sternbild-Netz & 4-Planeten-Orrery.',
+    summaryEn: 'Live laser-mirror labyrinth, RGB prisms, star canvas & 4-planet orrery.',
     p1De: 'Kuppel',
     p1En: 'Telescope Dome',
     p2De: 'Archiv',
@@ -153,9 +153,9 @@ const ROOMS: RoomCardInfo[] = [
     titleEn: 'ORBITAL-4',
     themeDe: 'Weltraum',
     themeEn: 'Space',
-    duration: '35–50m',
-    summaryDe: '3 Wände & 8 Systeme: Solar-Mathe, 6-Bit-Binär, Funk, Caesar & Orbit.',
-    summaryEn: '3 walls & 8 systems: solar math, 6-bit binary, radio, Caesar & orbit.',
+    duration: '20–35m',
+    summaryDe: 'Live-Sinuswelle, 2-Achsen-Andocken (←→/↑↓), Strom-Routing & Druckkaskade.',
+    summaryEn: 'Live sine wave, split-axis docking (←→/↑↓), power routing & pressure cascade.',
     p1De: 'Brücke',
     p1En: 'Command Bridge',
     p2De: 'Solar-Deck',
@@ -228,7 +228,7 @@ export const Lobby: React.FC<LobbyProps> = ({
         {/* Compact Room Tiles (Clean, Zero Wall-of-Text) */}
         <div className="clean-room-section">
           <div className="clean-section-label">
-            {t('Kompakt-Räume · 15–30 Min.', 'Compact Rooms · 15–30 min')}
+            {t('Kompakt-Räume · 8–20 Min.', 'Compact Rooms · 8–20 min')}
           </div>
           <div className="clean-room-grid" role="radiogroup" aria-label={t('Kompakt-Räume', 'Compact Rooms')}>
             {compactRooms.map((r) => (
@@ -250,7 +250,7 @@ export const Lobby: React.FC<LobbyProps> = ({
 
         <div className="clean-room-section">
           <div className="clean-section-label">
-            {t('Große 3-Wände-Kapitel · 8 Systeme · 35–50 Min.', 'Large 3-Wall Chapters · 8 Systems · 35–50 min')}
+            {t('Große 3-Wände-Kapitel · 50/50 Koop · Zeitdruck-Systeme · 20–35 Min.', 'Large 3-Wall Chapters · 50/50 Co-Op · Timed Challenges · 20–35 min')}
           </div>
           <div className="clean-room-grid" role="radiogroup" aria-label={t('Große Kapitel', 'Large Chapters')}>
             {largeRooms.map((r) => (

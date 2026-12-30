@@ -12,6 +12,8 @@ export interface AbyssState {
   valves: [number, number, number, number]; // 0..5
   p1ValvesSolved: boolean;
   valvesErrorAt: number | null;
+  valvesTimerStartedAt: number | null;
+  valvesTimedOutAt: number | null;
 
   // Puzzle 2: 6 Boolean Logic Switches A-F (S2 Center) -> Q1-Q4 (1-0-1-0-1-0)
   logicSwitches: [boolean, boolean, boolean, boolean, boolean, boolean];
@@ -41,6 +43,8 @@ export interface AbyssState {
   buoysCollected: number; // 0..3 (B2 -> E3 -> C5 -> Goal E1)
   sonarHitAt: number | null;
   p6SonarSolved: boolean;
+  sonarTimerStartedAt: number | null;
+  sonarTimedOutAt: number | null;
 
   // Puzzle 7: 7-Module Weight Trim Balance (S2 Right, 19t Port / 25t Starboard, 11 & 9 separated)
   trimSides: TrimSide[]; // length 7
@@ -68,6 +72,7 @@ export interface AbyssState {
 export type AbyssAction =
   | { type: 'STEP_VALVE'; index: 0 | 1 | 2 | 3; delta: 1 | -1; by: PlayerRole }
   | { type: 'SUBMIT_VALVES'; by: PlayerRole }
+  | { type: 'TIMEOUT_VALVES' }
   | { type: 'TOGGLE_LOGIC_SW'; index: 0 | 1 | 2 | 3 | 4 | 5; by: PlayerRole }
   | { type: 'SUBMIT_REACTOR'; by: PlayerRole }
   | { type: 'PRESS_LOG_DIGIT'; digit: string; by: PlayerRole }
@@ -86,6 +91,7 @@ export type AbyssAction =
   | { type: 'SUBMIT_PIGPEN'; by: PlayerRole }
   | { type: 'STEER_SUB'; dx: number; dy: number; by: PlayerRole }
   | { type: 'RESET_SUB'; by: PlayerRole }
+  | { type: 'TIMEOUT_SONAR' }
   | { type: 'TOGGLE_TRIM_MODULE'; index: number; by: PlayerRole }
   | { type: 'SUBMIT_TRIM'; by: PlayerRole }
   | { type: 'PRESS_META_DIGIT'; digit: string; by: PlayerRole }

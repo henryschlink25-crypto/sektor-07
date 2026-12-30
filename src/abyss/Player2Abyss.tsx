@@ -12,13 +12,14 @@ import {
   Volume2,
 } from 'lucide-react';
 import { bunkerAudio } from '../game/audio';
+import { TaskTimerBar } from '../components/TaskTimerBar';
 import {
   HYDROPHONE_MORSE,
   LOGIC_SW_LABELS,
   MORSE_TABLE,
   TRIM_WEIGHTS,
 } from './constants';
-import { allSevenSystemsSolved, getManometerReadings, getTrimTotals } from './engine';
+import { allSevenSystemsSolved, evaluateLogicGates, getManometerReadings, getTrimTotals } from './engine';
 import { PigpenReferenceKey } from './PigpenGlyphs';
 import { SurfaceButton } from './SurfaceButton';
 import { AbyssAction, AbyssState, AbyssView } from './types';
@@ -120,6 +121,7 @@ export const Player2Abyss: React.FC<Player2AbyssProps> = ({ state, isSolo, dispa
   }, [state.trimErrorAt]);
 
   const readings = getManometerReadings(state.valves);
+  const liveGates = evaluateLogicGates(state.logicSwitches);
   const trimTotals = getTrimTotals(state.trimSides);
   const sonarActive = state.p2ReactorSolved && state.p5PigpenSolved;
   const sevenReady = allSevenSystemsSolved(state);
@@ -198,11 +200,22 @@ export const Player2Abyss: React.FC<Player2AbyssProps> = ({ state, isSolo, dispa
         <>
           <section className="abyss-panel" style={{ left: 54, top: 66, width: 616, height: 616 }}>
             <div className="abyss-title-bar">
-              <span>{t('DRUCKVENTILE V1–V4 & MANOMETER (SYSTEM 1)', 'PRESSURE VALVES V1–V4 & MANOMETERS (SYSTEM 1)')}</span>
+              <span>{t('DRUCKVENTILE V3–V4 & MANOMETER (SYSTEM 1)', 'PRESSURE VALVES V3–V4 & MANOMETERS (SYSTEM 1)')}</span>
               <span className={`mini-led ${state.p1ValvesSolved ? 'led-green' : 'led-amber'}`} />
             </div>
 
-            <div className={`valves-panel-body ${isValveErr ? 'shake-error' : ''}`}>
+            <div className={`valves-panel-body ${isValveErr ? 'shake-error' : ''}`} style={{ padding: '12px 16px', gap: 10 }}>
+              <TaskTimerBar
+                startedAt={state.valvesTimerStartedAt}
+                durationSec={45}
+                isSolo={isSolo}
+                solved={state.p1ValvesSolved}
+                timedOutAt={state.valvesTimedOutAt}
+                onTimeout={() => {
+                  bunkerAudio.playError();
+                  dispatch({ type: 'TIMEOUT_VALVES' });
+                }}
+              />
               {/* 3 Live Manometers */}
               <div className="manometer-row">
                 {[
@@ -221,32 +234,65 @@ export const Player2Abyss: React.FC<Player2AbyssProps> = ({ state, isSolo, dispa
                 ))}
               </div>
 
-              {/* 4 Valve Controls */}
+              {/* 50/50 Split: V1-V2 on Bridge (remote), V3-V4 active in Engine Room */}
               <div className="valves-grid">
-                {state.valves.map((val, idx) => (
-                  <div key={idx} className="valve-unit">
+                {([0, 1] as const).map((idx) => (
+                  <div
+                    key={idx}
+                    className="valve-unit"
+                    style={{ opacity: 0.72, borderStyle: 'dashed', justifyContent: 'center' }}
+                  >
                     <strong>{t('VENTIL', 'VALVE')} V{idx + 1}</strong>
-                    <div className="valve-wheel-row">
-                      <button
-                        type="button"
-                        className="mini-step-btn"
-                        disabled={state.p1ValvesSolved || val <= 0}
-                        onClick={() => dispatch({ type: 'STEP_VALVE', index: idx as 0 | 1 | 2 | 3, delta: -1, by: 'p2' })}
-                      >
-                        −
-                      </button>
-                      <span className="valve-num">{val}</span>
-                      <button
-                        type="button"
-                        className="mini-step-btn"
-                        disabled={state.p1ValvesSolved || val >= 5}
-                        onClick={() => dispatch({ type: 'STEP_VALVE', index: idx as 0 | 1 | 2 | 3, delta: 1, by: 'p2' })}
-                      >
-                        +
-                      </button>
-                    </div>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 11,
+                        color: '#7dd3fc',
+                        background: '#061018',
+                        border: '1px solid #1e4b63',
+                        borderRadius: 4,
+                        padding: '4px 8px',
+                        textAlign: 'center',
+                      }}
+                    >
+                      {t('BRÜCKE (P1)', 'BRIDGE (P1)')}
+                    </span>
                   </div>
                 ))}
+                {([2, 3] as const).map((idx) => {
+                  const val = state.valves[idx];
+                  return (
+                    <div key={idx} className="valve-unit">
+                      <strong>{t('VENTIL', 'VALVE')} V{idx + 1}</strong>
+                      <div className="valve-wheel-row" style={{ justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="mini-step-btn"
+                          disabled={state.p1ValvesSolved || val <= 0}
+                          onClick={() => dispatch({ type: 'STEP_VALVE', index: idx, delta: -1, by: 'p2' })}
+                        >
+                          −
+                        </button>
+                        <span className="valve-num">{val}</span>
+                        <button
+                          type="button"
+                          className="mini-step-btn"
+                          disabled={state.p1ValvesSolved || val >= 5}
+                          onClick={() => dispatch({ type: 'STEP_VALVE', index: idx, delta: 1, by: 'p2' })}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="abyss-strip">
+                {t(
+                  'V1–V2 & Soll-Drücke liegen auf Brücke Links · Alle 4 Ventile verschieden (1–5)',
+                  'V1–V2 & target pressures are on Bridge Left · All 4 valves distinct (1–5)'
+                )}
               </div>
 
               <button
@@ -271,7 +317,18 @@ export const Player2Abyss: React.FC<Player2AbyssProps> = ({ state, isSolo, dispa
               </span>
             </div>
 
-            <div className="rudder-body">
+            <div className="rudder-body" style={{ padding: '12px 16px', gap: 10 }}>
+              <TaskTimerBar
+                startedAt={state.sonarTimerStartedAt}
+                durationSec={55}
+                isSolo={isSolo}
+                solved={state.p6SonarSolved}
+                timedOutAt={state.sonarTimedOutAt}
+                onTimeout={() => {
+                  bunkerAudio.playError();
+                  dispatch({ type: 'TIMEOUT_SONAR' });
+                }}
+              />
               <div className="buoy-orders-card">
                 <strong>{t('NOT-BOJEN-REIHENFOLGE (START: A5):', 'EMERGENCY BUOY ORDER (START: A5):')}</strong>
                 <div className="buoy-steps">
@@ -345,46 +402,138 @@ export const Player2Abyss: React.FC<Player2AbyssProps> = ({ state, isSolo, dispa
          ========================================================= */}
       {view === 1 && (
         <>
-          {/* 6 Logic Switches A-F (Puzzle 2) */}
+          {/* Logic Switches D-F & Live Gate Indicators (Puzzle 2 - 50/50 Split) */}
           <section className="abyss-panel" style={{ left: 54, top: 66, width: 616, height: 296 }}>
             <div className="abyss-title-bar">
-              <span>{t('REAKTOR-SCHALTPULT A–F (SYSTEM 2)', 'REACTOR SWITCHBOARD A–F (SYSTEM 2)')}</span>
+              <span>{t('REAKTOR-SCHALTPULT D–F (SYSTEM 2)', 'REACTOR SWITCHBOARD D–F (SYSTEM 2)')}</span>
               <div className="gate-leds-row">
                 {['Q1', 'Q2', 'Q3', 'Q4'].map((lbl, idx) => {
-                  const res = state.lastGateFeedback?.[idx];
+                  const res = liveGates[idx];
                   return (
                     <span
                       key={lbl}
-                      className={`ch-pill ${res === true ? 'is-locked' : res === false ? 'is-fail' : ''}`}
+                      className={`ch-pill ${res ? 'is-locked' : 'is-fail'}`}
                     >
-                      {lbl}
+                      {lbl}: {res ? '1' : '0'}
                     </span>
                   );
                 })}
               </div>
             </div>
 
-            <div className={`reactor-body ${isReactorErr ? 'shake-error' : ''}`}>
-              <div className="switch-bank compact-bank">
-                {LOGIC_SW_LABELS.map((lbl, idx) => {
-                  const isOn = state.logicSwitches[idx];
-                  return (
-                    <div key={lbl} className="switch-unit">
-                      <span className={`switch-led ${isOn ? 'is-on' : ''}`} />
-                      <button
-                        type="button"
-                        className={`toggle-switch sm-toggle ${isOn ? 'is-up' : 'is-down'}`}
-                        disabled={state.p2ReactorSolved}
-                        onClick={() => dispatch({ type: 'TOGGLE_LOGIC_SW', index: idx as 0 | 1 | 2 | 3 | 4 | 5, by: 'p2' })}
-                      >
-                        <div className="toggle-housing">
-                          <div className="toggle-bat" />
+            <div className={`reactor-body ${isReactorErr ? 'shake-error' : ''}`} style={{ gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'stretch', gap: 12, flex: 1 }}>
+                {/* Live Gate Indicators & Bridge A-C Info */}
+                <div
+                  style={{
+                    width: 252,
+                    flexShrink: 0,
+                    background: '#07131d',
+                    border: '1.5px solid #22546e',
+                    borderRadius: 6,
+                    padding: '8px 10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 6,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: '#7dd3fc',
+                      textAlign: 'center',
+                      letterSpacing: '0.06em',
+                    }}
+                  >
+                    {t('LIVE-GATTER-ANZEIGE (Q1–Q4)', 'LIVE GATE INDICATORS (Q1–Q4)')}
+                  </span>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    {['Q1', 'Q2', 'Q3', 'Q4'].map((lbl, idx) => {
+                      const on = liveGates[idx];
+                      return (
+                        <div
+                          key={lbl}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '6px 9px',
+                            borderRadius: 5,
+                            background: on ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)',
+                            border: `1px solid ${on ? '#22c55e' : '#ef4444'}`,
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: 12,
+                            color: on ? '#4ade80' : '#fca5a5',
+                          }}
+                        >
+                          <strong>{lbl}</strong>
+                          <span>{on ? '● 1' : '○ 0'}</span>
                         </div>
-                      </button>
-                      <span className="switch-label">{lbl}</span>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                  <small
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: '#94a3b8',
+                      textAlign: 'center',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {t('Schalter A–C & Schaltplan: Brücke Mitte', 'Switches A–C & Schematic: Bridge Center')}
+                  </small>
+                </div>
+
+                {/* Engine Room Switches D, E, F */}
+                <div
+                  style={{
+                    flex: 1,
+                    background: '#07131d',
+                    border: '1.5px solid #22546e',
+                    borderRadius: 6,
+                    padding: '8px 10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: '#7dd3fc',
+                      textAlign: 'center',
+                      letterSpacing: '0.06em',
+                    }}
+                  >
+                    {t('MASCHINENRAUM · SCHALTER D–F', 'ENGINE ROOM · SWITCHES D–F')}
+                  </span>
+                  <div className="switch-bank compact-bank" style={{ padding: '4px 0 0' }}>
+                    {([3, 4, 5] as const).map((idx) => {
+                      const lbl = LOGIC_SW_LABELS[idx];
+                      const isOn = state.logicSwitches[idx];
+                      return (
+                        <div key={lbl} className="switch-unit" style={{ gap: 5 }}>
+                          <span className={`switch-led ${isOn ? 'is-on' : ''}`} />
+                          <button
+                            type="button"
+                            className={`toggle-switch sm-toggle ${isOn ? 'is-up' : 'is-down'}`}
+                            disabled={state.p2ReactorSolved}
+                            onClick={() => dispatch({ type: 'TOGGLE_LOGIC_SW', index: idx, by: 'p2' })}
+                          >
+                            <div className="toggle-housing">
+                              <div className="toggle-bat" />
+                            </div>
+                          </button>
+                          <span className="switch-label">{lbl}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               <button

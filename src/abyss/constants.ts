@@ -111,17 +111,17 @@ export const ABYSS_HINTS: Record<number, HintSet> = {
   1: {
     title: 'System 1: Druckventile (Brücke Links ↔ Masch. Links)',
     tiers: [
-      'Auf Brücke Links stehen die 3 Ziel-Drücke (M1=10, M2=12, M3=15 bar) und die Bedingung, dass alle 4 Ventile verschiedene Werte (1–5) haben. Im Maschinenraum Links stehen die Rohr-Gleichungen: M1 = 2·V1 + V2, M2 = V2 + 2·V3, M3 = V1 + V3 + 2·V4.',
+      'Brücke Links zeigt die 3 Ziel-Drücke (M1=10, M2=12, M3=15 bar) und steuert die Ventile V1 & V2. Maschinenraum Links zeigt die Rohr-Gleichungen (M1 = 2·V1 + V2, M2 = V2 + 2·V3, M3 = V1 + V3 + 2·V4), steuert V3 & V4 und sperrt den Druck. Alle 4 Ventile müssen verschiedene Werte (1–5) haben.',
       'Für M1 = 2·V1 + V2 = 10 mit verschiedenen Werten (1–5) kommt nur V1=3 (→ V2=4, führt zu V3=4, Kollision!) oder V1=4 (→ V2=2) infrage.',
-      'Lösung für die 4 Ventile (Maschinenraum Links): V1 = 4, V2 = 2, V3 = 5, V4 = 3.',
+      'Lösung: Brücke Links stellt V1 = 4, V2 = 2 ein · Maschinenraum Links stellt V3 = 5, V4 = 3 ein und drückt „DRUCK SPERREN“.',
     ],
   },
   2: {
     title: 'System 2: Logik-Schaltkreis (Brücke Mitte ↔ Masch. Mitte)',
     tiers: [
-      'Auf Brücke Mitte ist der Schaltplan mit 4 Logik-Gattern (AND, XOR, NOT) für die Schalter A–F abgebildet. Alle 4 Ausgänge Q1–Q4 müssen 1 sein und exakt 3 Schalter auf EIN stehen.',
-      'Aus Q1 = A AND (NOT B) folgt A=1, B=0. Aus Q2 = B XOR C folgt C=1. Aus Q4 = (NOT D) AND (NOT F) folgt D=0, F=0. Dann ergibt Q3 = (C AND D) XOR E = 1 zwingend E=1.',
-      'Lösung für die 6 Schalter (Maschinenraum Mitte): A=EIN, B=AUS, C=EIN, D=AUS, E=EIN, F=AUS (1-0-1-0-1-0).',
+      'Brücke Mitte zeigt den Schaltplan mit den 4 Logik-Gattern (Q1–Q4) und steuert die Schalter A, B, C. Maschinenraum Mitte zeigt die Live-Gatter-Anzeige, steuert die Schalter D, E, F und zündet den Reaktor. Alle 4 Ausgänge Q1–Q4 müssen 1 sein und exakt 3 Schalter auf EIN stehen.',
+      'Aus Q1 = A AND (NOT B) folgt A=1, B=0. Aus Q2 = B XOR C folgt C=1 (Brücke). Aus Q4 = (NOT D) AND (NOT F) folgt D=0, F=0. Dann ergibt Q3 = (C AND D) XOR E = 1 zwingend E=1 (Maschinenraum).',
+      'Lösung: Brücke Mitte stellt A=EIN, B=AUS, C=EIN ein · Maschinenraum Mitte stellt D=AUS, E=EIN, F=AUS ein (1-0-1-0-1-0) und zündet den Reaktor.',
     ],
   },
   3: {

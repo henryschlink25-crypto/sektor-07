@@ -21,6 +21,8 @@ export function createAbyssInitialState(): AbyssState {
     valves: [1, 1, 1, 1],
     p1ValvesSolved: false,
     valvesErrorAt: null,
+    valvesTimerStartedAt: null,
+    valvesTimedOutAt: null,
 
     logicSwitches: [false, false, false, false, false, false],
     lastGateFeedback: null,
@@ -45,6 +47,8 @@ export function createAbyssInitialState(): AbyssState {
     buoysCollected: 0,
     sonarHitAt: null,
     p6SonarSolved: false,
+    sonarTimerStartedAt: null,
+    sonarTimedOutAt: null,
 
     trimSides: ['port', 'port', 'port', 'starboard', 'starboard', 'starboard', 'starboard'],
     p7TrimSolved: false,
@@ -140,7 +144,15 @@ export function applyAbyssAction(state: AbyssState, action: AbyssAction): AbyssS
       if (state.p1ValvesSolved) return state;
       const next = [...state.valves] as [number, number, number, number];
       next[action.index] = Math.max(0, Math.min(5, next[action.index] + action.delta));
-      return withActivity({ ...state, valves: next, valvesErrorAt: null }, action.by);
+      return withActivity(
+        {
+          ...state,
+          valves: next,
+          valvesErrorAt: null,
+          valvesTimerStartedAt: state.valvesTimerStartedAt ?? now,
+        },
+        action.by
+      );
     }
 
     case 'SUBMIT_VALVES': {
@@ -160,12 +172,24 @@ export function applyAbyssAction(state: AbyssState, action: AbyssAction): AbyssS
             ...state,
             p1ValvesSolved: true,
             valvesErrorAt: null,
+            valvesTimerStartedAt: null,
             cardanLocation: 'p2',
           },
           action.by
         );
       }
       return withActivity({ ...state, valvesErrorAt: now }, action.by);
+    }
+
+    case 'TIMEOUT_VALVES': {
+      if (state.p1ValvesSolved || state.valvesTimerStartedAt === null) return state;
+      return {
+        ...state,
+        valves: [1, 1, 1, 1],
+        valvesTimerStartedAt: null,
+        valvesTimedOutAt: now,
+        valvesErrorAt: now,
+      };
     }
 
     case 'TOGGLE_LOGIC_SW': {
@@ -293,7 +317,13 @@ export function applyAbyssAction(state: AbyssState, action: AbyssAction): AbyssS
       const cell = SONAR_MAP[ny][nx];
       if (cell === 'reef') {
         return withActivity(
-          { ...state, subPos: { x: 0, y: 4 }, buoysCollected: 0, sonarHitAt: now },
+          {
+            ...state,
+            subPos: { x: 0, y: 4 },
+            buoysCollected: 0,
+            sonarHitAt: now,
+            sonarTimerStartedAt: null,
+          },
           action.by
         );
       }
@@ -311,6 +341,7 @@ export function applyAbyssAction(state: AbyssState, action: AbyssAction): AbyssS
           buoysCollected: nextBuoys,
           sonarHitAt: null,
           p6SonarSolved: won,
+          sonarTimerStartedAt: won ? null : (state.sonarTimerStartedAt ?? now),
         },
         action.by
       );
@@ -319,6 +350,18 @@ export function applyAbyssAction(state: AbyssState, action: AbyssAction): AbyssS
     case 'RESET_SUB': {
       if (state.p6SonarSolved) return state;
       return withActivity({ ...state, subPos: { x: 0, y: 4 }, buoysCollected: 0, sonarHitAt: null }, action.by);
+    }
+
+    case 'TIMEOUT_SONAR': {
+      if (state.p6SonarSolved || state.sonarTimerStartedAt === null) return state;
+      return {
+        ...state,
+        subPos: { x: 0, y: 4 },
+        buoysCollected: 0,
+        sonarTimerStartedAt: null,
+        sonarTimedOutAt: now,
+        sonarHitAt: now,
+      };
     }
 
     case 'TOGGLE_TRIM_MODULE': {

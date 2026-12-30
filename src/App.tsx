@@ -41,12 +41,35 @@ import { ABYSS_HINTS, ABYSS_TOPIC_LABELS } from './abyss/constants';
 import { applyAbyssAction, countSolvedSystems, createAbyssInitialState } from './abyss/engine';
 import { AbyssAction, AbyssState } from './abyss/types';
 import {
-  applyChapterAction,
-  CHAPTER_CONFIGS,
-  countChapterSolved,
-  createChapterInitialState,
-} from './chapters/chapterEngine';
-import { ChapterAction, ChapterScenarioId, ChapterState } from './chapters/chapterTypes';
+  applyExpressAction,
+  countExpressSolved,
+  createExpressInitialState,
+  EXPRESS_HINTS_DE,
+  EXPRESS_HINTS_EN,
+  EXPRESS_TOPICS_DE,
+  EXPRESS_TOPICS_EN,
+} from './express/engine';
+import { ExpressAction, ExpressState } from './express/types';
+import {
+  applyObservatoryAction,
+  countObservatorySolved,
+  createObservatoryInitialState,
+  OBSERVATORY_HINTS_DE,
+  OBSERVATORY_HINTS_EN,
+  OBSERVATORY_TOPICS_DE,
+  OBSERVATORY_TOPICS_EN,
+} from './observatory/engine';
+import { ObservatoryAction, ObservatoryState } from './observatory/types';
+import {
+  applyOrbitalAction,
+  countOrbitalSolved,
+  createOrbitalInitialState,
+  ORBITAL_HINTS_DE,
+  ORBITAL_HINTS_EN,
+  ORBITAL_TOPICS_DE,
+  ORBITAL_TOPICS_EN,
+} from './orbital/engine';
+import { OrbitalAction, OrbitalState } from './orbital/types';
 
 const Player1Console = lazy(() =>
   import('./components/Player1Console').then((m) => ({ default: m.Player1Console }))
@@ -78,19 +101,44 @@ const Player1Abyss = lazy(() =>
 const Player2Abyss = lazy(() =>
   import('./abyss/Player2Abyss').then((m) => ({ default: m.Player2Abyss }))
 );
-const ChapterPlayer1 = lazy(() =>
-  import('./chapters/ChapterPlayer1').then((m) => ({ default: m.ChapterPlayer1 }))
+const Player1Express = lazy(() =>
+  import('./express/Player1Express').then((m) => ({ default: m.Player1Express }))
 );
-const ChapterPlayer2 = lazy(() =>
-  import('./chapters/ChapterPlayer2').then((m) => ({ default: m.ChapterPlayer2 }))
+const Player2Express = lazy(() =>
+  import('./express/Player2Express').then((m) => ({ default: m.Player2Express }))
+);
+const Player1Observatory = lazy(() =>
+  import('./observatory/Player1Observatory').then((m) => ({ default: m.Player1Observatory }))
+);
+const Player2Observatory = lazy(() =>
+  import('./observatory/Player2Observatory').then((m) => ({ default: m.Player2Observatory }))
+);
+const Player1Orbital = lazy(() =>
+  import('./orbital/Player1Orbital').then((m) => ({ default: m.Player1Orbital }))
+);
+const Player2Orbital = lazy(() =>
+  import('./orbital/Player2Orbital').then((m) => ({ default: m.Player2Orbital }))
 );
 
-type AnyGameState = GameState | ChronosState | Lab13State | NocturneState | AbyssState | ChapterState;
-type AnyGameAction = GameAction | ChronosAction | Lab13Action | NocturneAction | AbyssAction | ChapterAction;
+type AnyGameState =
+  | GameState
+  | ChronosState
+  | Lab13State
+  | NocturneState
+  | AbyssState
+  | ExpressState
+  | ObservatoryState
+  | OrbitalState;
+type AnyGameAction =
+  | GameAction
+  | ChronosAction
+  | Lab13Action
+  | NocturneAction
+  | AbyssAction
+  | ExpressAction
+  | ObservatoryAction
+  | OrbitalAction;
 
-function isChapterScenario(s: string | null | undefined): s is ChapterScenarioId {
-  return s === 'express' || s === 'sternwarte' || s === 'orbital';
-}
 function isChronosState(s: AnyGameState): s is ChronosState {
   return 'scenario' in s && s.scenario === 'chronos';
 }
@@ -103,8 +151,14 @@ function isNocturneState(s: AnyGameState): s is NocturneState {
 function isAbyssState(s: AnyGameState): s is AbyssState {
   return 'scenario' in s && s.scenario === 'abyss';
 }
-function isChapterState(s: AnyGameState): s is ChapterState {
-  return 'scenario' in s && isChapterScenario(s.scenario);
+function isExpressState(s: AnyGameState): s is ExpressState {
+  return 'scenario' in s && s.scenario === 'express';
+}
+function isObservatoryState(s: AnyGameState): s is ObservatoryState {
+  return 'scenario' in s && s.scenario === 'sternwarte';
+}
+function isOrbitalState(s: AnyGameState): s is OrbitalState {
+  return 'scenario' in s && s.scenario === 'orbital';
 }
 
 function formatClock(ms: number): string {
@@ -115,7 +169,7 @@ function formatClock(ms: number): string {
 }
 
 function getStorageKey(scenario: ScenarioId, mode: SessionMode, roomCode: string): string {
-  return `sektor07-v5-state-${scenario}-${mode}-${roomCode.toUpperCase()}`;
+  return `sektor07-v6-state-${scenario}-${mode}-${roomCode.toUpperCase()}`;
 }
 
 function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: string): AnyGameState | null {
@@ -123,7 +177,9 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
     const raw = window.sessionStorage.getItem(getStorageKey(scenario, mode, roomCode));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AnyGameState;
-    if (isChapterScenario(scenario) && isChapterState(parsed) && parsed.scenario === scenario) return parsed;
+    if (scenario === 'express' && isExpressState(parsed)) return parsed;
+    if (scenario === 'sternwarte' && isObservatoryState(parsed)) return parsed;
+    if (scenario === 'orbital' && isOrbitalState(parsed)) return parsed;
     if (scenario === 'abyss' && isAbyssState(parsed)) return parsed;
     if (scenario === 'nocturne' && isNocturneState(parsed)) return parsed;
     if (scenario === 'lab13' && isLab13State(parsed)) return parsed;
@@ -134,7 +190,9 @@ function loadSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: strin
       !isLab13State(parsed) &&
       !isNocturneState(parsed) &&
       !isAbyssState(parsed) &&
-      !isChapterState(parsed) &&
+      !isExpressState(parsed) &&
+      !isObservatoryState(parsed) &&
+      !isOrbitalState(parsed) &&
       Array.isArray((parsed as GameState).switches)
     ) {
       return parsed;
@@ -162,7 +220,9 @@ function clearSavedState(scenario: ScenarioId, mode: SessionMode, roomCode: stri
 }
 
 function createFreshState(scenario: ScenarioId): AnyGameState {
-  if (isChapterScenario(scenario)) return createChapterInitialState(scenario);
+  if (scenario === 'express') return createExpressInitialState();
+  if (scenario === 'sternwarte') return createObservatoryInitialState();
+  if (scenario === 'orbital') return createOrbitalInitialState();
   if (scenario === 'abyss') return createAbyssInitialState();
   if (scenario === 'nocturne') return createNocturneInitialState();
   if (scenario === 'lab13') return createLab13InitialState();
@@ -171,9 +231,9 @@ function createFreshState(scenario: ScenarioId): AnyGameState {
 }
 
 function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGameAction): AnyGameState {
-  if (isChapterScenario(scenario) && isChapterState(prev)) {
-    return applyChapterAction(prev, action as ChapterAction);
-  }
+  if (scenario === 'express' && isExpressState(prev)) return applyExpressAction(prev, action as ExpressAction);
+  if (scenario === 'sternwarte' && isObservatoryState(prev)) return applyObservatoryAction(prev, action as ObservatoryAction);
+  if (scenario === 'orbital' && isOrbitalState(prev)) return applyOrbitalAction(prev, action as OrbitalAction);
   if (scenario === 'abyss' && isAbyssState(prev)) return applyAbyssAction(prev, action as AbyssAction);
   if (scenario === 'nocturne' && isNocturneState(prev)) return applyNocturneAction(prev, action as NocturneAction);
   if (scenario === 'lab13' && isLab13State(prev)) return applyLab13Action(prev, action as Lab13Action);
@@ -184,7 +244,9 @@ function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGam
     !isLab13State(prev) &&
     !isNocturneState(prev) &&
     !isAbyssState(prev) &&
-    !isChapterState(prev)
+    !isExpressState(prev) &&
+    !isObservatoryState(prev) &&
+    !isOrbitalState(prev)
   ) {
     return applyAction(prev, action as GameAction);
   }
@@ -192,7 +254,9 @@ function reduceAnyState(scenario: ScenarioId, prev: AnyGameState, action: AnyGam
 }
 
 function parseScenarioParam(raw: string | null): ScenarioId {
-  if (isChapterScenario(raw)) return raw;
+  if (raw === 'express') return 'express';
+  if (raw === 'sternwarte') return 'sternwarte';
+  if (raw === 'orbital') return 'orbital';
   if (raw === 'abyss') return 'abyss';
   if (raw === 'nocturne') return 'nocturne';
   if (raw === 'chronos') return 'chronos';
@@ -314,8 +378,12 @@ export function App() {
           'Escape2gether – Kostenlose 2-Spieler Online Escape Rooms (8 Räume)',
           'Escape2gether – Free 2-Player Online Escape Rooms (8 Chapters)'
         )
-      : isChapterScenario(scenario)
-        ? `${lang === 'en' && scenario === 'sternwarte' ? 'OBSERVATORY X' : CHAPTER_CONFIGS[scenario].title} | Escape2gether`
+      : scenario === 'express'
+        ? 'EXPRESS 1928 | Escape2gether'
+        : scenario === 'sternwarte'
+          ? t('STERNWARTE X | Escape2gether', 'OBSERVATORY X | Escape2gether')
+          : scenario === 'orbital'
+            ? 'ORBITAL-4 | Escape2gether'
         : scenario === 'abyss'
           ? t('ABYSS-9 – Tiefsee-U-Boot | Escape2gether', 'ABYSS-9 – Deep-Sea Submarine | Escape2gether')
           : scenario === 'nocturne'
@@ -374,72 +442,158 @@ export function App() {
   }, [inGame, state.phase]);
 
   const playActionSounds = useCallback((prev: AnyGameState, next: AnyGameState, action: AnyGameAction) => {
-    if (isChapterState(prev) && isChapterState(next)) {
-      const a = action as ChapterAction;
+    if (isExpressState(prev) && isExpressState(next)) {
+      const a = action as ExpressAction;
+      if (countExpressSolved(next) > countExpressSolved(prev)) {
+        bunkerAudio.playHeavyUnlock();
+        return;
+      }
       switch (a.type) {
-        case 'SYS1_STEP':
-        case 'SYS3_CYCLE':
-        case 'SYS4_ROTATE':
-        case 'SYS7_STEP':
-          bunkerAudio.playDialTick();
-          break;
-        case 'SYS2_TOGGLE':
-        case 'SYS7_TOGGLE':
+        case 'SWAP_CARS':
+        case 'SWAP_PASSENGERS':
           bunkerAudio.playSwitch(true);
           break;
-        case 'SYS4_SEND':
-          bunkerAudio.playAirlockTransfer();
+        case 'STEP_BOILER':
+        case 'STEP_CLOCK_HOUR':
+        case 'STEP_CLOCK_MINUTE':
+          bunkerAudio.playDialTick();
           break;
-        case 'SYS1_DIGIT':
-        case 'SYS1_BS':
-        case 'SYS3_DIGIT':
-        case 'SYS3_BS':
-        case 'SYS4_CHAR':
-        case 'SYS4_BS':
-        case 'SYS5_CHAR':
-        case 'SYS5_BS':
-        case 'META_DIGIT':
-        case 'META_BS':
+        case 'PRESS_TELEGRAPH_CHAR':
+        case 'BACKSPACE_TELEGRAPH':
+        case 'CLEAR_TELEGRAPH_INPUT':
+        case 'PRESS_META_DIGIT':
+        case 'BACKSPACE_META':
+        case 'CLEAR_META':
           bunkerAudio.playTypewriterKey();
           break;
-        case 'SYS6_STEER':
-          if (next.navHitAt !== prev.navHitAt) bunkerAudio.playError();
-          else if (next.sys6Solved && !prev.sys6Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.waypointsCollected > prev.waypointsCollected) bunkerAudio.playChannelLock();
+        case 'SUBMIT_BOILER':
+          if (next.sys2ErrorAt !== prev.sys2ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_PASSENGERS':
+          if (next.sys3ErrorAt !== prev.sys3ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_CLOCK':
+          if (next.sys4ErrorAt !== prev.sys4ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_TELEGRAPH':
+          if (next.sys5ErrorAt !== prev.sys5ErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_META_HALF':
+          if (
+            next.metaLeftErrorAt !== prev.metaLeftErrorAt ||
+            next.metaRightErrorAt !== prev.metaRightErrorAt
+          ) {
+            bunkerAudio.playError();
+          } else if (
+            (!prev.metaLeftSolved && next.metaLeftSolved) ||
+            (!prev.metaRightSolved && next.metaRightSolved)
+          ) {
+            bunkerAudio.playChannelLock();
+          }
+          break;
+        case 'PRESS_EXPRESS_FINALE':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+      }
+      return;
+    }
+
+    if (isObservatoryState(prev) && isObservatoryState(next)) {
+      const a = action as ObservatoryAction;
+      if (countObservatorySolved(next) > countObservatorySolved(prev)) {
+        bunkerAudio.playHeavyUnlock();
+        return;
+      }
+      switch (a.type) {
+        case 'TOGGLE_MIRROR':
+        case 'PULL_ORRERY_LEVER':
+        case 'STEP_DOME_AZIMUTH':
+        case 'STEP_DOME_ELEVATION':
+          bunkerAudio.playDialTick();
+          break;
+        case 'TOGGLE_PRISM_CHANNEL':
+        case 'TOGGLE_CONSTELLATION_EDGE':
+          bunkerAudio.playSwitch(true);
+          break;
+        case 'PRESS_CATALOG_DIGIT':
+        case 'BACKSPACE_CATALOG':
+        case 'CLEAR_CATALOG':
+        case 'PRESS_MIRROR_CHAR':
+        case 'BACKSPACE_MIRROR':
+        case 'CLEAR_MIRROR':
+          bunkerAudio.playTypewriterKey();
+          break;
+        case 'SUBMIT_CATALOG_SAFE':
+          if (!prev.sys5SafeSolved && next.sys5SafeSolved) bunkerAudio.playChannelLock();
+          else if (next.catalogSafeErrorAt !== prev.catalogSafeErrorAt) bunkerAudio.playError();
+          break;
+        case 'SUBMIT_MIRROR_WORD':
+          if (next.mirrorWordErrorAt !== prev.mirrorWordErrorAt) bunkerAudio.playError();
+          break;
+        case 'PRESS_OBS_FINALE':
+          bunkerAudio.playSwitch(true);
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+        case 'SYNC_FULL_STATE':
+          if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
+          break;
+      }
+      return;
+    }
+
+    if (isOrbitalState(prev) && isOrbitalState(next)) {
+      const a = action as OrbitalAction;
+      if (countOrbitalSolved(next) > countOrbitalSolved(prev)) {
+        bunkerAudio.playHeavyUnlock();
+        return;
+      }
+      switch (a.type) {
+        case 'STEP_OSC_AMP':
+        case 'STEP_OSC_FREQ':
+        case 'STEP_OSC_PHASE':
+        case 'ROTATE_PIPE':
+          bunkerAudio.playDialTick();
+          break;
+        case 'TOGGLE_OSC_SHAPE':
+        case 'TOGGLE_BINARY_BIT':
+        case 'OXY_EQUALIZE':
+        case 'OXY_PUMP':
+        case 'OXY_RESET':
+          bunkerAudio.playSwitch(true);
+          break;
+        case 'MOVE_SHUTTLE':
+          if (next.dockCollisionAt !== prev.dockCollisionAt) bunkerAudio.playError();
           else bunkerAudio.playDialTick();
           break;
-        case 'SYS6_RESET':
-          bunkerAudio.playSwitch(false);
+        case 'LOCK_OSC_SIGNAL':
+          if (next.sys1ErrorAt !== prev.sys1ErrorAt) bunkerAudio.playError();
           break;
-        case 'SYS1_SUBMIT':
-          if (!prev.sys1Solved && next.sys1Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.sys1ErrorAt !== prev.sys1ErrorAt) bunkerAudio.playError();
+        case 'SUBMIT_BINARY':
+          if (next.sys5ErrorAt !== prev.sys5ErrorAt) bunkerAudio.playError();
           break;
-        case 'SYS2_SUBMIT':
-          if (!prev.sys2Solved && next.sys2Solved) bunkerAudio.playPowerUp();
-          else if (next.sys2ErrorAt !== prev.sys2ErrorAt) bunkerAudio.playError();
+        case 'PRESS_OVERRIDE_CHAR':
+        case 'BACKSPACE_OVERRIDE':
+        case 'CLEAR_OVERRIDE':
+          bunkerAudio.playTypewriterKey();
           break;
-        case 'SYS3_SUBMIT':
-          if (!prev.sys3Solved && next.sys3Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.sys3ErrorAt !== prev.sys3ErrorAt) bunkerAudio.playError();
+        case 'SUBMIT_OVERRIDE':
+          if (
+            next.p1OverrideErrorAt !== prev.p1OverrideErrorAt ||
+            next.p2OverrideErrorAt !== prev.p2OverrideErrorAt
+          ) {
+            bunkerAudio.playError();
+          } else if (
+            (!prev.p1OverrideSolved && next.p1OverrideSolved) ||
+            (!prev.p2OverrideSolved && next.p2OverrideSolved)
+          ) {
+            bunkerAudio.playChannelLock();
+          }
           break;
-        case 'SYS4_SUBMIT':
-          if (!prev.sys4Solved && next.sys4Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.sys4ErrorAt !== prev.sys4ErrorAt) bunkerAudio.playError();
-          break;
-        case 'SYS5_SUBMIT':
-          if (!prev.sys5Solved && next.sys5Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.sys5ErrorAt !== prev.sys5ErrorAt) bunkerAudio.playError();
-          break;
-        case 'SYS7_SUBMIT':
-          if (!prev.sys7Solved && next.sys7Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.sys7ErrorAt !== prev.sys7ErrorAt) bunkerAudio.playError();
-          break;
-        case 'META_SUBMIT':
-          if (!prev.sys8Solved && next.sys8Solved) bunkerAudio.playHeavyUnlock();
-          else if (next.metaErrorAt !== prev.metaErrorAt) bunkerAudio.playError();
-          break;
-        case 'PRESS_CHAPTER_FINALE':
+        case 'PRESS_ORBITAL_FINALE':
           bunkerAudio.playSwitch(true);
           if (prev.phase !== 'escaped' && next.phase === 'escaped') bunkerAudio.playHeavyUnlock();
           break;
@@ -670,12 +824,16 @@ export function App() {
       !isLab13State(prev) &&
       !isNocturneState(prev) &&
       !isAbyssState(prev) &&
-      !isChapterState(prev) &&
+      !isExpressState(prev) &&
+      !isObservatoryState(prev) &&
+      !isOrbitalState(prev) &&
       !isChronosState(next) &&
       !isLab13State(next) &&
       !isNocturneState(next) &&
       !isAbyssState(next) &&
-      !isChapterState(next)
+      !isExpressState(next) &&
+      !isObservatoryState(next) &&
+      !isOrbitalState(next)
     ) {
       const a = action as GameAction;
       switch (a.type) {
@@ -735,7 +893,9 @@ export function App() {
     a.type === 'PRESS_FINAL_DECON' ||
     a.type === 'PRESS_FINAL_DOOR' ||
     a.type === 'PRESS_FINAL_SURFACE' ||
-    a.type === 'PRESS_CHAPTER_FINALE';
+    a.type === 'PRESS_EXPRESS_FINALE' ||
+    a.type === 'PRESS_OBS_FINALE' ||
+    a.type === 'PRESS_ORBITAL_FINALE';
 
   const clearRoomNotes = useCallback((sc: ScenarioId, code: string) => {
     try {
@@ -788,19 +948,22 @@ export function App() {
       hostRole?: PlayerRole,
       hostNow?: number
     ) => {
-      const detectedScenario: ScenarioId = isChapterScenario(remoteScenario)
-        ? remoteScenario
-        : isChapterState(remoteState)
-          ? remoteState.scenario
-          : remoteScenario === 'abyss' || isAbyssState(remoteState)
-            ? 'abyss'
-            : remoteScenario === 'nocturne' || isNocturneState(remoteState)
-              ? 'nocturne'
-              : remoteScenario === 'lab13' || isLab13State(remoteState)
-                ? 'lab13'
-                : remoteScenario === 'chronos' || isChronosState(remoteState)
-                  ? 'chronos'
-                  : 'sektor07';
+      const detectedScenario: ScenarioId =
+        remoteScenario === 'express' || isExpressState(remoteState)
+          ? 'express'
+          : remoteScenario === 'sternwarte' || isObservatoryState(remoteState)
+            ? 'sternwarte'
+            : remoteScenario === 'orbital' || isOrbitalState(remoteState)
+              ? 'orbital'
+              : remoteScenario === 'abyss' || isAbyssState(remoteState)
+                ? 'abyss'
+                : remoteScenario === 'nocturne' || isNocturneState(remoteState)
+                  ? 'nocturne'
+                  : remoteScenario === 'lab13' || isLab13State(remoteState)
+                    ? 'lab13'
+                    : remoteScenario === 'chronos' || isChronosState(remoteState)
+                      ? 'chronos'
+                      : 'sektor07';
 
       if (detectedScenario !== scenarioRef.current) {
         scenarioRef.current = detectedScenario;
@@ -1013,25 +1176,35 @@ export function App() {
     );
   }
 
-  const chapterEnMeta: Record<ChapterScenarioId, { logo: string; p1: string; p2: string }> = {
-    express: { logo: 'EXPRESS 1928', p1: 'SLEEPER CAR (P1)', p2: 'BAGGAGE CAR (P2)' },
-    sternwarte: { logo: 'OBSERVATORY X', p1: 'DOME (P1)', p2: 'ARCHIVE (P2)' },
-    orbital: { logo: 'ORBITAL-4', p1: 'BRIDGE (P1)', p2: 'SOLAR DECK (P2)' },
-  };
-
-  const roomMeta = isChapterScenario(scenario)
-    ? {
-        logo: lang === 'en' ? chapterEnMeta[scenario].logo : CHAPTER_CONFIGS[scenario].title,
-        p1: lang === 'en' ? chapterEnMeta[scenario].p1 : CHAPTER_CONFIGS[scenario].p1Name.toUpperCase(),
-        p2: lang === 'en' ? chapterEnMeta[scenario].p2 : CHAPTER_CONFIGS[scenario].p2Name.toUpperCase(),
-        hintTitle:
-          lang === 'en'
-            ? `${chapterEnMeta[scenario].logo} · SYSTEM HINTS (1–8)`
-            : `${CHAPTER_CONFIGS[scenario].title} · SYSTEM-HINWEISE (1–8)`,
-        hints: lang === 'en' ? HINTS_EN[scenario] : CHAPTER_CONFIGS[scenario].hints,
-        topicLabels: lang === 'en' ? TOPIC_LABELS_EN[scenario] : CHAPTER_CONFIGS[scenario].topicLabels,
-      }
-    : scenario === 'abyss'
+  const roomMeta =
+    scenario === 'express'
+      ? {
+          logo: 'EXPRESS 1928',
+          p1: t('SCHLAFWAGEN (S1)', 'SLEEPER CAR (P1)'),
+          p2: t('GEPÄCKWAGEN (S2)', 'BAGGAGE CAR (P2)'),
+          hintTitle: t('EXPRESS 1928 · SYSTEM-HINWEISE (1–6)', 'EXPRESS 1928 · SYSTEM HINTS (1–6)'),
+          hints: lang === 'en' ? EXPRESS_HINTS_EN : EXPRESS_HINTS_DE,
+          topicLabels: lang === 'en' ? EXPRESS_TOPICS_EN : EXPRESS_TOPICS_DE,
+        }
+      : scenario === 'sternwarte'
+        ? {
+            logo: t('STERNWARTE X', 'OBSERVATORY X'),
+            p1: t('KUPPEL (S1)', 'DOME (P1)'),
+            p2: t('ARCHIV (S2)', 'ARCHIVE (P2)'),
+            hintTitle: t('STERNWARTE X · SYSTEM-HINWEISE (1–6)', 'OBSERVATORY X · SYSTEM HINTS (1–6)'),
+            hints: lang === 'en' ? OBSERVATORY_HINTS_EN : OBSERVATORY_HINTS_DE,
+            topicLabels: lang === 'en' ? OBSERVATORY_TOPICS_EN : OBSERVATORY_TOPICS_DE,
+          }
+        : scenario === 'orbital'
+          ? {
+              logo: 'ORBITAL-4',
+              p1: t('BRÜCKE (S1)', 'BRIDGE (P1)'),
+              p2: t('SOLAR-DECK (S2)', 'SOLAR DECK (P2)'),
+              hintTitle: t('ORBITAL-4 · SYSTEM-HINWEISE (1–6)', 'ORBITAL-4 · SYSTEM HINTS (1–6)'),
+              hints: lang === 'en' ? ORBITAL_HINTS_EN : ORBITAL_HINTS_DE,
+              topicLabels: lang === 'en' ? ORBITAL_TOPICS_EN : ORBITAL_TOPICS_DE,
+            }
+          : scenario === 'abyss'
       ? {
           logo: 'ABYSS-9',
           p1: t('BRÜCKE (S1)', 'BRIDGE (P1)'),
@@ -1099,10 +1272,22 @@ export function App() {
         <div className="hud-left">
           <div className="hud-logo">{roomMeta.logo}</div>
 
-          {isChapterScenario(scenario) && isChapterState(state) ? (
-            <div className="phase-stepper" title={t('Gelöste Systeme (von 8)', 'Solved systems (out of 8)')}>
-              <span className={`phase-dot ${countChapterSolved(state) === 8 ? 'done' : 'active'}`}>
-                {countChapterSolved(state)}/8 SYS
+          {scenario === 'express' && isExpressState(state) ? (
+            <div className="phase-stepper" title={t('Gelöste Zug-Systeme (von 6)', 'Solved train systems (out of 6)')}>
+              <span className={`phase-dot ${countExpressSolved(state) === 6 ? 'done' : 'active'}`}>
+                {countExpressSolved(state)}/6 SYS
+              </span>
+            </div>
+          ) : scenario === 'sternwarte' && isObservatoryState(state) ? (
+            <div className="phase-stepper" title={t('Gelöste Sternwarte-Systeme (von 6)', 'Solved observatory systems (out of 6)')}>
+              <span className={`phase-dot ${countObservatorySolved(state) === 6 ? 'done' : 'active'}`}>
+                {countObservatorySolved(state)}/6 SYS
+              </span>
+            </div>
+          ) : scenario === 'orbital' && isOrbitalState(state) ? (
+            <div className="phase-stepper" title={t('Gelöste Stations-Systeme (von 6)', 'Solved station systems (out of 6)')}>
+              <span className={`phase-dot ${countOrbitalSolved(state) === 6 ? 'done' : 'active'}`}>
+                {countOrbitalSolved(state)}/6 SYS
               </span>
             </div>
           ) : scenario === 'abyss' && isAbyssState(state) ? (
@@ -1300,11 +1485,23 @@ export function App() {
                 </div>
               }
             >
-              {isChapterScenario(scenario) && isChapterState(state) ? (
+              {scenario === 'express' && isExpressState(state) ? (
                 role === 'p1' ? (
-                  <ChapterPlayer1 state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                  <Player1Express state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
                 ) : (
-                  <ChapterPlayer2 state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                  <Player2Express state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                )
+              ) : scenario === 'sternwarte' && isObservatoryState(state) ? (
+                role === 'p1' ? (
+                  <Player1Observatory state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                ) : (
+                  <Player2Observatory state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                )
+              ) : scenario === 'orbital' && isOrbitalState(state) ? (
+                role === 'p1' ? (
+                  <Player1Orbital state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
+                ) : (
+                  <Player2Orbital state={state} isSolo={mode === 'solo'} dispatch={(a) => dispatch(a)} />
                 )
               ) : scenario === 'abyss' && isAbyssState(state) ? (
                 role === 'p1' ? (
@@ -1375,7 +1572,9 @@ export function App() {
                 !isLab13State(state) &&
                 !isNocturneState(state) &&
                 !isAbyssState(state) &&
-                !isChapterState(state) ? (
+                !isExpressState(state) &&
+                !isObservatoryState(state) &&
+                !isOrbitalState(state) ? (
                 role === 'p1' ? (
                   <Player1Console
                     state={state}

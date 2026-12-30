@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Delete, RotateCw, ArrowRightLeft } from 'lucide-react';
+import { bunkerAudio } from '../game/audio';
+import { TaskTimerBar } from '../components/TaskTimerBar';
 import {
   CAPTAIN_LOG_ENTRIES,
   CARDAN_BASE_HOLES,
   CARDAN_GRID,
+  LOGIC_SW_LABELS,
   PIGPEN_CLUE_LETTERS,
   SONAR_COLS,
   SONAR_MAP,
@@ -12,7 +15,7 @@ import {
   TARGET_PORT_WEIGHT,
   TARGET_STARBOARD_WEIGHT,
 } from './constants';
-import { allSevenSystemsSolved } from './engine';
+import { allSevenSystemsSolved, getManometerReadings } from './engine';
 import { PigpenGlyph } from './PigpenGlyphs';
 import { SurfaceButton } from './SurfaceButton';
 import { AbyssAction, AbyssState, AbyssView } from './types';
@@ -67,10 +70,26 @@ function getRotatedHoles(rot: 0 | 90 | 180 | 270): Set<string> {
 export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispatch }) => {
   const { lang, t } = useLang();
   const [view, setView] = useState<AbyssView>(1); // Start on Center Bridge!
+  const [isValveErr, setIsValveErr] = useState(false);
+  const [isReactorErr, setIsReactorErr] = useState(false);
   const [isLogErr, setIsLogErr] = useState(false);
   const [isPigpenErr, setIsPigpenErr] = useState(false);
   const [isMetaErr, setIsMetaErr] = useState(false);
   const [isSonarHit, setIsSonarHit] = useState(false);
+
+  useEffect(() => {
+    if (!state.valvesErrorAt) { setIsValveErr(false); return; }
+    setIsValveErr(true);
+    const id = window.setTimeout(() => setIsValveErr(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [state.valvesErrorAt]);
+
+  useEffect(() => {
+    if (!state.reactorErrorAt) { setIsReactorErr(false); return; }
+    setIsReactorErr(true);
+    const id = window.setTimeout(() => setIsReactorErr(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [state.reactorErrorAt]);
 
   useEffect(() => {
     if (!state.logSafeErrorAt) { setIsLogErr(false); return; }
@@ -100,13 +119,14 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
     return () => window.clearTimeout(id);
   }, [state.sonarHitAt]);
 
+  const readings = getManometerReadings(state.valves);
   const sonarActive = state.p2ReactorSolved && state.p5PigpenSolved;
   const sevenReady = allSevenSystemsSolved(state);
   const holes = getRotatedHoles(state.cardanRotation);
   const keyRows = lang === 'en' ? QWERTY_ROWS : QWERTZ_ROWS;
 
   const views = [
-    { id: 0 as AbyssView, label: t('1. SONAR & KARTE', '1. SONAR & CHART'), badge: state.p6SonarSolved ? '✓' : '' },
+    { id: 0 as AbyssView, label: t('1. SONAR & VENTILE', '1. SONAR & VALVES'), badge: state.p1ValvesSolved && state.p6SonarSolved ? '✓' : '' },
     { id: 1 as AbyssView, label: t('2. STEUERPULT', '2. HELM CONSOLE'), badge: state.p8MetaCodeSolved ? '✓' : '' },
     { id: 2 as AbyssView, label: t('3. KAPITÄNS-KABINE', "3. CAPTAIN'S CABIN"), badge: state.p3LogSafeSolved ? '✓' : '' },
   ];
@@ -189,13 +209,32 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
               </span>
             </div>
 
+            {!state.p6SonarSolved && (
+              <div style={{ padding: '8px 16px 0' }}>
+                <TaskTimerBar
+                  startedAt={state.sonarTimerStartedAt}
+                  durationSec={55}
+                  isSolo={isSolo}
+                  solved={state.p6SonarSolved}
+                  timedOutAt={state.sonarTimedOutAt}
+                  onTimeout={() => {
+                    bunkerAudio.playError();
+                    dispatch({ type: 'TIMEOUT_SONAR' });
+                  }}
+                />
+              </div>
+            )}
+
             {!sonarActive ? (
               <div className="abyss-offline-box">
                 <strong>{t('SONAR INAKTIV', 'SONAR INACTIVE')}</strong>
                 <span>{t('Benötigt Reaktor-Hauptstrom & freigegebene Tiefen-Peilung', 'Requires main reactor power & unlocked depth sounding')}</span>
               </div>
             ) : (
-              <div className={`sonar-screen-wrap ${isSonarHit ? 'shake-error' : ''}`}>
+              <div
+                className={`sonar-screen-wrap ${isSonarHit ? 'shake-error' : ''}`}
+                style={{ paddingTop: state.p6SonarSolved ? 12 : 4 }}
+              >
                 <div className="sonar-grid-header">
                   <span />
                   {SONAR_COLS.map((c) => (
@@ -228,43 +267,107 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
                   {state.p6SonarSolved
                     ? t('AUFTAUCH-PUNKT E1 ERREICHT ✓', 'SURFACING POINT E1 REACHED ✓')
                     : isSonarHit
-                      ? t('RIFF-KOLLISION! ZURÜCK AUF START A5', 'REEF COLLISION! RETURNED TO START A5')
+                      ? state.sonarTimedOutAt !== null && state.sonarTimedOutAt === state.sonarHitAt
+                        ? t('ZEIT ABGELAUFEN! ZURÜCK AUF START A5', 'TIME UP! RETURNED TO START A5')
+                        : t('RIFF-KOLLISION! ZURÜCK AUF START A5', 'REEF COLLISION! RETURNED TO START A5')
                       : t('Ruder-Steuerung & Bojen-Ziele liegen im Maschinenraum (Links)', 'Rudder controls & buoy targets are in the Engine Room (Left)')}
                 </div>
               </div>
             )}
           </section>
 
-          {/* Pressure Targets Plate (Puzzle 1) */}
-          <section className="abyss-panel" style={{ left: 696, top: 66, width: 530, height: 292 }}>
+          {/* Pressure Targets & Valves V1-V2 (Puzzle 1 - 50/50 Split) */}
+          <section className="abyss-panel" style={{ left: 696, top: 66, width: 530, height: 364 }}>
             <div className="abyss-title-bar">
-              <span>{t('TIEFENDRUCK-SOLLWERTE (SYSTEM 1)', 'DEPTH PRESSURE TARGETS (SYSTEM 1)')}</span>
+              <span>{t('DRUCKVENTILE V1–V2 & SOLLWERTE (SYSTEM 1)', 'PRESSURE VALVES V1–V2 & TARGETS (SYSTEM 1)')}</span>
               <span className={`mini-led ${state.p1ValvesSolved ? 'led-green' : 'led-amber'}`} />
             </div>
-            <div className="abyss-plate-body">
+            <div
+              className={`abyss-plate-body ${isValveErr ? 'shake-error' : ''}`}
+              style={{ padding: '8px 14px', gap: 6 }}
+            >
+              <TaskTimerBar
+                startedAt={state.valvesTimerStartedAt}
+                durationSec={45}
+                isSolo={isSolo}
+                solved={state.p1ValvesSolved}
+                timedOutAt={state.valvesTimedOutAt}
+                onTimeout={() => {
+                  bunkerAudio.playError();
+                  dispatch({ type: 'TIMEOUT_VALVES' });
+                }}
+              />
               <div className="pressure-targets-grid">
-                <div className="pt-card">
-                  <span>{t('M1 · BUG', 'M1 · BOW')}</span>
-                  <strong>{TARGET_MANOMETERS.m1} bar</strong>
-                </div>
-                <div className="pt-card">
-                  <span>{t('M2 · MITTE', 'M2 · MID')}</span>
-                  <strong>{TARGET_MANOMETERS.m2} bar</strong>
-                </div>
-                <div className="pt-card">
-                  <span>{t('M3 · HECK', 'M3 · STERN')}</span>
-                  <strong>{TARGET_MANOMETERS.m3} bar</strong>
-                </div>
+                {[
+                  { label: t('M1 · BUG', 'M1 · BOW'), live: readings.m1, target: TARGET_MANOMETERS.m1 },
+                  { label: t('M2 · MITTE', 'M2 · MID'), live: readings.m2, target: TARGET_MANOMETERS.m2 },
+                  { label: t('M3 · HECK', 'M3 · STERN'), live: readings.m3, target: TARGET_MANOMETERS.m3 },
+                ].map((m) => {
+                  const match = m.live === m.target;
+                  return (
+                    <div
+                      key={m.label}
+                      className="pt-card"
+                      style={{
+                        padding: '6px 6px',
+                        gap: 1,
+                        borderColor: state.p1ValvesSolved || match ? '#22c55e' : undefined,
+                      }}
+                    >
+                      <span>{m.label}</span>
+                      <strong style={{ fontSize: 21, color: state.p1ValvesSolved || match ? '#4ade80' : '#fde047' }}>
+                        {m.live} bar
+                      </strong>
+                      <small style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: '#94a3b8' }}>
+                        {t('SOLL', 'TARGET')}: <b style={{ color: '#e0f2fe' }}>{m.target} bar</b>
+                      </small>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="abyss-engraving">
+
+              {/* Bridge Controls: Valves V1 & V2 */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {([0, 1] as const).map((idx) => {
+                  const val = state.valves[idx];
+                  return (
+                    <div key={idx} className="valve-unit" style={{ padding: '6px 10px', gap: 4 }}>
+                      <strong>{t('VENTIL', 'VALVE')} V{idx + 1}</strong>
+                      <div className="valve-wheel-row" style={{ justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="mini-step-btn"
+                          disabled={state.p1ValvesSolved || val <= 0}
+                          onClick={() => dispatch({ type: 'STEP_VALVE', index: idx, delta: -1, by: 'p1' })}
+                        >
+                          −
+                        </button>
+                        <span className="valve-num">{val}</span>
+                        <button
+                          type="button"
+                          className="mini-step-btn"
+                          disabled={state.p1ValvesSolved || val >= 5}
+                          onClick={() => dispatch({ type: 'STEP_VALVE', index: idx, delta: 1, by: 'p1' })}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="abyss-engraving" style={{ padding: '6px 10px', fontSize: 11, lineHeight: 1.35 }}>
                 <strong>{t('HYDRAULIK-VORSCHRIFT:', 'HYDRAULICS REGULATION:')}</strong>
                 {lang === 'en' ? (
                   <p>
-                    All 4 pressure valves (V1–V4 in the Engine Room) must be set to <strong>distinct levels between 1 and 5</strong> (no valve at 0).
+                    <strong>V1–V2</strong> (Bridge) &amp; <strong>V3–V4</strong> (Engine Room) must be set to{' '}
+                    <strong>4 distinct levels (1–5, no 0)</strong>. Lock pressure in Engine Room Left.
                   </p>
                 ) : (
                   <p>
-                    Alle 4 Druckventile (V1–V4 im Maschinenraum) müssen auf <strong>verschiedenen Stufen zwischen 1 und 5</strong> stehen (kein Ventil auf 0).
+                    <strong>V1–V2</strong> (Brücke) &amp; <strong>V3–V4</strong> (Maschinenraum) auf{' '}
+                    <strong>4 verschiedene Stufen (1–5, keine 0)</strong> stellen. Sperren im Maschinenraum Links.
                   </p>
                 )}
               </div>
@@ -272,12 +375,12 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
           </section>
 
           {/* Corroded Pigpen Wall Plaque (Puzzle 5) */}
-          <section className="abyss-panel" style={{ left: 696, top: 380, width: 530, height: 302 }}>
+          <section className="abyss-panel" style={{ left: 696, top: 446, width: 530, height: 236 }}>
             <div className="abyss-title-bar">
               <span>{t('KORRODIERTE STAHLPLAKETTE (SYSTEM 5)', 'CORRODED STEEL PLAQUE (SYSTEM 5)')}</span>
               <span className={`mini-led ${state.p5PigpenSolved ? 'led-green' : 'led-amber'}`} />
             </div>
-            <div className="pigpen-plaque-body">
+            <div className="pigpen-plaque-body" style={{ padding: '10px 14px', gap: 8 }}>
               <div className="pigpen-symbols-row">
                 {PIGPEN_CLUE_LETTERS.map((ch, idx) => (
                   <div key={idx} className="pigpen-tile">
@@ -299,55 +402,132 @@ export const Player1Abyss: React.FC<Player1AbyssProps> = ({ state, isSolo, dispa
          ========================================================= */}
       {view === 1 && (
         <>
-          {/* Boolean Reactor Logic Schematic (Puzzle 2) */}
-          <section className="abyss-panel" style={{ left: 54, top: 66, width: 616, height: 286 }}>
+          {/* Boolean Reactor Logic Schematic & Switches A-C (Puzzle 2 - 50/50 Split) */}
+          <section className="abyss-panel" style={{ left: 54, top: 66, width: 616, height: 326 }}>
             <div className="abyss-title-bar">
-              <span>{t('REAKTOR-SCHALTPLAN · LOGIK-GATTER (SYSTEM 2)', 'REACTOR SCHEMATIC · LOGIC GATES (SYSTEM 2)')}</span>
+              <span>{t('REAKTOR-LOGIK & SCHALTER A–C (SYSTEM 2)', 'REACTOR LOGIC & SWITCHES A–C (SYSTEM 2)')}</span>
               <span className={`mini-led ${state.p2ReactorSolved ? 'led-green' : 'led-amber'}`} />
             </div>
-            <div className="schematic-body">
-              <div className="gate-formula-grid">
-                <div className="gate-card">
+            <div
+              className={`schematic-body ${isReactorErr ? 'shake-error' : ''}`}
+              style={{ padding: '10px 12px', gap: 8 }}
+            >
+              <div className="gate-formula-grid" style={{ gap: 6 }}>
+                <div className="gate-card" style={{ padding: '7px 10px' }}>
                   <span className="gate-out">Q1</span>
                   <code>A  AND  (NOT B)</code>
                 </div>
-                <div className="gate-card">
+                <div className="gate-card" style={{ padding: '7px 10px' }}>
                   <span className="gate-out">Q2</span>
                   <code>B  XOR  C</code>
                 </div>
-                <div className="gate-card">
+                <div className="gate-card" style={{ padding: '7px 10px' }}>
                   <span className="gate-out">Q3</span>
                   <code>(C AND D)  XOR  E</code>
                 </div>
-                <div className="gate-card">
+                <div className="gate-card" style={{ padding: '7px 10px' }}>
                   <span className="gate-out">Q4</span>
                   <code>(NOT D)  AND  (NOT F)</code>
                 </div>
               </div>
-              <div className="abyss-engraving">
-                <strong>{t('ZÜND-BEDINGUNG (SCHALTER A–F IM MASCHINENRAUM):', 'IGNITION CONDITION (SWITCHES A–F IN ENGINE ROOM):')}</strong>
-                {lang === 'en' ? (
-                  <p>
-                    All 4 outputs <strong>Q1–Q4 = 1 (GREEN)</strong> and exactly <strong>3 of the 6 switches</strong> set to ON.
-                    <em> (XOR = 1 when exactly one of the two inputs is 1.)</em>
-                  </p>
-                ) : (
-                  <p>
-                    Alle 4 Ausgänge <strong>Q1–Q4 = 1 (GRÜN)</strong> und exakt <strong>3 der 6 Schalter</strong> auf EIN.
-                    <em> (XOR = 1, wenn genau einer der beiden Eingänge 1 ist.)</em>
-                  </p>
-                )}
+
+              <div style={{ display: 'flex', alignItems: 'stretch', gap: 10, flex: 1 }}>
+                {/* Bridge Switches A, B, C */}
+                <div
+                  style={{
+                    width: 242,
+                    flexShrink: 0,
+                    background: '#07131d',
+                    border: '1.5px solid #22546e',
+                    borderRadius: 6,
+                    padding: '6px 10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: '#7dd3fc',
+                      textAlign: 'center',
+                      letterSpacing: '0.06em',
+                    }}
+                  >
+                    {t('BRÜCKE · SCHALTER A–C', 'BRIDGE · SWITCHES A–C')}
+                  </span>
+                  <div className="switch-bank compact-bank" style={{ padding: '4px 0 0' }}>
+                    {([0, 1, 2] as const).map((idx) => {
+                      const lbl = LOGIC_SW_LABELS[idx];
+                      const isOn = state.logicSwitches[idx];
+                      return (
+                        <div key={lbl} className="switch-unit" style={{ gap: 4 }}>
+                          <span className={`switch-led ${isOn ? 'is-on' : ''}`} />
+                          <button
+                            type="button"
+                            className={`toggle-switch sm-toggle ${isOn ? 'is-up' : 'is-down'}`}
+                            disabled={state.p2ReactorSolved}
+                            onClick={() => dispatch({ type: 'TOGGLE_LOGIC_SW', index: idx, by: 'p1' })}
+                          >
+                            <div className="toggle-housing">
+                              <div className="toggle-bat" />
+                            </div>
+                          </button>
+                          <span className="switch-label">{lbl}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Ignition Condition & Split Info */}
+                <div
+                  className="abyss-engraving"
+                  style={{
+                    flex: 1,
+                    padding: '9px 11px',
+                    fontSize: 11.5,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    gap: 5,
+                  }}
+                >
+                  <strong>{t('ZÜND-BEDINGUNG (A–C BRÜCKE · D–F MASCH.):', 'IGNITION RULE (A–C BRIDGE · D–F ENGINE):')}</strong>
+                  {lang === 'en' ? (
+                    <>
+                      <p>
+                        All 4 outputs <strong>Q1–Q4 = 1 (GREEN)</strong> and exactly <strong>3 of 6 switches ON</strong>.
+                        <em> (XOR = 1 when exactly one input is 1.)</em>
+                      </p>
+                      <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        Switches D–F, live Q1–Q4 LEDs &amp; Ignition are in the Engine Room (Center).
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        Alle 4 Ausgänge <strong>Q1–Q4 = 1 (GRÜN)</strong> und exakt <strong>3 von 6 Schaltern EIN</strong>.
+                        <em> (XOR = 1, wenn genau ein Eingang 1 ist.)</em>
+                      </p>
+                      <p style={{ color: '#94a3b8', fontSize: 11 }}>
+                        Schalter D–F, Live-Gatter Q1–Q4 &amp; Zündung liegen im Maschinenraum (Mitte).
+                      </p>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </section>
 
           {/* Full A-Z Pigpen Lock (ORKAN - Puzzle 5) */}
-          <section className="abyss-panel" style={{ left: 54, top: 372, width: 616, height: 310 }}>
+          <section className="abyss-panel" style={{ left: 54, top: 408, width: 616, height: 274 }}>
             <div className="abyss-title-bar">
               <span>{t('TIEFEN-PEILUNG · CODEWORT (SYSTEM 5)', 'DEPTH SOUNDING · CODEWORD (SYSTEM 5)')}</span>
               <span className={`mini-led ${state.p5PigpenSolved ? 'led-green' : 'led-red'}`} />
             </div>
-            <div className={`abyss-az-body ${isPigpenErr ? 'shake-error' : ''}`}>
+            <div className={`abyss-az-body ${isPigpenErr ? 'shake-error' : ''}`} style={{ padding: '8px 14px', gap: 6 }}>
               <div className="abyss-slots-row">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div key={i} className={`abyss-char-slot ${state.p5PigpenSolved ? 'is-solved' : ''}`}>
