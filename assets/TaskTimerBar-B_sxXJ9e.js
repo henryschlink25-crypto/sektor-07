@@ -1,0 +1,16 @@
+import{c as x,u as j,r as n,j as e}from"./index-YhDo5BTa.js";/**
+ * @license lucide-react v0.469.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const M=x("ChevronLeft",[["path",{d:"m15 18-6-6 6-6",key:"1wnfg3"}]]);/**
+ * @license lucide-react v0.469.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const S=x("ChevronRight",[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]]);/**
+ * @license lucide-react v0.469.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const E=x("Timer",[["line",{x1:"10",x2:"14",y1:"2",y2:"2",key:"14vaq8"}],["line",{x1:"12",x2:"15",y1:"14",y2:"11",key:"17fdiu"}],["circle",{cx:"12",cy:"14",r:"8",key:"1e1u0o"}]]),k=({startedAt:t,durationSec:g,isSolo:T,solved:u,timedOutAt:m,onTimeout:p})=>{const{t:l}=j(),s=Math.round((T?g*1.5:g)*1e3),i=n.useRef(null),r=n.useRef(null),o=n.useRef(null),[b,R]=n.useState(()=>Date.now()),[c,y]=n.useState(!1);if(t===null?(i.current=null,r.current=null,o.current=null):t!==i.current&&(i.current=t,r.current=Date.now(),o.current=null),n.useEffect(()=>{if(!m)return;y(!0);const h=window.setTimeout(()=>y(!1),2600);return()=>window.clearTimeout(h)},[m]),n.useEffect(()=>{if(u||t===null)return;const h=window.setInterval(()=>{const w=Date.now();R(w),r.current!==null&&w-r.current>=s&&o.current!==i.current&&(o.current=i.current,p())},100);return()=>window.clearInterval(h)},[u,t,s,p]),u)return null;const d=Math.round(s/1e3);if(t===null||r.current===null)return e.jsxs("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"4px 9px",borderRadius:6,background:c?"rgba(220, 38, 38, 0.25)":"rgba(15, 23, 42, 0.65)",border:`1px solid ${c?"#ef4444":"rgba(148, 163, 184, 0.25)"}`,fontSize:11,fontFamily:"var(--font-mono)",color:c?"#fca5a5":"#cbd5e1",marginBottom:4},children:[e.jsxs("span",{style:{display:"inline-flex",alignItems:"center",gap:5},children:[e.jsx(E,{size:12}),c?l("ZEIT ABGELAUFEN — ZURÜCKGESETZT!","TIME UP — PUZZLE RESET!"):l(`ZEITLIMIT: ${d}s (startet beim 1. Klick)`,`TIME LIMIT: ${d}s (starts on 1st move)`)]}),e.jsxs("strong",{children:[d,"s"]})]});const f=Math.max(0,s-(b-r.current)),I=Math.max(0,Math.min(100,f/s*100)),a=f<=1e4;return e.jsxs("div",{style:{display:"flex",flexDirection:"column",gap:3,padding:"4px 9px",borderRadius:6,background:a?"rgba(153, 27, 27, 0.35)":"rgba(180, 83, 9, 0.2)",border:`1px solid ${a?"#ef4444":"#f59e0b"}`,marginBottom:4},children:[e.jsxs("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:11,fontFamily:"var(--font-mono)",color:a?"#fca5a5":"#fde68a"},children:[e.jsxs("span",{style:{display:"inline-flex",alignItems:"center",gap:5},children:[e.jsx(E,{size:12}),a?l("BEEILUNG! SONST RESET!","HURRY! RESET IMMINENT!"):l("COUNTDOWN LÄUFT…","COUNTDOWN ACTIVE…")]}),e.jsxs("strong",{children:[(f/1e3).toFixed(1),"s"]})]}),e.jsx("div",{style:{width:"100%",height:4,borderRadius:999,background:"rgba(15, 23, 42, 0.8)",overflow:"hidden"},children:e.jsx("div",{style:{width:`${I}%`,height:"100%",background:a?"#ef4444":"#f59e0b",transition:"width 0.1s linear"}})})]})};export{M as C,k as T,S as a};
